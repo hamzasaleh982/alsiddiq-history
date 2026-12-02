@@ -1,0 +1,1431 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>اختبار ذاتي — الوحدة الأولى: مصر بين الماضي والحاضر (كتاب المصدر)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    color-scheme: light dark;
+    --bg:#f3f5f2;
+    --surface:#ffffff;
+    --surface-2:#eef1ed;
+    --ink:#1b2420;
+    --ink-soft:#43514a;
+    --muted:#6b7a71;
+    --line:#d8ded8;
+    --accent:#0d5c46;
+    --accent-ink:#ffffff;
+    --accent-soft:#e2efe9;
+    --danger:#b3261e;
+    --danger-soft:#fbeae8;
+    --ok:#146c43;
+    --ok-soft:#e5f3ec;
+    --warn:#8a5a00;
+    --warn-soft:#fdf1d7;
+    --shadow:0 1px 2px rgba(20,35,28,.06),0 8px 24px -12px rgba(20,35,28,.18);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#0f1412;
+      --surface:#171e1a;
+      --surface-2:#1e2721;
+      --ink:#e9efeb;
+      --ink-soft:#c3cec7;
+      --muted:#93a399;
+      --line:#2c3831;
+      --accent:#3cb48f;
+      --accent-ink:#08130e;
+      --accent-soft:#17362b;
+      --danger:#f08079;
+      --danger-soft:#3d1d1a;
+      --ok:#5cc98f;
+      --ok-soft:#173325;
+      --warn:#e8b34b;
+      --warn-soft:#38300f;
+      --shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px -12px rgba(0,0,0,.6);
+    }
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;background:var(--bg);color:var(--ink);
+    font-family:"IBM Plex Sans Arabic","Segoe UI",Tahoma,Arial,sans-serif;
+    font-size:17px;line-height:1.75;
+    -webkit-text-size-adjust:100%;
+  }
+  button{font-family:inherit;min-height:44px;cursor:pointer}
+  /* ---------- sticky bar ---------- */
+  .topbar{
+    position:sticky;top:0;z-index:50;
+    background:var(--surface);border-bottom:1px solid var(--line);
+    box-shadow:0 2px 10px -6px rgba(0,0,0,.25);
+  }
+  .topbar-in{
+    max-width:880px;margin:0 auto;padding:10px 16px;
+    display:flex;align-items:center;gap:12px;flex-wrap:wrap;
+  }
+  .topbar .tb-title{font-weight:700;font-size:15px;line-height:1.4;flex:1 1 auto;min-width:140px}
+  .tb-count{font-size:14px;color:var(--ink-soft);white-space:nowrap}
+  .tb-count b{color:var(--accent);font-size:16px}
+  .timer{
+    display:flex;align-items:center;gap:8px;
+    background:var(--accent-soft);color:var(--accent);
+    border:1px solid var(--accent);border-radius:999px;
+    padding:4px 16px;font-weight:700;font-size:22px;line-height:1.3;
+    font-variant-numeric:tabular-nums;letter-spacing:.5px;white-space:nowrap;
+  }
+  .timer svg{flex:0 0 auto}
+  .timer.danger{background:var(--danger);border-color:var(--danger);color:#fff;animation:pulse 1s ease-in-out infinite}
+  @media (prefers-color-scheme: dark){ .timer.danger{color:#1a0505} }
+  @keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}
+  @media (prefers-reduced-motion: reduce){ .timer.danger{animation:none} html{scroll-behavior:auto} }
+  .progress{height:5px;background:var(--surface-2)}
+  .progress > div{height:100%;background:var(--accent);width:0;transition:width .3s ease}
+  /* ---------- layout ---------- */
+  .wrap{max-width:880px;margin:0 auto;padding:24px 16px 64px}
+  .exam-head{margin:8px 0 26px}
+  .exam-head h1{font-size:27px;line-height:1.5;margin:0 0 6px;font-weight:700}
+  .exam-head .sub{color:var(--ink-soft);font-size:16px;margin:0 0 16px}
+  .rules{
+    background:var(--surface);border:1px solid var(--line);border-radius:12px;
+    padding:14px 18px;box-shadow:var(--shadow);
+  }
+  .rules h2{font-size:16px;margin:0 0 6px}
+  .rules ul{margin:0;padding-inline-start:22px;color:var(--ink-soft);font-size:15px}
+  .rules li{margin:2px 0}
+  .rules li b{color:var(--danger)}
+  /* ---------- lessons & questions ---------- */
+  .lesson{margin-top:38px}
+  .lesson-head{
+    display:flex;align-items:baseline;gap:12px;
+    border-bottom:2px solid var(--accent);padding-bottom:8px;margin-bottom:18px;
+  }
+  .lesson-head .lno{
+    background:var(--accent);color:var(--accent-ink);font-weight:700;
+    border-radius:8px;padding:2px 12px;font-size:15px;white-space:nowrap;line-height:1.6;
+  }
+  .lesson-head h2{font-size:21px;margin:0;line-height:1.5}
+  .lesson-head .lcount{margin-inline-start:auto;color:var(--muted);font-size:14px;white-space:nowrap}
+  .q{
+    background:var(--surface);border:1px solid var(--line);border-radius:12px;
+    padding:18px;margin-bottom:16px;box-shadow:var(--shadow);
+  }
+  .q-head{display:flex;gap:10px;align-items:flex-start;margin-bottom:12px}
+  .q-num{
+    flex:0 0 auto;background:var(--surface-2);border:1px solid var(--line);
+    color:var(--ink-soft);font-weight:700;border-radius:8px;
+    min-width:40px;height:34px;display:flex;align-items:center;justify-content:center;
+    font-size:15px;font-variant-numeric:tabular-nums;padding:0 6px;
+  }
+  .q-text{font-weight:600;font-size:17.5px;line-height:1.8;margin:2px 0 0}
+  .opts{display:flex;flex-direction:column;gap:9px}
+  .opt{
+    display:flex;align-items:flex-start;gap:10px;
+    border:1.5px solid var(--line);border-radius:10px;
+    padding:11px 14px;min-height:52px;cursor:pointer;
+    transition:border-color .15s ease,background .15s ease;
+    font-size:16.5px;line-height:1.7;
+  }
+  .opt:hover{border-color:var(--accent)}
+  .opt input{width:20px;height:20px;margin-top:5px;flex:0 0 auto;accent-color:var(--accent);cursor:pointer}
+  .opt .letter{
+    flex:0 0 auto;font-weight:700;color:var(--accent);
+    background:var(--accent-soft);border-radius:6px;min-width:28px;height:28px;
+    display:flex;align-items:center;justify-content:center;font-size:14.5px;margin-top:2px;
+  }
+  .opt.sel{border-color:var(--accent);background:var(--accent-soft)}
+  .opt.sel .letter{background:var(--accent);color:var(--accent-ink)}
+  /* ---------- single-question pager ---------- */
+  .q-pos{
+    display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+    margin-bottom:14px;font-size:16px;color:var(--ink-soft);
+  }
+  .q-pos b{color:var(--accent);font-size:19px;font-variant-numeric:tabular-nums}
+  .q-lesson{
+    display:inline-block;background:var(--accent-soft);color:var(--accent);
+    border-radius:999px;padding:2px 14px;font-size:14px;font-weight:600;line-height:1.7;
+  }
+  .qnav{display:flex;gap:10px;margin-top:4px}
+  .qnav button{
+    flex:1 1 0;border-radius:12px;font-size:17px;font-weight:700;padding:12px 16px;
+    border:1.5px solid var(--accent);background:var(--accent);color:var(--accent-ink);
+  }
+  .qnav button.ghost{background:var(--surface);color:var(--accent)}
+  .qnav button:disabled{opacity:.4;cursor:not-allowed}
+  .palette{margin-top:22px}
+  .palette h3{font-size:15.5px;margin:0 0 10px;color:var(--ink-soft)}
+  .palette-grid{display:grid;grid-template-columns:repeat(8,1fr);gap:7px}
+  @media (min-width:640px){ .palette-grid{grid-template-columns:repeat(10,1fr)} }
+  .pal-btn{
+    border:1.5px solid var(--line);background:var(--surface);color:var(--ink-soft);
+    border-radius:9px;min-height:42px;font-size:15px;font-weight:600;
+    font-variant-numeric:tabular-nums;padding:4px 0;
+  }
+  .pal-btn.answered{border-color:var(--accent);background:var(--accent-soft);color:var(--accent)}
+  .pal-btn.current{border-color:var(--accent);background:var(--accent);color:var(--accent-ink)}
+  /* ---------- submit ---------- */
+  .submit-zone{margin-top:34px;text-align:center}
+  .submit-btn{
+    background:var(--accent);color:var(--accent-ink);border:none;border-radius:12px;
+    font-size:19px;font-weight:700;padding:14px 44px;min-height:56px;
+    box-shadow:var(--shadow);width:100%;max-width:420px;
+  }
+  .submit-btn:active{transform:translateY(1px)}
+  .submit-note{color:var(--muted);font-size:14.5px;margin-top:10px}
+  /* ---------- brand header & footer ---------- */
+  .brand{
+    text-align:center;margin:4px 0 22px;padding:18px 16px 16px;
+    background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);
+  }
+  .brand .b-name{font-size:25px;font-weight:700;color:var(--accent);line-height:1.5;margin:0}
+  .brand .b-meta{color:var(--ink-soft);font-size:16px;margin-top:2px;display:flex;justify-content:center;gap:10px;flex-wrap:wrap;align-items:center}
+  .brand .b-meta .sep{color:var(--muted)}
+  .brand .b-meta b{color:var(--ink)}
+  .brand .phone{font-variant-numeric:tabular-nums;letter-spacing:.5px}
+  .site-footer{
+    border-top:1px solid var(--line);background:var(--surface);
+    text-align:center;padding:20px 16px 26px;color:var(--ink-soft);font-size:15px;
+  }
+  .site-footer .f-name{font-weight:700;color:var(--accent);font-size:17px;margin-bottom:2px}
+  .site-footer a{color:var(--ink-soft);text-decoration:none;font-variant-numeric:tabular-nums}
+  /* ---------- start screen ---------- */
+  .start-panel{
+    background:var(--surface);border:1px solid var(--line);border-radius:14px;
+    padding:26px 20px;box-shadow:var(--shadow);max-width:560px;margin:0 auto 10px;
+  }
+  .start-panel h2{margin:0 0 6px;font-size:22px;text-align:center}
+  .start-panel .lead{color:var(--ink-soft);text-align:center;margin:0 0 20px;font-size:16px}
+  .field label{display:block;font-weight:700;margin-bottom:6px;font-size:16px}
+  .field input{
+    width:100%;font-family:inherit;font-size:18px;padding:12px 14px;min-height:52px;
+    border:1.5px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);
+  }
+  .field input:focus{outline:none;border-color:var(--accent)}
+  .field .err{color:var(--danger);font-size:14.5px;margin:6px 0 0;display:none}
+  .field .err.show{display:block}
+  .start-btn{
+    width:100%;margin-top:18px;background:var(--accent);color:var(--accent-ink);border:none;
+    border-radius:12px;font-size:19px;font-weight:700;padding:14px;min-height:56px;box-shadow:var(--shadow);
+  }
+  .start-note{color:var(--muted);font-size:14.5px;text-align:center;margin:12px 0 0}
+  .student-line{color:var(--ink-soft);font-size:15.5px;margin:0 0 10px}
+  .student-line b{color:var(--accent)}
+  .result-panel .rname{font-size:18px;color:var(--ink-soft);margin-bottom:6px}
+  .result-panel .rname b{color:var(--ink)}
+  /* ---------- result / lock ---------- */
+  .result-panel{
+    background:var(--surface);border:1px solid var(--line);border-radius:14px;
+    padding:26px 20px;text-align:center;box-shadow:var(--shadow);margin-bottom:10px;
+  }
+  .result-panel.locked{border-color:var(--danger)}
+  .result-panel .big{font-size:52px;font-weight:700;line-height:1.2;font-variant-numeric:tabular-nums}
+  .result-panel .big small{font-size:24px;color:var(--muted)}
+  .result-panel .pct{font-size:21px;color:var(--accent);font-weight:700;margin-top:2px}
+  .result-panel.locked .pct{color:var(--danger)}
+  .result-panel .reason{color:var(--ink-soft);margin:10px auto 0;max-width:560px;font-size:16px}
+  .lock-ic{
+    width:60px;height:60px;margin:0 auto 10px;border-radius:50%;
+    background:var(--danger-soft);color:var(--danger);
+    display:flex;align-items:center;justify-content:center;
+  }
+  .done-ic{
+    width:60px;height:60px;margin:0 auto 10px;border-radius:50%;
+    background:var(--ok-soft);color:var(--ok);
+    display:flex;align-items:center;justify-content:center;
+  }
+  .result-panel h2{margin:0 0 4px;font-size:23px}
+  .gate-count{font-size:26px;font-weight:700;color:var(--accent);font-variant-numeric:tabular-nums;margin-top:10px;line-height:1.5}
+  .window-note{
+    color:var(--warn);background:var(--warn-soft);border-radius:10px;
+    padding:10px 14px;font-size:15px;text-align:center;margin:0 0 18px;line-height:1.7;
+  }
+  .per-lesson{
+    display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:20px auto 4px;max-width:560px;text-align:start;
+  }
+  @media (min-width:640px){ .per-lesson{grid-template-columns:repeat(4,1fr)} }
+  .pl{
+    background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:10px 12px;
+  }
+  .pl .t{font-size:13.5px;color:var(--ink-soft);line-height:1.5}
+  .pl .v{font-weight:700;font-size:19px;font-variant-numeric:tabular-nums}
+  .review-title{font-size:21px;margin:34px 0 4px}
+  .review-sub{color:var(--muted);font-size:15px;margin:0 0 18px}
+  .rq .verdict{font-weight:700;font-size:14px;border-radius:999px;padding:2px 12px;white-space:nowrap;line-height:1.7}
+  .verdict.ok{background:var(--ok-soft);color:var(--ok)}
+  .verdict.bad{background:var(--danger-soft);color:var(--danger)}
+  .verdict.none{background:var(--warn-soft);color:var(--warn)}
+  .ans-rows{display:flex;flex-direction:column;gap:8px;margin-top:4px}
+  .ans-row{
+    border:1.5px solid var(--line);border-radius:10px;padding:10px 14px;font-size:16px;line-height:1.7;
+    display:flex;gap:10px;align-items:flex-start;
+  }
+  .ans-row .tag{flex:0 0 auto;font-size:13px;font-weight:700;border-radius:6px;padding:1px 9px;margin-top:3px;line-height:1.7}
+  .ans-row.mine-ok{border-color:var(--ok);background:var(--ok-soft)}
+  .ans-row.mine-ok .tag{background:var(--ok);color:#fff}
+  .ans-row.mine-bad{border-color:var(--danger);background:var(--danger-soft)}
+  .ans-row.mine-bad .tag{background:var(--danger);color:#fff}
+  .ans-row.right{border-color:var(--ok)}
+  .ans-row.right .tag{background:var(--ok-soft);color:var(--ok)}
+  .ans-row.none .tag{background:var(--warn-soft);color:var(--warn)}
+  .expl{
+    margin-top:12px;background:var(--surface-2);border-radius:10px;padding:12px 14px;
+    font-size:15.5px;line-height:1.8;color:var(--ink-soft);
+  }
+  .expl b{color:var(--ink)}
+  /* ---------- modal ---------- */
+  .modal-veil{
+    position:fixed;inset:0;background:rgba(8,14,11,.55);z-index:100;
+    display:none;align-items:center;justify-content:center;padding:18px;
+  }
+  .modal-veil.open{display:flex}
+  .modal{
+    background:var(--surface);color:var(--ink);border-radius:14px;max-width:440px;width:100%;
+    padding:22px;box-shadow:var(--shadow);
+  }
+  .modal h3{margin:0 0 8px;font-size:19px}
+  .modal p{margin:0 0 18px;color:var(--ink-soft);font-size:16px}
+  .modal .row{display:flex;gap:10px;flex-wrap:wrap}
+  .modal .row button{flex:1 1 150px;border-radius:10px;font-size:16.5px;font-weight:700;padding:10px 14px}
+  .btn-confirm{background:var(--accent);color:var(--accent-ink);border:none}
+  .btn-back{background:var(--surface);color:var(--ink);border:1.5px solid var(--line)}
+  .hidden{display:none !important}
+  @media (max-width:520px){
+    body{font-size:16px}
+    .exam-head h1{font-size:23px}
+    .timer{font-size:19px;padding:3px 12px}
+    .topbar .tb-title{display:none}
+    .q{padding:14px}
+    .result-panel .big{font-size:42px}
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar" id="topbar">
+  <div class="topbar-in">
+    <div class="tb-title">اختبار ذاتي — الوحدة الأولى (كتاب المصدر)</div>
+    <div class="tb-count" id="tbCount">أجبت عن <b>0</b> من 40</div>
+    <div class="timer" id="timer" role="timer" aria-label="الوقت المتبقي">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/></svg>
+      <span id="timerText">30:00</span>
+    </div>
+  </div>
+  <div class="progress"><div id="progressFill"></div></div>
+</header>
+
+<main class="wrap">
+
+  <!-- ======== BRAND HEADER ======== -->
+  <div class="brand">
+    <p class="b-name">الصِّدِّيق في التاريخ</p>
+    <div class="b-meta"><span>مع <b>أ/ حمزة صالح</b></span><span class="sep">|</span><span class="phone" dir="ltr">01509089110</span></div>
+  </div>
+
+  <!-- ======== START VIEW ======== -->
+  <section id="startView">
+    <div class="exam-head">
+      <h1>اختبار ذاتي — الوحدة الأولى: مصر بين الماضي والحاضر</h1>
+      <p class="sub">كتاب المصدر &middot; 40 سؤال اختيار من متعدد &middot; 10 أسئلة لكل درس &middot; المهلة 30 دقيقة</p>
+    </div>
+    <div class="start-panel">
+      <h2>قبل ما تبدأ</h2>
+      <p class="lead">اكتب اسمك كاملًا، وبعدها دوس «بدء الاختبار». المؤقت (30 دقيقة) مش هيبدأ غير بعد ما تدوس زر البدء، واسمك ودرجتك هيوصلوا للأستاذ تلقائيًا بعد التسليم.</p>
+      <p class="window-note">الامتحان متاح يوم <b>الأربعاء 2 ديسمبر 2026</b> من الساعة <b>8:00 مساءً</b> حتى الساعة <b>10:00 مساءً</b> فقط، وبيتقفل تلقائيًا بعد كده.</p>
+      <div class="field">
+        <label for="studentName">اسم الطالب (إلزامي)</label>
+        <input type="text" id="studentName" placeholder="اكتب اسمك الكامل هنا" autocomplete="name" />
+        <p class="err" id="nameError">لازم تكتب اسمك الأول عشان تقدر تبدأ الاختبار.</p>
+      </div>
+      <button type="button" class="start-btn" id="startBtn">بدء الاختبار</button>
+      <p class="start-note">دي محاولة واحدة بس: بعد البدء، لو قفلت الصفحة أو عملت تحديث (Refresh) هتتقفل المحاولة نهائيًا.</p>
+    </div>
+  </section>
+
+  <!-- ======== EXAM WINDOW GATE (before 8 PM / after 10 PM) ======== -->
+  <section id="windowView" class="hidden">
+    <div class="exam-head">
+      <h1>اختبار ذاتي — الوحدة الأولى: مصر بين الماضي والحاضر</h1>
+      <p class="sub">كتاب المصدر &middot; 40 سؤال اختيار من متعدد &middot; 10 أسئلة لكل درس &middot; المهلة 30 دقيقة</p>
+    </div>
+    <div class="result-panel" id="windowPanel"></div>
+  </section>
+
+  <!-- ======== EXAM VIEW ======== -->
+  <section id="examView" class="hidden">
+    <div class="exam-head">
+      <h1>اختبار ذاتي — الوحدة الأولى: مصر بين الماضي والحاضر</h1>
+      <p class="sub">كتاب المصدر &middot; 40 سؤال اختيار من متعدد &middot; 10 أسئلة لكل درس</p>
+      <p class="student-line" id="studentLine"></p>
+      <div class="rules">
+        <h2>قبل ما تكمل — اقرأ دي كويس</h2>
+        <ul>
+          <li>المهلة <b>30 دقيقة</b> بدأت من لحظة ضغطك «بدء الاختبار» بعد كتابة اسمك، والمؤقت شغال فوق طول الوقت.</li>
+          <li>اسمك ودرجتك بيتبعتوا للأستاذ <b>أ/ حمزة صالح</b> تلقائيًا أول ما تسلّم إجاباتك.</li>
+          <li>دي <b>محاولة واحدة بس</b>: لو قفلت الصفحة أو عملت تحديث (Refresh) هتتقفل المحاولة نهائيًا وتظهر لك درجة اللي أجبته فقط.</li>
+          <li>إجاباتك بتتحفظ أول ما تختار أي بديل، والأسئلة اللي مش هتجاوبها هتتحسب غلط.</li>
+          <li>الأسئلة بتظهر <b>سؤالًا واحدًا في كل مرة</b>، وترتيب الأسئلة وترتيب البدائل داخل كل سؤال <b>مختلف في كل محاولة</b>؛ اتنقل بين الأسئلة بأزرار «التالي» و«السابق» أو من لوحة الأسئلة.</li>
+          <li>لما تخلص دوس «تسليم الإجابات» تحت، أو هيتم التسليم تلقائيًا لما الوقت يخلص.</li>
+          <li>الامتحان بيقفل نهائيًا الساعة <b>10:00 مساءً</b>؛ لو لسه شغال وقتها هيتم تسليم إجاباتك تلقائيًا بما أجبت عنه.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="q-pos" id="qPos"></div>
+    <div id="questionsRoot"></div>
+
+    <div class="qnav">
+      <button type="button" class="ghost" id="prevBtn">السابق</button>
+      <button type="button" id="nextBtn">التالي</button>
+    </div>
+
+    <div class="palette" id="palette">
+      <h3>لوحة الأسئلة — اضغط على أي رقم للانتقال إليه (الأخضر = تمت إجابته)</h3>
+      <div class="palette-grid" id="paletteGrid"></div>
+    </div>
+
+    <div class="submit-zone">
+      <button type="button" class="submit-btn" id="submitBtn">تسليم الإجابات</button>
+      <p class="submit-note">بالتسليم تنتهي المحاولة نهائيًا وتظهر النتيجة والمراجعة الكاملة.</p>
+    </div>
+  </section>
+
+  <!-- ======== RESULT / LOCK VIEW ======== -->
+  <section id="resultView" class="hidden">
+    <div class="result-panel" id="resultPanel"></div>
+    <h2 class="review-title">مراجعة الأسئلة سؤالًا سؤالًا</h2>
+    <p class="review-sub">إجابتك، والإجابة الصحيحة، وتعليل كل سؤال.</p>
+    <div id="reviewRoot"></div>
+  </section>
+
+</main>
+
+<footer class="site-footer">
+  <div class="f-name">الصِّدِّيق في التاريخ</div>
+  <div>أ/ حمزة صالح &middot; للتواصل: <a href="tel:+201509089110" dir="ltr">01509089110</a></div>
+</footer>
+
+<!-- ======== CONFIRM MODAL ======== -->
+<div class="modal-veil" id="modalVeil" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <div class="modal">
+    <h3 id="modalTitle">تأكيد التسليم</h3>
+    <p id="modalText"></p>
+    <div class="row">
+      <button type="button" class="btn-confirm" id="modalConfirm">تسليم نهائي</button>
+      <button type="button" class="btn-back" id="modalBack">رجوع للاختبار</button>
+    </div>
+  </div>
+</div>
+
+<script>
+var QUESTIONS = [
+ {
+  "correct": 0,
+  "explanation": "الصحيح (أ): تنظيم الري والسدود والقنوات عمل جماعي لا يقوم به أفراد متفرقون، ففرض وجود سلطة مركزية تدير الموارد وتحقق الاستقرار والتوزيع العادل. أما وفرة المياه فلم تغنِ عن التنظيم، والفيضان لم يكن تدميرًا يدفع للهجرة، والربط لم يكن تجاريًا فقط.",
+  "id": 1,
+  "lesson": 1,
+  "options": [
+   "أن إدارة مورد مشترك متجدد المواسم لا تستقيم إلا بسلطة مركزية توزع المياه بعدالة وتحمي المزروعات.",
+   "أن وفرة مياه النيل أغنت المصريين عن أي تنظيم إداري أو سلطة مركزية.",
+   "أن الفيضان كان يدمر المحاصيل كل عام فاضطر السكان إلى الهجرة من الوادي.",
+   "أن النيل ربط الدلتا بالصعيد تجاريًا فقط دون أن يكون له أي أثر سياسي."
+  ],
+  "question": "فرضت طبيعة النيل ومواسم فيضانه على المصريين تنظيم الري وبناء السدود والقنوات وحماية المزروعات؛ فأي استنتاج يفسر تحول التجمعات البشرية المتناثرة إلى دولة مركزية منظمة؟"
+ },
+ {
+  "correct": 1,
+  "explanation": "الصحيح (ب): الدرس يعلل استقرار الحدود بالتلاحم بين الظواهر الطبيعية والبشرية، والحد الجنوبي نفسه أقدم حدود بشرية رسمية لمصر؛ فالترسيم لم يخلق الحد بل ثبته قانونيًا. أما القول بكفاية الطبيعة وحدها أو بغياب الحدود قبل 1899م فيناقض نص الدرس.",
+  "id": 2,
+  "lesson": 1,
+  "options": [
+   "أن الحدود الطبيعية وحدها كفت مصر عن أي ترسيم بشري حتى القرن التاسع عشر.",
+   "أن ثبات الحدود نتج عن التلاحم بين الظواهر الطبيعية والبشرية، والترسيم الرسمي جاء تثبيتًا قانونيًا لحد قائم فعلًا.",
+   "أن مصر لم تكن لها حدود معترف بها قبل عام 1899م.",
+   "أن ترسيم 1899م غيّر مسار الحد الجنوبي تغييرًا جذريًا عن موضعه القديم."
+  ],
+  "question": "توصف حدود مصر بأنها من أكثر الحدود ثباتًا واستقرارًا عبر التاريخ، ومع ذلك حُدد الحد الجنوبي رسميًا عام 1899م؛ فما التفسير الأدق لهذا الجمع بين الثبات والترسيم المتأخر؟"
+ },
+ {
+  "correct": 2,
+  "explanation": "الصحيح (ج): السيادة الخارجية هي الاستقلال التام في اتخاذ القرارات السياسية والدبلوماسية، والاعتقال الفرنسي والمعاهدة المنتقِصة مسا هذا الاستقلال مباشرة. أما حصر الانتهاك في الداخل أو القول إن المعاهدات تعزز السيادة دائمًا فيناقض الحادثتين.",
+  "id": 3,
+  "lesson": 1,
+  "options": [
+   "أن السيادة الداخلية وحدها هي التي تتعرض للانتهاك من الخارج.",
+   "أن المعاهدات الدولية تعزز سيادة الدول دائمًا بلا استثناء.",
+   "أن السيادة الخارجية تُمس حين تفقد الدولة استقلال قرارها بتدخل أجنبي أو معاهدة منتقِصة.",
+   "أن قوة الجيش وحدها تحفظ السيادة دون حاجة إلى أي عنصر آخر."
+  ],
+  "question": "اعتقلت فرنسا رئيس لبنان ووزراءه عام 1943م، وانتقصت معاهدة العراق مع بريطانيا عام 1930م من السيادة العراقية؛ فما الذي تكشفه الحادثتان معًا عن طبيعة السيادة؟"
+ },
+ {
+  "correct": 3,
+  "explanation": "الصحيح (د): أدوار الشعب في الدرس تشمل المشاركة السياسية ومراقبة الحكومة ودعم الأمن والحفاظ على الهوية والدفاع عن الوطن، وثورة 1919م جسدت هذه الأدوار مجتمعة. أما حصر الأمر في السلاح أو الضرائب فهو فهم جزئي، والثورة لم تلغِ السلطات.",
+  "id": 4,
+  "lesson": 1,
+  "options": [
+   "لأن الشعب وحده يملك السلاح ويدافع عن الوطن دون غيره.",
+   "لأن الثورة ألغت السلطات الثلاث وأقامت سلطة الشعب مكانها.",
+   "لأن الشعب دفع الضرائب فمول المشروعات العامة وحده.",
+   "لأن مشاركته السياسية ووعيه وحفاظه على الهوية جعلا التغيير شعبيًا لا مفروضًا من فوق."
+  ],
+  "question": "يستشهد الدرس بثورة 1919م دليلًا على أن الشعب هو القوة الحقيقية للتغيير وبقاء الدولة؛ فأي تحليل يفسر ذلك من أدوار الشعب كما وردت في الدرس؟"
+ },
+ {
+  "correct": 0,
+  "explanation": "الصحيح (أ): التوحيد أنشأ الكيان السياسي الموحد، والفتح الإسلامي حول هوية الدولة وولايتها، والترسيم حدد حدودها القانونية؛ فكل محطة أعادت تعريف ركن من أركان الدولة. أما وصفها جميعًا بالغزو أو الثورة أو إلغاء المركزية فيناقض مضمون الدرس.",
+  "id": 5,
+  "lesson": 1,
+  "options": [
+   "أن كلًا منها أعاد تعريف كيان الدولة: وحدتها السياسية أو هويتها أو حدودها القانونية.",
+   "أن كلًا منها كان غزوًا أجنبيًا غيّر نظام الحكم في مصر.",
+   "أن كلًا منها ارتبط بثورة شعبية ضد الحاكم القائم.",
+   "أن كلًا منها ألغى السلطة المركزية وأقام حكمًا محليًا مستقلًا."
+  ],
+  "question": "يجمع الدرس بين توحيد القطرين عام 3200 ق.م والفتح الإسلامي عام 641م وترسيم الحدود في 1899م و1906م و1925م و2020م في مراحل تطور الدولة؛ فما الرابط المبدئي بين هذه المحطات المتباعدة؟"
+ },
+ {
+  "correct": 1,
+  "explanation": "الصحيح (ب): عناصر القوة متكاملة، لكن وعي المواطنين ومشاركتهم والتزامهم بالقانون هو الأساس الذي تقوم عليه فاعلية السلطة المنظمة والاقتصاد والجيش. أما القول بأن الوعي يغني عن الجيش أو أن الثورة أثبتت عجز الجيوش فمبالغة لا يقولها الدرس.",
+  "id": 6,
+  "lesson": 1,
+  "options": [
+   "لأن الوعي الشعبي وحده يغني عن الجيش والاقتصاد معًا.",
+   "لأن مشاركة المواطنين الواعية ودفعهم الضرائب والتزامهم بالقانون هي ما يجعل السلطة والاقتصاد والجيش فاعلة أصلًا.",
+   "لأن الدستور ينص على أن الشعب مصدر السلطات دون غيره من العناصر.",
+   "لأن ثورة 1919م أثبتت أن الجيوش لا تحمي الدول أبدًا."
+  ],
+  "question": "يضع الدرس نضج الشعب ومسؤوليته المجتمعية في مقدمة عناصر قوة الدولة قبل القدرة العسكرية والاقتصادية؛ فما التفسير الأدق لهذا الترتيب؟"
+ },
+ {
+  "correct": 2,
+  "explanation": "الصحيح (ج): الدرس يجعل التماسك الاجتماعي والوحدة الوطنية وكفاءة السلطة المنظمة وحكم القانون عناصر قوة مستقلة بجانب القدرة العسكرية والاقتصادية، فغيابها يقوض الاستقرار. أما الاكتفاء بالجيش أو الموارد أو الموقع فهو فهم ناقص لعناصر القوة.",
+  "id": 7,
+  "lesson": 1,
+  "options": [
+   "أن قوتها العسكرية والاقتصادية تكفيان لاستقرارها مهما تمزق مجتمعها.",
+   "أن مواردها الوفيرة تعوض تمزق المجتمع وتفكك السلطة.",
+   "أن غياب التماسك الاجتماعي وكفاءة السلطة المنظمة يقوضان استقرارها رغم الجيش والموارد.",
+   "أن موقعها الجغرافي وحده يضمن بقاءها واستقرارها."
+  ],
+  "question": "دولة تملك جيشًا قويًا وموارد وفيرة، لكن مجتمعها ممزق وسلطتها مفككة؛ فماذا يتوقع من عناصر قوة الدولة كما عرضها الدرس؟"
+ },
+ {
+  "correct": 3,
+  "explanation": "الصحيح (د): السلطة هي المؤسسات التي تضع القوانين وتنفذها، والسيادة هي القدرة الكاملة على ممارستها داخل الحيز الجغرافي؛ فإجراءات الحدود تجمع وضع القاعدة وتنفيذها وإلزاميتها. أما البدائل الأخرى فتنفي دور المؤسسات أو تحصر السيادة في الحدود البرية أو تستثني المجال الجوي.",
+  "id": 8,
+  "lesson": 1,
+  "options": [
+   "لأن جواز السفر يصدره الشعب مباشرة دون حاجة إلى مؤسسات الدولة.",
+   "لأن الحدود البرية وحدها هي التي تحدد هوية الدولة وسيادتها.",
+   "لأن المجال الجوي فوق الحدود لا يخضع لأي سلطة أو قانون.",
+   "لأن السلطة تضع قواعد العبور وتنفذها، والسيادة تجعلها ملزمة داخل الحيز دون تدخل خارجي."
+  ],
+  "question": "ترتبط إجراءات السفر والحدود بركني السلطة والسيادة معًا؛ فما وجه اشتراكهما في هذا المثال دون غيرهما من الأركان؟"
+ },
+ {
+  "correct": 0,
+  "explanation": "الصحيح (أ): النهر وحّد الإقليمين وربط الدلتا بالصعيد وشكل الهوية، والموقع البرزخي في قلب العالم القديم منح الريادة وجعل مصر مطمعًا دائمًا للقوى الاستعمارية؛ فالجغرافيا مصدر قوة ومصدر خطر معًا. أما البدائل الأخرى فتعكس العلاقة أو تحصر الفائدة في عصر واحد.",
+  "id": 9,
+  "lesson": 1,
+  "options": [
+   "أن الجغرافيا نفسها التي وحدت الدولة داخليًا جعلتها مطمعًا خارجيًا دائمًا.",
+   "أن النهر عزل مصر عن العالم بينما فتحها الموقع عليه.",
+   "أن مصر لم تستفد من موقعها إلا في العصر الحديث.",
+   "أن دولة النهر لا تحتاج إلى حدود أو سيادة."
+  ],
+  "question": "يقول جمال حمدان: «فمصر موضوعًا دولة نهر، وموقعًا دولة برزخ»؛ فأي استنتاج يلخص المفارقة التي يحملها هذا الوصف؟"
+ },
+ {
+  "correct": 1,
+  "explanation": "الصحيح (ب): الثورة أرست مفاهيم المواطنة والسيادة الوطنية والوحدة بين المسلمين والمسيحيين، والدستوران أكدا الفصل بين السلطات الثلاث وأن الشعب مصدر السلطات؛ فالخيط هو تراكم المكتسبات الوطنية والدستورية. أما إلغاء الملكية أو حرب التحرير أو تغيير الحدود فليست الصلة بينها.",
+  "id": 10,
+  "lesson": 1,
+  "options": [
+   "أن كلًا منها ألغى الملكية وأقام الجمهورية في مصر.",
+   "أن الثورة أرست المواطنة والسيادة والوحدة، والدستوران ثبّتا الفصل بين السلطات والشعب مصدرًا لها.",
+   "أن كلًا منها جاء بعد حرب تحرير ضد احتلال أجنبي.",
+   "أن كلًا منها غيّر حدود مصر السياسية ورسمها من جديد."
+  ],
+  "question": "يربط الدرس بين ثورة 1919م ودستوري 1923م و2014م؛ فما الخيط الجامع بينها في سردية تطور الدولة المصرية؟"
+ },
+ {
+  "correct": 2,
+  "explanation": "الصحيح (ج): مقاومة الهكسوس تتابعت فيها قيادة سقنن رع ثم كامس ثم أحمس الأول بخطة هجومية وقطع إمدادات، بينما غزو الفرس جاء في عصر متأخر مضطرب سقطت فيه قوة الجيش النظامي. أما ضعف الهكسوس عسكريًا فيناقض تفوقهم بالعجلات الحربية، والترحيب بالفرس يناقض رفض الشعب لحكمهم.",
+  "id": 11,
+  "lesson": 2,
+  "options": [
+   "أن الهكسوس كانوا أضعف عسكريًا من الفرس.",
+   "أن المصريين رحبوا بالفرس كمحررين من حكم سابق.",
+   "أن مقاومة الهكسوس قادتها قيادة منظمة متتابعة باستراتيجية واضحة، بينما واجه الفرس جيشًا نظاميًا منهارًا.",
+   "أن طيبة لم تشارك في مقاومة الفرس."
+  ],
+  "question": "استغل الهكسوس والفرس ضعف الدولة المصرية، لكن المقاومة طردت الهكسوس بينما أسس الفرس الأسرة السابعة والعشرين؛ فما الفارق التحليلي الأهم بين الحالتين؟"
+ },
+ {
+  "correct": 3,
+  "explanation": "الصحيح (د): كامس أعاد تنظيم الجيش بروح هجومية أولًا، ثم ضيق الخناق بقطع الإمدادات القادمة من كوش؛ فالخنق اللوجستي جزء من الاستراتيجية لا بديل عنها، والمواجهة المباشرة وحدها أو الدفاع وحده لا يفسران خطته.",
+  "id": 12,
+  "lesson": 2,
+  "options": [
+   "أن النصر يتحقق بالمواجهة المباشرة وحدها دون غيرها.",
+   "أن التحصين الدفاعي أهم من الهجوم في كل الحروب.",
+   "أن قطع الإمداد كان بديلًا عن تنظيم الجيش وإعادة بنائه.",
+   "أن خنق العدو لوجستيًا يضعف قدرته على الصمود قبل المعركة الفاصلة."
+  ],
+  "question": "اعتمد كامس على قطع خطوط الإمداد والاتصالات القادمة للهكسوس من مملكة كوش في الجنوب؛ فما المبدأ العسكري الذي تجسده هذه الخطوة؟"
+ },
+ {
+  "correct": 0,
+  "explanation": "الصحيح (أ): الدرس يعلل الدخول بلا مقاومة بكره المصريين للحكم الفارسي وبحثهم عن محرر، وبسياسة الإسكندر في احترام العادات والعقائد وزيارة معبد آمون. أما ضعف جيشه أو تسليم الفرس أو فقدان الهوية فلا أصل لها في الدرس.",
+  "id": 13,
+  "lesson": 2,
+  "options": [
+   "أن المصريين رأوا فيه محررًا من بطش الفرس، فقدم نفسه واحترم عقائدهم وعاداتهم.",
+   "أن جيش الإسكندر كان أضعف من أن يقاومه المصريون.",
+   "أن الفرس سلموا مصر للإسكندر طواعية دون قتال.",
+   "أن المصريين كانوا قد فقدوا هويتهم تمامًا قبل مجيئه."
+  ],
+  "question": "دخل الإسكندر الأكبر مصر دون مقاومة تذكر بعد أن قاوم المصريون الحكم الفارسي؛ فما التفسير الأدق لهذا التباين في الاستقبال؟"
+ },
+ {
+  "correct": 1,
+  "explanation": "الصحيح (ب): الإخضاع مع حفظ الامتيازات معادلة سياسية: تثبيت السلطة المركزية مع ضمان ولاء الأقاليم، وهي التي مهدت لتأسيس الإمبراطورية. أما العجز أو أن الأقاليم طردت الهكسوس أو أن الدولة قامت على استقلالها فيناقض نص الدرس.",
+  "id": 14,
+  "lesson": 2,
+  "options": [
+   "أن أحمس كان عاجزًا عن إخضاعهم تمامًا.",
+   "أن الإبقاء على الامتيازات يضمن الولاء ويُثبّت السلطة المركزية دون تمرد الأقاليم.",
+   "أن حكام الأقاليم كانوا هم من طرد الهكسوس.",
+   "أن الدولة الحديثة قامت على حكم الأقاليم المستقلة."
+  ],
+  "question": "بعد طرد الهكسوس أخضع أحمس الأول حكام الأقاليم لسلطة الدولة المركزية مع الحفاظ على امتيازاتهم؛ فما الحكمة السياسية من هذا الجمع؟"
+ },
+ {
+  "correct": 2,
+  "explanation": "الصحيح (ج): الجمع بين الأهمية الاقتصادية القصوى كمخزن للحبوب والإدارة المباشرة من الإمبراطور نفسه يكشف أن روما عدّت مصر موردًا لا يحتمل التفويض أو التراخي. أما الحكم الذاتي أو الهامشية أو الاعتماد على المصريين فيناقض نص الدرس.",
+  "id": 15,
+  "lesson": 2,
+  "options": [
+   "أن روما منحت مصر حكمًا ذاتيًا واسعًا.",
+   "أن مصر كانت ولاية هامشية لا قيمة لها.",
+   "أن مصر كانت موردًا استراتيجيًا خطير الأهمية يستدعي إحكام قبضة الإمبراطور عليها شخصيًا.",
+   "أن الرومان اعتمدوا على المصريين في إدارة بلادهم."
+  ],
+  "question": "جعل الإمبراطور الروماني إدارة مصر تابعة له مباشرة، وكانت مصر مخزن حبوب روما الرئيسي؛ فما الذي تكشفه هاتان الحقيقتان معًا عن مكانة مصر لدى روما؟"
+ },
+ {
+  "correct": 3,
+  "explanation": "الصحيح (د): الفرس اتسم حكمهم بالبطش وإهانة العقائد فرفضهم الشعب، والإسكندر احترم العادات والعقائد فدخل دون مقاومة؛ فالمعتقد والهوية عامل حاسم في المقاومة أو القبول. أما حصر الأمر في الجيش أو القول بالمقاومة العمياء أو إنكار أثر الاحترام فيناقض الحالتين.",
+  "id": 16,
+  "lesson": 2,
+  "options": [
+   "أن قوة الجيش هي العامل الوحيد في قبول الاحتلال أو رفضه.",
+   "أن المصريين كانوا يقاومون كل غازٍ دون تمييز بين السياسات.",
+   "أن احترام العقائد كان مجرد خدعة لا أثر لها في الاستقبال.",
+   "أن المساس بالمعتقد يفجر المقاومة، واحترام الهوية يمتصها ولو مؤقتًا."
+  ],
+  "question": "أهان الفرس العقائد المصرية فقاومهم الشعب، واحترم الإسكندر العقائد فدخل دون مقاومة؛ فما المبدأ الذي يربط بين السياستين والنتيجتين؟"
+ },
+ {
+  "correct": 0,
+  "explanation": "الصحيح (أ): سياق الغزو الفارسي اضطراب سياسي وصراع داخلي وسقوط قوة الجيش النظامي؛ فالجيش ثمرة التماسك لا بديل عنه، وانهيار الجبهة الداخلية هو الذي أسقطه. أما إنكار وجود الجيش أو القول بأن التماسك يغني عن تطويره فيناقض الدرس الذي يجعل تطوير الجيش وتأمين الحدود درس الهكسوس.",
+  "id": 17,
+  "lesson": 2,
+  "options": [
+   "لأن انهيار الجبهة الداخلية هو ما أسقط الجيش النظامي أصلًا، فالجيش بلا تماسك ينهار.",
+   "لأن الفرس لم يواجهوا أي جيش مصري في المعركة.",
+   "لأن التماسك الداخلي يغني عن تطوير الجيش وتأمين الحدود.",
+   "لأن مصر لم تكن تملك جيشًا في العصر المتأخر أصلًا."
+  ],
+  "question": "يكشف الغزو الفارسي، بحسب الدرس، أن التماسك الداخلي أهم عناصر قوة الدولة؛ فلماذا يُقدَّم التماسك على قوة الجيش نفسها؟"
+ },
+ {
+  "correct": 1,
+  "explanation": "الصحيح (ب): تتابع القيادة من سقنن رع إلى كامس إلى أحمس بدعم أمه إياح حتب يصور المقاومة مشروع أسرة ودولة متكاملًا عبر ثلاث مراحل، لا مغامرة فردية. أما قيادتها للجيش أو حكم النساء أو الاستغناء عن السلاح فلا أصل لها في الدرس.",
+  "id": 18,
+  "lesson": 2,
+  "options": [
+   "أنها قادت الجيش بدلًا من أحمس الأول.",
+   "أن حرب التحرير كانت مشروعًا وطنيًا متكاملًا تشارك فيه الأسرة الحاكمة كلها لا جهد ملك واحد.",
+   "أن النساء كنّ يحكمن مصر في الأسرة السابعة عشرة.",
+   "أن الدعم المعنوي أغنى عن السلاح والتنظيم العسكري."
+  ],
+  "question": "يذكر الدرس دعم الملكة إياح حتب المعنوي وتوجيهها لأحمس الأول في حرب التحرير؛ فما دلالة هذا الدور في تحليل المقاومة؟"
+ },
+ {
+  "correct": 2,
+  "explanation": "الصحيح (ج): الهكسوس دخلوا مع ضعف السلطة المركزية في نهاية الدولة الوسطى، والفرس مع اضطراب العصر المتأخر، والرومان باستغلال الصراعات الداخلية؛ فالعامل المشترك هو الضعف الداخلي لا الموقع وحده ولا تفوق الغزاة الحضاري. أما استقرار البطالمة فلم يمنع سقوطهم بالصراعات نفسها.",
+  "id": 19,
+  "lesson": 2,
+  "options": [
+   "أن موقع مصر الجغرافي هو سبب كل غزو تعرضت له.",
+   "أن الغزاة كانوا دائمًا أقوى حضاريًا من مصر.",
+   "أن الضعف الداخلي والتفكك السياسي هما الباب الذي يدخل منه الاحتلال أيًا كان عصره.",
+   "أن مصر لم تعرف الاستقرار إلا في عهد البطالمة."
+  ],
+  "question": "تكرر في الدرس أن الهكسوس والفرس والرومان دخلوا مصر في لحظات ضعف داخلي وتفكك سياسي؛ فما القاعدة التاريخية التي يؤكدها هذا التكرار عبر العصور؟"
+ },
+ {
+  "correct": 3,
+  "explanation": "الصحيح (د): الدرس ينص على أن البطالمة عانوا لاحقًا من الصراعات الداخلية وأن الرومان استغلوا هذه الصراعات وسقوط البطالمة؛ فالازدهار بلا تماسك داخلي لا يحمي الدولة. أما البدائل الأخرى فتنكر قاعدة الحكم البطلمية أو تنكر استغلال روما للضعف الداخلي.",
+  "id": 20,
+  "lesson": 2,
+  "options": [
+   "أن الازدهار التجاري والثقافي يحمي الدول من السقوط.",
+   "أن البطالمة لم يبنوا أي قاعدة حكم مستقلة في مصر.",
+   "أن روما احتلت مصر بقوتها العسكرية وحدها دون استغلال ضعف داخلي.",
+   "أن المنجز الحضاري لا يصمد إذا أكلته الصراعات الداخلية، فيتحول مصدر القوة إلى مدخل للغزو."
+  ],
+  "question": "تحولت مصر في عصر البطالمة إلى قاعدة حكم مستقلة ومركز تجاري وثقافي كبير، ثم سقطت أمام روما بسبب الصراعات الداخلية؛ فما الدرس المستخلص من هذا المسار؟"
+ },
+ {
+  "correct": 0,
+  "explanation": "الصحيح (أ): نواتج التعلم تصف الاستقلال الاسمي بأنه ذكاء سياسي يجمع السيادة الإدارية الفعلية والتبعية الروحية؛ فالولاء الاسمي يجنب الصدام مع بغداد ويحفظ الشرعية مع الإمساك بالإدارة. أما الخضوع الكامل أو إلغاء الخلافة أو التبعية الإدارية فتناقض التصنيف الوارد في الدرس.",
+  "id": 21,
+  "lesson": 3,
+  "options": [
+   "لأنه يحقق الاستقلال الفعلي في الإدارة دون كلفة الصدام مع مركز الخلافة وشرعيتها.",
+   "لأنه يعني الخضوع الكامل للخلافة في كل شؤون الحكم والإدارة.",
+   "لأنه ألغى الخلافة العباسية نهائيًا وأقام خلافة جديدة.",
+   "لأنه جعل مصر تابعة لبغداد إداريًا مع استقلال شكلي."
+  ],
+  "question": "يصف الدرس الاستقلال الاسمي بأنه «ذكاء سياسي» يجمع السيادة الإدارية الفعلية والتبعية الروحية للخلافة؛ فلماذا يُعد ذكاءً لا ضعفًا؟"
+ },
+ {
+  "correct": 1,
+  "explanation": "الصحيح (ب): الطولونية والإخشيدية دولتان مستقلتان مع اعتراف بالتبعية الاسمية، أما الفاطمية فدولة مستقلة تمامًا منافسة اتخذت القاهرة مركزًا لخلافة مستقلة؛ فالفارق في موضع القرار السيادي نفسه لا في وجود عاصمة أو في ترتيب زمني معكوس.",
+  "id": 22,
+  "lesson": 3,
+  "options": [
+   "أن الطولونية لم تكن لها عاصمة أو مركز حكم.",
+   "أن الفاطمية انتزعت مركز القرار السيادي نفسه ونقلته إلى القاهرة، بينما اكتفت الطولونية بالإدارة الفعلية مع بقاء الشرعية في بغداد.",
+   "أن الفاطمية كانت تابعة للعباسيين أكثر من الطولونية.",
+   "أن الطولونية قامت بعد الفاطمية تاريخيًا."
+  ],
+  "question": "كانت الدولة الطولونية مستقلة مع تبعية اسمية لخلافة بغداد، بينما كانت الدولة الفاطمية مستقلة تمامًا ومنافسة للخلافة؛ فما الفارق الجوهري بين الحالتين في بنية الدولة؟"
+ },
+ {
+  "correct": 2,
+  "explanation": "الصحيح (ج): نجاح الفتح اعتمد على السماحة والعدالة في جمع الجزية وربطها بالقدرة الإنتاجية، ونواتج التعلم تجعل شروط الجمع قائمة على العدالة الضريبية والمرونة المالية عبر ربطها بفيضان النهر. أما التساوي الأعمى أو حصر المصدر في الجزية فيناقض الدرس.",
+  "id": 23,
+  "lesson": 3,
+  "options": [
+   "أن الضرائب تُفرض على الجميع بالتساوي دون اعتبار للظروف المتغيرة.",
+   "أن الفيضان كان يحدد مبلغ الجزية وحده دون أي اعتبار آخر.",
+   "أن العدالة الضريبية تقتضي مرونة تراعي قدرة الناس الإنتاجية المتغيرة.",
+   "أن الجزية كانت المصدر الوحيد لتمويل الدولة والجيش."
+  ],
+  "question": "رُبط جمع الجزية بالقدرة الإنتاجية وفيضان النهر؛ فما المبدأ الذي يجسده هذا الربط في إدارة الدولة؟"
+ },
+ {
+  "correct": 3,
+  "explanation": "الصحيح (د): العلماء أداروا المجتمع عبر القضاء والتعليم وتنظيم الشؤون الدينية ونشروا التعليم وترسيخ الهوية، فهم نخبة تكنوقراطية وشرعية تدير الشؤون الحياتية والسياسية. أما حكمهم بدل الحكام أو هامشيتهم أو اعتمادهم على القوة العسكرية فلا أصل لها في الدرس.",
+  "id": 24,
+  "lesson": 3,
+  "options": [
+   "أنهم حكموا مصر بدلًا من الحكام العسكريين.",
+   "أن دورهم كان هامشيًا في المجتمع الوسيط.",
+   "أنهم اعتمدوا على القوة العسكرية في إدارة المجتمع.",
+   "أن شرعيتهم العلمية والدينية منحت المجتمع تماسكًا يحفظ الاستقرار حتى حين تتبدل السلطة السياسية."
+  ],
+  "question": "تولى العلماء والفقهاء إدارة المجتمع عبر القضاء والتعليم، فشكلوا حلقة وصل بين السلطة والشعب؛ فما الذي يميز دورهم عن دور الحكام العسكريين في حفظ الاستقرار؟"
+ },
+ {
+  "correct": 0,
+  "explanation": "الصحيح (أ): الفسطاط أسسها عمرو بن العاص مركزًا للحكم، والقطائع أنشأها أحمد بن طولون مقرًا لدولته، والقاهرة أسسها الفاطميون عاصمة لدولتهم؛ فكل عاصمة ولدت مع مشروع سياسي. أما الهدم أو الترتيب المعكوس أو العشوائية فيناقض نص الدرس.",
+  "id": 25,
+  "lesson": 3,
+  "options": [
+   "أن كل عاصمة جديدة كانت إعلانًا عن مشروع سياسي جديد ومركز قرار مختلف.",
+   "أن العواصم القديمة كانت تُهدم عند بناء العاصمة الجديدة.",
+   "أن القاهرة بُنيت قبل الفسطاط تاريخيًا.",
+   "أن اختيار العواصم كان عشوائيًا بلا أي اعتبارات."
+  ],
+  "question": "تعاقبت العواصم الإسلامية في مصر: الفسطاط ثم القطائع ثم القاهرة؛ فما الذي يكشفه هذا التعاقب عن العلاقة بين العمران والسياسة؟"
+ },
+ {
+  "correct": 1,
+  "explanation": "الصحيح (ب): الدرس يجمع الأمرين: تعريب الدواوين إصلاح إداري أموي، والانتشار التدريجي للعربية نتيجة التفاعل المجتمعي والهجرات والاختلاط، وتؤكد أطروحة ابن خلدون أن لغة الشعوب تتبع لسان الأمة الغالبة حضاريًا. أما حصر التعريب في القرار أو إنكار الانتشار فخطأ.",
+  "id": 26,
+  "lesson": 3,
+  "options": [
+   "أن تعريب الدواوين وحده عرب المجتمع المصري كله.",
+   "أن القرار الإداري فتح الباب، لكن الصهر الحقيقي تم بالاختلاط والهجرات والتعامل اليومي عبر أجيال.",
+   "أن المصريين رفضوا العربية حتى العصر المملوكي.",
+   "أن اللغة تتبع دائمًا قرارات الحاكم دون أي استثناء."
+  ],
+  "question": "انتشرت اللغة العربية في مصر تدريجيًا عبر التفاعل المجتمعي والهجرات لا بقرارات فوقية، رغم تعريب الدواوين في العصر الأموي؛ فكيف يُفسَّر الجمع بين الأمرين؟"
+ },
+ {
+  "correct": 2,
+  "explanation": "الصحيح (ج): الدرس ينص على أن الزراعة وفرت الموارد لتمويل الإدارة والجيش واستقرار الدولة اقتصاديًا وسياسيًا، وأنها اعتمدت على الري المنظم ومقياس النيل وتنوع المحاصيل للأمن الغذائي وفائض التصدير. أما إنكار الصناعة أو حصر المحاصيل في التصدير أو إلغاء الحاجة للتجارة فيناقض الدرس.",
+  "id": 27,
+  "lesson": 3,
+  "options": [
+   "لأن الصناعة والتجارة لم توجدا في مصر الوسيطة أصلًا.",
+   "لأن القمح والشعير والكتان كانت سلعًا للتصدير فقط.",
+   "لأنها وفرت موارد تمويل الإدارة والجيش والأمن الغذائي، فكانت أساس استقرار الدولة سياسيًا واقتصاديًا.",
+   "لأن الري المنظم ألغى الحاجة إلى الصناعة والتجارة."
+  ],
+  "question": "قام اقتصاد العصر الوسيط على الزراعة والصناعة والتجارة معًا؛ فلماذا تُعد الزراعة الركيزة الأساسية دون غيرها؟"
+ },
+ {
+  "correct": 3,
+  "explanation": "الصحيح (د): جامع عمرو مثل البداية التاريخية للتعليم ونشر العلوم الدينية، والأزهر كان منارة لتدريس الفقه واللغة والعلوم الشرعية وإعداد العلماء والقضاة؛ فالمؤسستان نواة تطورت لا بديل ألغى سابقه. أما الإلغاء أو الانفراد أو التوقف فيناقض الدرس.",
+  "id": 28,
+  "lesson": 3,
+  "options": [
+   "أن جامع عمرو أُلغي بعد قيام الجامع الأزهر.",
+   "أن الأزهر كان المؤسسة العلمية الوحيدة بمصر الإسلامية.",
+   "أن التعليم الديني توقف عند جامع عمرو بن العاص.",
+   "أن النواة الأولى نمت إلى مؤسسة راسخة تعد العلماء والقضاة وتربط مصر بالمراكز العلمية."
+  ],
+  "question": "يمثل جامع عمرو بن العاص البداية التاريخية للتعليم، بينما كان الجامع الأزهر منارة للفقه والعلوم الشرعية؛ فما الذي يدل عليه هذا التدرج المؤسسي؟"
+ },
+ {
+  "correct": 0,
+  "explanation": "الصحيح (أ): اللقب اعتراف بقيمة مصر: قاعدة عسكرية لحماية الحدود، ومركز إمدادات اقتصادية وغذائية، وحلقة وصل بين طرق التجارة في المتوسط والأحمر؛ فالضم هنا ضم لجوهرة لا لأرض هامشية. أما الفقر أو المجاملة الفارغة أو فقدان الأهمية فتناقض مكانة مصر كما وصفها الدرس.",
+  "id": 29,
+  "lesson": 3,
+  "options": [
+   "أن مصر كانت أثمن ولاياتهم لموقعها ومواردها ودورها، لا مجرد أرض مفتوحة.",
+   "أن مصر كانت ولاية فقيرة تحتاج إلى دعم العثمانيين.",
+   "أن اللقب كان مجرد مجاملة دبلوماسية بلا أي دلالة.",
+   "أن مصر فقدت كل أهميتها بعد عام 1517م."
+  ],
+  "question": "ضمت الدولة العثمانية مصر عام 1517م ولقبتها بـ«درة التاج العثماني»؛ فما الذي يكشفه هذا اللقب عن نظرة العثمانيين إلى مصر؟"
+ },
+ {
+  "correct": 1,
+  "explanation": "الصحيح (ب): التحول السياسي من ولاية بيزنطية إلى ولاية إسلامية، ثم الاجتماعي بالتعريب والهجرات، ثم الثقافي بالعلماء والمؤسسات، ثم العمراني بالعواصم، ثم الاقتصادي بالري والتجارة، هو الذي نقل مصر إلى القيادة. أما التبعية الدائمة أو إضعاف الفتح أو ذروة بيزنطة فتناقض مسار الدرس.",
+  "id": 30,
+  "lesson": 3,
+  "options": [
+   "أن مصر ظلت تابعة طوال العصر الوسيط دون أي قيادة.",
+   "أن التحول السياسي والاجتماعي والثقافي والعمراني المتكامل نقل مصر من الهامش إلى مركز القرار في العالم الإسلامي.",
+   "أن الفتح الإسلامي أضعف مصر سياسيًا وعسكريًا.",
+   "أن ذروة مصر كانت في العصر البيزنطي لا الإسلامي."
+  ],
+  "question": "تحولت مصر من ولاية بيزنطية عام 641م إلى مركز قيادي بلغ ذروته في القاهرة الفاطمية ثم التصدي الحاسم للصليبيين والمغول؛ فما القوس التاريخي الذي يلخص هذا التحول؟"
+ },
+ {
+  "correct": 2,
+  "explanation": "الصحيح (ج): الدرس يحدد الصدمة بأنها كشف الفجوة الحضارية الشاسعة في التنظيم العسكري والإدارة وغيرها، وأنها نبهت المصريين وأيقظتهم للتفكير في أسباب التقدم وكيفية التحديث؛ فالوعي بالفجوة هو بداية التغيير لا طول الاحتلال ولا بناؤه للدولة.",
+  "id": 31,
+  "lesson": 4,
+  "options": [
+   "لأن الحملة الفرنسية استمرت طويلًا في مصر.",
+   "لأن الفرنسيين بنوا الدولة الحديثة في مصر.",
+   "لأن كشف الفجوة الحضارية هو ما دفع التفكير في أسباب التقدم الأوروبي وكيفية التحديث، فكان الوعي بداية التغيير.",
+   "لأن المصريين رحبوا بالحملة كمحررين من العثمانيين."
+  ],
+  "question": "يصف الدرس الحملة الفرنسية (1798–1801م) بأنها «صدمة حضارية» أيقظت المصريين للتفكير في التحديث؛ فلماذا تُعد الصدمة نفسها نقطة التحول لا الاحتلال الفرنسي ذاته؟"
+ },
+ {
+  "correct": 3,
+  "explanation": "الصحيح (د): محمد علي بنى اقتصادًا صناعيًا مستقلًا بالحماية الجمركية الصارمة، فلما نصت بلطة ليمان على فتح الأسواق وإلغاء الاحتكارات تدفقت السلع الأوروبية وتراجعت الصناعة المحلية؛ فالحماية كانت شرط بناء الصناعة الناشئة لا سبب تخلفها، وفتح الأسواق لا يقويها دائمًا.",
+  "id": 32,
+  "lesson": 4,
+  "options": [
+   "أن فتح الأسواق يقوي الصناعة الوطنية دائمًا.",
+   "أن الاحتكار كان سبب تخلف مصر الاقتصادي.",
+   "أن الصناعة المصرية لم تكن موجودة أصلًا قبل المعاهدة.",
+   "أن حماية الصناعة الناشئة قد تكون شرطًا لبنائها، ورفع الحماية المبكر يضربها أمام المنافسة الأجنبية."
+  ],
+  "question": "بنى محمد علي اقتصاده على الاحتكار والحماية الجمركية الصارمة، فلما ألغته معاهدة بلطة ليمان عام 1838م تراجعت الصناعة المحلية؛ فما المبدأ الاقتصادي الذي تثبته هذه المقارنة؟"
+ },
+ {
+  "correct": 0,
+  "explanation": "الصحيح (أ): الدرس يربط الأمرين سببيًا: التوسع في مشروعات التنمية الشاملة وحفل افتتاح قناة السويس 1869م زادا الإنفاق والاقتراض، واستغلت القوى الدائنة الأزمة ذريعة للتأثير في القرار السياسي. أما إنكار سعي إسماعيل للاستقلال أو تقديم الاحتلال على الديون فيعكس الترتيب الزمني.",
+  "id": 33,
+  "lesson": 4,
+  "options": [
+   "أن مشروعات التحديث المتسارعة والإنفاق الضخم مُولا بالاقتراض، فصار التحديث نفسه مدخل التغلغل الأجنبي.",
+   "أن إسماعيل لم يسعَ إلى الاستقلال السياسي أصلًا.",
+   "أن الديون كانت نتيجة الاحتلال البريطاني لا سابقة عليه.",
+   "أن لقب الخديو عام 1867م ألغى سيادة مصر."
+  ],
+  "question": "تزامن اقتراب مصر من الاستقلال السياسي في عهد الخديو إسماعيل مع تزايد النفوذ الأوروبي وتراكم الديون الخارجية؛ فما التفسير الأدق لهذه المفارقة؟"
+ },
+ {
+  "correct": 1,
+  "explanation": "الصحيح (ب): المراقبة الثنائية وضعت مراقبًا بريطانيًا على الإيرادات وفرنسيًا على المصروفات، والوزارة المختلطة سيطرت مباشرة على مالية الدولة؛ ففقدت مصر جزءًا كبيرًا من استقلالها المالي والسياسي قبل الاحتلال. أما تقديم الاحتلال زمنيًا أو وصف الوزارة بالمصرية الخالصة أو إنكار أثر الديون فخطأ.",
+  "id": 34,
+  "lesson": 4,
+  "options": [
+   "لأن بريطانيا احتلت مصر قبل إنشاء صندوق الدين.",
+   "لأن السيطرة الأجنبية المباشرة على مالية الدولة تعني فقدان القرار السيادي ولو بقيت السيادة شكلًا.",
+   "لأن الوزارة المختلطة كانت مصرية خالصة دون وزراء أجانب.",
+   "لأن الديون الخارجية لا تؤثر في القرار السياسي."
+  ],
+  "question": "أدت الأزمة المالية إلى إنشاء صندوق الدين وفرض المراقبة المالية الثنائية وتشكيل وزارة مختلطة؛ فلماذا يُعد ذلك فقدانًا للاستقلال قبل الاحتلال العسكري نفسه؟"
+ },
+ {
+  "correct": 2,
+  "explanation": "الصحيح (ج): الدرس يسلسل الأمر: الأرض صارت سلعة والقطن «الذهب الأبيض»، فتزايد ثراء كبار الملاك وساءت أحوال الفلاحين، فتسارعت الهجرة إلى القاهرة والإسكندرية وظهرت العشوائيات. أما تحسن أحوال الفلاحين أو حصر السبب في نمو المدن أو زراعة القطن فيها فتناقض النص.",
+  "id": 35,
+  "lesson": 4,
+  "options": [
+   "أن زراعة القطن حسنت أحوال الفلاحين فهاجروا طوعًا طلبًا للرفاهية.",
+   "أن العشوائيات ظهرت بسبب زيادة سكان المدن فقط دون أي سبب ريفي.",
+   "أن تركز الثروة في يد كبار الملاك وسوء أحوال الفلاحين دفعهم للنزوح إلى المدن بحثًا عن عيش.",
+   "أن القطن كان يُزرع في المدن لا في الريف المصري."
+  ],
+  "question": "صار القطن «الذهب الأبيض» وتحولت الأرض الزراعية في القرن 19 إلى سلعة للتجارة، فهاجر الفلاحون إلى القاهرة والإسكندرية وظهرت العشوائيات؛ فما الرابط التحليلي بين المحصول والعشوائيات؟"
+ },
+ {
+  "correct": 3,
+  "explanation": "الصحيح (د): الدرس ينص على أن التحسن ظل محصورًا في المدن والنخبة وأن ريفيات مصر استمررن في الظروف التقليدية، رغم دعوة الطهطاوي وقاسم أمين وبروز عائشة التيمورية؛ فالتحديث وصل انتقائيًا لا شاملًا. أما إنكار وصوله للمرأة أو معارضة رواده للتعليم أو تقدم الريف فخطأ.",
+  "id": 36,
+  "lesson": 4,
+  "options": [
+   "أن التحديث لم يصل إلى المرأة أصلًا في القرن 19.",
+   "أن رفاعة الطهطاوي وقاسم أمين عارضا تعليم الفتيات.",
+   "أن الريف كان أكثر تقدمًا من المدن في أوضاع المرأة.",
+   "أن التحديث كان انتقائيًا وطبقيًا، يصل إلى النخبة والمدن قبل الجماهير والريف."
+  ],
+  "question": "ظل تحسن أوضاع المرأة محصورًا في المدن والنخبة، بينما استمرت ريفيات مصر في الظروف التقليدية؛ فما الذي يكشفه هذا التباين عن طبيعة التحديث في القرن 19؟"
+ },
+ {
+  "correct": 0,
+  "explanation": "الصحيح (أ): الإصلاح الديني دعا لتنقية الفكر والعودة إلى الأصول مع الأخذ بأسباب التقدم، والليبرالي ركز على الحريات والدستور والنيابة والتعليم، أما الحركة الوطنية فظهرت كرد فعل مباشر على الاحتلال بشعار الجلاء والاستقلال وبناء دولة حديثة؛ فمنشأها سياسي مقاوم لا فكري إصلاحي فحسب.",
+  "id": 37,
+  "lesson": 4,
+  "options": [
+   "أن الحركة الوطنية كانت تيار مقاومة سياسيًا بشعار الجلاء والاستقلال، بينما كان الآخران مشروعين فكريين إصلاحيين.",
+   "أن الحركة الوطنية رفضت التعليم والبعثات العلمية.",
+   "أن التيار الليبرالي قاد المقاومة المسلحة ضد الاحتلال.",
+   "أن الإصلاح الديني كان تيارًا مواليًا للاستعمار."
+  ],
+  "question": "نشأت التيارات الفكرية الثلاثة من انتشار التعليم وعودة المبتعثين والاحتكاك بأوروبا، لكن تيار الحركة الوطنية وُلد كرد فعل مباشر على الاحتلال البريطاني؛ فما دلالة هذا الفارق في المنشأ؟"
+ },
+ {
+  "correct": 1,
+  "explanation": "الصحيح (ب): بلطة ليمان بين بريطانيا والدولة العثمانية فتحت الأسواق وضربت الصناعة، ولندن 1840م أعادت مصر لحدودها التقليدية بعد اصطدام مشروعها الإقليمي بالقوى الاستعمارية؛ فالمعاهدة أداة احتواء في الحالتين. أما كون الطرفين مصر وبريطانيا أو توقيع محمد علي طواعية أو تعزيز الاستقلال فخطأ.",
+  "id": 38,
+  "lesson": 4,
+  "options": [
+   "أن المعاهدتين كانتا بين مصر وبريطانيا مباشرة.",
+   "أن القوى الاستعمارية استخدمت المعاهدات أداة لاحتواء صعود مصر الاقتصادي والسياسي معًا.",
+   "أن محمد علي وقع المعاهدتين طواعية دون ضغط.",
+   "أن المعاهدتين عززتا استقلال مصر الإقليمي."
+  ],
+  "question": "ضربت معاهدة بلطة ليمان عام 1838م مشروع التصنيع، وضربت معاهدة لندن عام 1840م المشروع الإقليمي لمصر؛ فما الذي يجمع بين الضربتين؟"
+ },
+ {
+  "correct": 2,
+  "explanation": "الصحيح (ج): القناة جعلت مصر بؤرة للصراع والاستعمار الدولي، واتخذت بريطانيا من حمايتها ذريعة لاحتلال مصر 1882م؛ فالأهمية الاستراتيجية نفسها صارت سبب الاستهداف. أما إضعاف الموقع أو عدم اهتمام بريطانيا أو إنهاء التدخل فتناقض نص الدرس.",
+  "id": 39,
+  "lesson": 4,
+  "options": [
+   "أن القناة أضعفت موقع مصر الاستراتيجي.",
+   "أن بريطانيا لم تهتم بالقناة إطلاقًا.",
+   "أن الإنجاز الذي عزز أهمية مصر هو نفسه ما جعلها مطمعًا وذريعة للاحتلال.",
+   "أن القناة أنهت التدخل الأجنبي في مصر."
+  ],
+  "question": "شكل افتتاح قناة السويس عام 1869م محطة مفصلية جعلت مصر بؤرة للصراع والاستعمار الدولي؛ فما المفارقة التاريخية في ذلك؟"
+ },
+ {
+  "correct": 3,
+  "explanation": "الصحيح (د): الدرس الثاني يكرر أن الهكسوس والفرس والرومان دخلوا في لحظات ضعف داخلي، والرابع يخلص إلى أن الضعف الداخلي والديون مدخل السيطرة؛ فالقاعدة واحدة عبر العصور. أما الجيش وحده أو الموقع وحده أو تفوق الغزاة الحضاري ففهم ناقص يناقض عناصر قوة الدولة في الدرس الأول.",
+  "id": 40,
+  "lesson": 4,
+  "options": [
+   "أن قوة الجيش وحدها تمنع الاحتلال في كل عصر.",
+   "أن الموقع الجغرافي هو سبب كل احتلال تعرضت له مصر.",
+   "أن الغزاة كانوا دائمًا أقوى حضاريًا من المصريين.",
+   "أن تماسك الجبهة الداخلية وسلامة المالية هما خط الدفاع الأول عن السيادة في كل العصور."
+  ],
+  "question": "يخلص الدرس الرابع إلى أن الضعف الداخلي والديون هما المدخل الرئيسي للسيطرة الأجنبية، ويتكرر النمط نفسه في الدرس الثاني مع الهكسوس والفرس والرومان؛ فما التعميم التاريخي الذي تثبته الوحدة كاملة؟"
+ }
+];
+var LESSON_TITLES = {
+  1: "الدرس الأول: الدولة المصرية — النشأة والأركان وعناصر القوة",
+  2: "الدرس الثاني: مصر القديمة بين الغزو والمقاومة",
+  3: "الدرس الثالث: مصر في العصر الوسيط — من الفتح الإسلامي إلى العثمانيين",
+  4: "الدرس الرابع: مصر في العصر الحديث — من الحملة الفرنسية إلى الاحتلال البريطاني"
+};
+var LETTERS = ["أ", "ب", "ج", "د"];
+var TOTAL = QUESTIONS.length;
+var DURATION_MS = 30 * 60 * 1000;
+// Exam window: Wed 2 Dec 2026, 8:00 PM - 10:00 PM Cairo time (UTC+2 in December)
+var WINDOW_OPEN = Date.UTC(2026, 11, 2, 18, 0, 0);
+var WINDOW_CLOSE = Date.UTC(2026, 11, 2, 20, 0, 0);
+var LS_KEY = "masdar-unit1-selftest-v2";
+var RESULTS_URL = "https://script.google.com/macros/s/AKfycbwJQhFNUmMhDNa3bFaHKhz9C2EA3_nU56WMcLxYAnwRyRzzmrqehwNbwNOXhoPN7hFWtw/exec";
+
+var store = null;       // persisted state
+var mode = "exam";      // exam | result
+var submitting = false; // true while finalizing (suppresses beforeunload)
+var timerId = null;
+var currentIdx = 0;     // position (0-based) in the shuffled question order
+
+function shuffleArr(arr){
+  var a = arr.slice();
+  for (var i = a.length - 1; i > 0; i--){
+    var j = Math.floor(Math.random() * (i + 1));
+    var t = a[i]; a[i] = a[j]; a[j] = t;
+  }
+  return a;
+}
+function questionById(id){
+  for (var i = 0; i < QUESTIONS.length; i++) if (QUESTIONS[i].id === id) return QUESTIONS[i];
+  return null;
+}
+// The shuffled order for this attempt (falls back to the original order for old saves)
+function attemptOrder(){
+  if (store && store.order && store.order.length === TOTAL) return store.order;
+  var ids = [];
+  for (var i = 0; i < QUESTIONS.length; i++) ids.push(QUESTIONS[i].id);
+  return ids;
+}
+// Display order of the 4 options for a question: array of original option indices
+function optionOrderFor(qid){
+  if (store && store.optionOrder && store.optionOrder[qid]) return store.optionOrder[qid];
+  return [0,1,2,3];
+}
+// Letter shown for an original option index, given this attempt's shuffle
+function displayLetter(qid, origIdx){
+  var oo = optionOrderFor(qid);
+  for (var i = 0; i < oo.length; i++) if (oo[i] === Number(origIdx)) return LETTERS[i];
+  return "";
+}
+
+function loadStore(){
+  try {
+    var raw = localStorage.getItem(LS_KEY);
+    return raw ? JSON.parse(raw) : null;
+  } catch(e){ return null; }
+}
+function saveStore(){
+  try { localStorage.setItem(LS_KEY, JSON.stringify(store)); } catch(e){}
+}
+function computeScore(answers){
+  var s = 0;
+  for (var i = 0; i < QUESTIONS.length; i++){
+    var a = answers[QUESTIONS[i].id];
+    if (a !== undefined && a !== null && Number(a) === QUESTIONS[i].correct) s++;
+  }
+  return s;
+}
+function answeredCount(answers){
+  var n = 0;
+  for (var k in answers){ if (answers[k] !== null && answers[k] !== undefined) n++; }
+  return n;
+}
+function esc(s){
+  return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+}
+
+/* ---------------- exam rendering (one question at a time, shuffled) ---------------- */
+function renderExam(){
+  var order = attemptOrder();
+  if (currentIdx < 0) currentIdx = 0;
+  if (currentIdx > TOTAL - 1) currentIdx = TOTAL - 1;
+  var qid = order[currentIdx];
+  var q = questionById(qid);
+  var oo = optionOrderFor(qid);
+
+  var sl = document.getElementById("studentLine");
+  if (sl) sl.innerHTML = store.name ? 'الطالب: <b>' + esc(store.name) + '</b>' : "";
+
+  document.getElementById("qPos").innerHTML =
+    'سؤال <b>' + (currentIdx + 1) + '</b> من ' + TOTAL
+    + ' &middot; <span class="q-lesson">' + esc(LESSON_TITLES[q.lesson]) + '</span>';
+
+  var html = '<article class="q" id="q-' + q.id + '">';
+  html += '<div class="q-head"><span class="q-num">' + (currentIdx + 1) + '</span><p class="q-text">' + esc(q.question) + '</p></div>';
+  html += '<div class="opts" role="radiogroup" aria-label="بدائل السؤال ' + (currentIdx + 1) + '">';
+  for (var d = 0; d < oo.length; d++){
+    var o = oo[d]; // original option index shown at display position d
+    var checked = (store.answers[q.id] === o) ? " checked" : "";
+    var sel = (store.answers[q.id] === o) ? " sel" : "";
+    html += '<label class="opt' + sel + '">'
+          + '<input type="radio" name="q' + q.id + '" value="' + o + '"' + checked + ' data-qid="' + q.id + '" />'
+          + '<span class="letter">' + LETTERS[d] + '</span>'
+          + '<span>' + esc(q.options[o]) + '</span>'
+          + '</label>';
+  }
+  html += '</div></article>';
+  var root = document.getElementById("questionsRoot");
+  root.innerHTML = html;
+
+  var inputs = root.querySelectorAll('input[type="radio"]');
+  for (var j = 0; j < inputs.length; j++){
+    inputs[j].addEventListener("change", onAnswer);
+  }
+
+  document.getElementById("prevBtn").disabled = (currentIdx === 0);
+  document.getElementById("nextBtn").disabled = (currentIdx === TOTAL - 1);
+  renderPalette();
+  updateProgress();
+}
+function renderPalette(){
+  var order = attemptOrder();
+  var grid = document.getElementById("paletteGrid");
+  var html = "";
+  for (var i = 0; i < order.length; i++){
+    var qid = order[i];
+    var cls = "pal-btn";
+    if (store.answers[qid] !== undefined && store.answers[qid] !== null) cls += " answered";
+    if (i === currentIdx) cls += " current";
+    html += '<button type="button" class="' + cls + '" data-pos="' + i + '" aria-label="الانتقال إلى السؤال ' + (i + 1) + '">' + (i + 1) + '</button>';
+  }
+  grid.innerHTML = html;
+  var btns = grid.querySelectorAll(".pal-btn");
+  for (var b = 0; b < btns.length; b++){
+    btns[b].addEventListener("click", function(){
+      currentIdx = Number(this.getAttribute("data-pos"));
+      renderExam();
+      window.scrollTo(0, 0);
+    });
+  }
+}
+function onAnswer(ev){
+  if (mode !== "exam" || !store || store.status !== "active") return;
+  var qid = ev.target.getAttribute("data-qid");
+  store.answers[qid] = Number(ev.target.value);
+  saveStore();
+  var card = document.getElementById("q-" + qid);
+  if (card){
+    var labels = card.querySelectorAll(".opt");
+    for (var i = 0; i < labels.length; i++) labels[i].classList.remove("sel");
+    ev.target.closest("label").classList.add("sel");
+  }
+  renderPalette();
+  updateProgress();
+}
+function updateProgress(){
+  var n = answeredCount(store.answers);
+  document.getElementById("tbCount").innerHTML = "أجبت عن <b>" + n + "</b> من " + TOTAL;
+  document.getElementById("progressFill").style.width = (n / TOTAL * 100) + "%";
+}
+
+/* ---------------- timer ---------------- */
+function fmt(ms){
+  if (ms < 0) ms = 0;
+  var s = Math.ceil(ms / 1000);
+  var m = Math.floor(s / 60), r = s % 60;
+  return (m < 10 ? "0" : "") + m + ":" + (r < 10 ? "0" : "") + r;
+}
+function tick(){
+  // the attempt ends at whichever comes first: the student's own 30 minutes, or the 10:00 PM window close
+  var deadline = Math.min(store.startedAt + DURATION_MS, WINDOW_CLOSE);
+  var remain = deadline - Date.now();
+  var t = document.getElementById("timer");
+  document.getElementById("timerText").textContent = fmt(remain);
+  if (remain <= 5 * 60 * 1000) t.classList.add("danger"); else t.classList.remove("danger");
+  if (remain <= 0){
+    finishAttempt(Date.now() >= WINDOW_CLOSE ? "window" : "time");
+  }
+}
+function startTimer(){
+  tick();
+  timerId = setInterval(tick, 250);
+}
+function stopTimer(){
+  if (timerId){ clearInterval(timerId); timerId = null; }
+}
+
+/* ---------------- sending the result to the teacher's sheet ---------------- */
+function sendResult(){
+  if (!store || store.sent) return;
+  store.sent = true;
+  saveStore();
+  var payload = {
+    name: store.name || "",
+    score: store.score,
+    correct: store.score,
+    total: TOTAL,
+    exam: "اختبار ذاتي — الوحدة الأولى (كتاب المصدر)",
+    reason: store.reason || "",
+    submittedAt: new Date(store.finishedAt || Date.now()).toISOString()
+  };
+  try {
+    fetch(RESULTS_URL, {
+      method: "POST",
+      mode: "no-cors",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify(payload)
+    }).catch(function(){});
+  } catch(e){}
+}
+
+/* ---------------- finishing ---------------- */
+function finishAttempt(reason){
+  if (!store || store.status !== "active") return;
+  submitting = true;
+  stopTimer();
+  store.status = "submitted";
+  store.reason = reason;
+  store.score = computeScore(store.answers);
+  store.finishedAt = Date.now();
+  saveStore();
+  sendResult();
+  showResult();
+}
+function lockForExit(){
+  submitting = true;
+  store.status = "locked";
+  store.reason = "exit";
+  store.score = computeScore(store.answers);
+  store.finishedAt = Date.now();
+  saveStore();
+  sendResult();
+  showResult();
+}
+
+/* ---------------- result rendering ---------------- */
+function perLessonScores(answers){
+  var out = {1:0, 2:0, 3:0, 4:0};
+  for (var i = 0; i < QUESTIONS.length; i++){
+    var q = QUESTIONS[i];
+    var a = answers[q.id];
+    if (a !== undefined && a !== null && Number(a) === q.correct) out[q.lesson]++;
+  }
+  return out;
+}
+function showResult(){
+  mode = "result";
+  stopTimer();
+  document.getElementById("startView").classList.add("hidden");
+  document.getElementById("examView").classList.add("hidden");
+  document.getElementById("resultView").classList.remove("hidden");
+  document.getElementById("tbCount").textContent = "انتهت المحاولة";
+  document.getElementById("timerText").textContent = "00:00";
+  document.getElementById("timer").classList.remove("danger");
+  document.getElementById("progressFill").style.width = (store.score / TOTAL * 100) + "%";
+
+  var pct = Math.round(store.score / TOTAL * 100);
+  var panel = document.getElementById("resultPanel");
+  var pl = perLessonScores(store.answers);
+  var plHtml = '<div class="per-lesson">';
+  var shortNames = {1:"الدرس الأول", 2:"الدرس الثاني", 3:"الدرس الثالث", 4:"الدرس الرابع"};
+  for (var l = 1; l <= 4; l++){
+    plHtml += '<div class="pl"><div class="t">' + shortNames[l] + '</div><div class="v">' + pl[l] + ' / 10</div></div>';
+  }
+  plHtml += '</div>';
+
+  var head = "";
+  if (store.reason === "exit"){
+    panel.classList.add("locked");
+    head = '<div class="lock-ic"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></div>'
+      + '<h2>انتهت المحاولة بسبب الخروج من النموذج</h2>'
+      + '<p class="reason">تم إغلاق الصفحة أو تحديثها قبل تسليم الإجابات، فأُنهيت المحاولة تلقائيًا كما هو متفق عليه في قواعد الاختبار. الدرجة المعروضة هي درجة الأسئلة التي أجبت عنها قبل الخروج، وباقي الأسئلة محسوب خطأ. لا توجد إعادة للمحاولة.</p>';
+  } else if (store.reason === "window"){
+    head = '<div class="done-ic"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/></svg></div>'
+      + '<h2>انتهت فترة الامتحان — تم التسليم تلقائيًا</h2>'
+      + '<p class="reason">وصلنا لآخر ميعاد الامتحان (الساعة 10:00 مساءً)، فتم تسليم إجاباتك وتصحيحها تلقائيًا بما أجبت عنه، والأسئلة اللي ما جاوبتهاش محسوبة خطأ.</p>';
+  } else if (store.reason === "time"){
+    head = '<div class="done-ic"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/></svg></div>'
+      + '<h2>انتهت المهلة — تم التسليم تلقائيًا</h2>'
+      + '<p class="reason">خلصت الـ30 دقيقة، فتم تسليم إجاباتك وتصحيحها تلقائيًا.</p>';
+  } else {
+    head = '<div class="done-ic"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg></div>'
+      + '<h2>تم تسليم إجاباتك</h2>'
+      + '<p class="reason">دي نتيجتك النهائية في المحاولة الوحيدة، والمراجعة الكاملة تحت.</p>';
+  }
+  var nameHtml = store.name ? '<div class="rname">الطالب: <b>' + esc(store.name) + '</b></div>' : "";
+  panel.innerHTML = head
+    + nameHtml
+    + '<div class="big">' + store.score + ' <small>/ ' + TOTAL + '</small></div>'
+    + '<div class="pct">النسبة المئوية: ' + pct + '٪</div>'
+    + plHtml;
+
+  // review: same shuffled order the student saw, one card per question, lesson named on each
+  var root = document.getElementById("reviewRoot");
+  var html = "";
+  var order = attemptOrder();
+  for (var pos = 0; pos < order.length; pos++){
+    var q = questionById(order[pos]);
+    var a = store.answers[q.id];
+    var has = (a !== undefined && a !== null);
+    var isOk = has && Number(a) === q.correct;
+    var verdict, vcls;
+    if (!has){ verdict = "بدون إجابة"; vcls = "none"; }
+    else if (isOk){ verdict = "إجابة صحيحة"; vcls = "ok"; }
+    else { verdict = "إجابة خاطئة"; vcls = "bad"; }
+    html += '<article class="q rq"><div style="margin-bottom:10px"><span class="q-lesson">' + esc(LESSON_TITLES[q.lesson]) + '</span></div>'
+          + '<div class="q-head"><span class="q-num">' + (pos + 1) + '</span>'
+          + '<p class="q-text">' + esc(q.question) + '</p>'
+          + '<span class="verdict ' + vcls + '" style="margin-inline-start:auto">' + verdict + '</span></div>';
+    html += '<div class="ans-rows">';
+    if (has){
+      html += '<div class="ans-row ' + (isOk ? "mine-ok" : "mine-bad") + '"><span class="tag">إجابتك</span><span><b>' + displayLetter(q.id, a) + ')</b> ' + esc(q.options[Number(a)]) + '</span></div>';
+    } else {
+      html += '<div class="ans-row none"><span class="tag">إجابتك</span><span>لم تُجب عن هذا السؤال — ومحسوب خطأ.</span></div>';
+    }
+    if (!isOk){
+      html += '<div class="ans-row right"><span class="tag">الصحيحة</span><span><b>' + displayLetter(q.id, q.correct) + ')</b> ' + esc(q.options[q.correct]) + '</span></div>';
+    }
+    html += '</div>';
+    html += '<div class="expl"><b>التعليل:</b> ' + esc(q.explanation) + '</div>';
+    html += '</article>';
+  }
+  root.innerHTML = html;
+  window.scrollTo(0, 0);
+}
+
+/* ---------------- prev / next navigation ---------------- */
+document.getElementById("prevBtn").addEventListener("click", function(){
+  if (mode !== "exam" || currentIdx <= 0) return;
+  currentIdx--;
+  renderExam();
+  window.scrollTo(0, 0);
+});
+document.getElementById("nextBtn").addEventListener("click", function(){
+  if (mode !== "exam" || currentIdx >= TOTAL - 1) return;
+  currentIdx++;
+  renderExam();
+  window.scrollTo(0, 0);
+});
+
+/* ---------------- submit modal ---------------- */
+var veil = document.getElementById("modalVeil");
+document.getElementById("submitBtn").addEventListener("click", function(){
+  if (mode !== "exam") return;
+  var n = answeredCount(store.answers);
+  var left = TOTAL - n;
+  document.getElementById("modalText").textContent =
+    left > 0
+      ? "أجبت عن " + n + " سؤال من " + TOTAL + "، ولسه " + left + " سؤال بدون إجابة وهيتحسبوا غلط. التسليم نهائي ومفيش رجوع ولا إعادة. متأكد؟"
+      : "أجبت عن الأسئلة الـ" + TOTAL + " كلها. التسليم نهائي ومفيش رجوع ولا إعادة. متأكد؟";
+  veil.classList.add("open");
+});
+document.getElementById("modalBack").addEventListener("click", function(){ veil.classList.remove("open"); });
+veil.addEventListener("click", function(e){ if (e.target === veil) veil.classList.remove("open"); });
+document.getElementById("modalConfirm").addEventListener("click", function(){
+  veil.classList.remove("open");
+  finishAttempt("manual");
+});
+
+/* ---------------- leave warning ---------------- */
+window.addEventListener("beforeunload", function(e){
+  if (mode === "exam" && store && store.status === "active" && !submitting){
+    e.preventDefault();
+    e.returnValue = "";
+  }
+});
+
+/* ---------------- start screen: name first, then the attempt begins ---------------- */
+function startAttempt(){
+  if (windowState() !== "open"){ refreshGate(); return; }
+  var inp = document.getElementById("studentName");
+  var err = document.getElementById("nameError");
+  var name = inp.value.replace(/\s+/g, " ").trim();
+  if (!name){
+    err.classList.add("show");
+    inp.focus();
+    return;
+  }
+  err.classList.remove("show");
+  // the attempt (and its 30-minute timer and one-attempt lock) starts only now
+  var ids = [];
+  var ooMap = {};
+  for (var i = 0; i < QUESTIONS.length; i++){
+    ids.push(QUESTIONS[i].id);
+    ooMap[QUESTIONS[i].id] = shuffleArr([0,1,2,3]);
+  }
+  store = { status: "active", name: name, startedAt: Date.now(), answers: {}, order: shuffleArr(ids), optionOrder: ooMap };
+  saveStore();
+  mode = "exam";
+  document.getElementById("startView").classList.add("hidden");
+  document.getElementById("examView").classList.remove("hidden");
+  renderExam();
+  startTimer();
+  window.scrollTo(0, 0);
+}
+document.getElementById("startBtn").addEventListener("click", startAttempt);
+document.getElementById("studentName").addEventListener("keydown", function(e){
+  if (e.key === "Enter"){ e.preventDefault(); startAttempt(); }
+});
+document.getElementById("studentName").addEventListener("input", function(){
+  document.getElementById("nameError").classList.remove("show");
+});
+
+/* ---------------- exam window gate (8:00 PM - 10:00 PM, Wed 2 Dec 2026, Cairo) ---------------- */
+function windowState(){
+  var n = Date.now();
+  if (n < WINDOW_OPEN) return "before";
+  if (n >= WINDOW_CLOSE) return "after";
+  return "open";
+}
+function renderGate(ws){
+  var panel = document.getElementById("windowPanel");
+  if (ws === "before"){
+    var s = Math.max(0, Math.ceil((WINDOW_OPEN - Date.now()) / 1000));
+    var h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), r = s % 60;
+    var cd = (h > 0 ? h + " ساعة و" : "") + m + " دقيقة و" + r + " ثانية";
+    panel.classList.remove("locked");
+    panel.innerHTML = '<div class="done-ic"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/></svg></div>'
+      + '<h2>الامتحان لم يبدأ بعد</h2>'
+      + '<p class="reason">الامتحان هيبدأ الساعة <b>8:00 مساءً</b> يوم <b>الأربعاء 2 ديسمبر 2026</b>، وآخر ميعاد للتسليم الساعة 10:00 مساءً. الصفحة دي هتتحدث لوحدها أول ما الامتحان يفتح.</p>'
+      + '<div class="gate-count">يبدأ بعد: ' + cd + '</div>';
+  } else {
+    panel.classList.add("locked");
+    panel.innerHTML = '<div class="lock-ic"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></div>'
+      + '<h2>انتهى وقت الامتحان</h2>'
+      + '<p class="reason">الامتحان كان متاحًا يوم <b>الأربعاء 2 ديسمبر 2026</b> من الساعة <b>8:00 مساءً</b> حتى الساعة <b>10:00 مساءً</b>، والفترة دي خلصت خلاص، فمش ممكن تبدأ محاولة جديدة.</p>';
+  }
+}
+var gateTimer = null;
+function refreshGate(){
+  if (mode === "exam" || mode === "result") return;
+  var ws = windowState();
+  var wv = document.getElementById("windowView");
+  var sv = document.getElementById("startView");
+  if (ws === "open"){
+    mode = "start";
+    wv.classList.add("hidden");
+    sv.classList.remove("hidden");
+    document.getElementById("tbCount").textContent = "اكتب اسمك وابدأ الاختبار";
+    document.getElementById("timerText").textContent = "30:00";
+  } else {
+    mode = "gate";
+    sv.classList.add("hidden");
+    wv.classList.remove("hidden");
+    document.getElementById("tbCount").textContent = (ws === "before") ? "الامتحان لم يبدأ بعد" : "انتهى وقت الامتحان";
+    renderGate(ws);
+  }
+}
+function startGateWatcher(){
+  refreshGate();
+  if (!gateTimer) gateTimer = setInterval(refreshGate, 1000);
+}
+
+/* ---------------- boot ---------------- */
+(function boot(){
+  store = loadStore();
+  if (!store){
+    // no attempt yet: the exam window decides whether the name screen or a closed message shows
+    mode = "start";
+    document.getElementById("examView").classList.add("hidden");
+    document.getElementById("resultView").classList.add("hidden");
+    startGateWatcher();
+    if (mode === "start"){
+      document.getElementById("timerText").textContent = "30:00";
+      var inp = document.getElementById("studentName");
+      if (inp) inp.focus();
+    }
+  } else if (store.status === "active"){
+    if (Date.now() >= WINDOW_CLOSE){
+      // the window closed while the student was away: auto-submit whatever was answered
+      finishAttempt("window");
+    } else {
+      // page was closed / reloaded mid-attempt -> attempt is over
+      lockForExit();
+    }
+  } else {
+    // submitted or locked: result only, never the questions again
+    showResult();
+  }
+})();
+</script>
+</body>
+</html>
