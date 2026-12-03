@@ -276,15 +276,24 @@
   }
   .code-input:focus{outline:none;border-color:var(--accent)}
   .gate-btn:disabled{opacity:.55;cursor:wait}
-  .per-lesson{
-    display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:20px auto 4px;max-width:560px;text-align:start;
+  .analysis{margin:24px auto 4px;max-width:560px;text-align:start}
+  .analysis h3{font-size:19px;margin:0 0 12px;text-align:center}
+  .an-row{
+    display:flex;align-items:center;gap:12px;flex-wrap:wrap;
+    background:var(--surface-2);border:1px solid var(--line);border-radius:10px;
+    padding:12px 14px;margin-bottom:9px;
   }
-  @media (min-width:640px){ .per-lesson{grid-template-columns:repeat(4,1fr)} }
-  .pl{
-    background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:10px 12px;
-  }
-  .pl .t{font-size:13.5px;color:var(--ink-soft);line-height:1.5}
-  .pl .v{font-weight:700;font-size:19px;font-variant-numeric:tabular-nums}
+  .an-row .an-name{flex:1 1 220px;font-weight:600;font-size:16px;line-height:1.6}
+  .an-row .an-score{font-weight:700;font-size:18px;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .an-badge{font-weight:700;font-size:14px;border-radius:999px;padding:2px 13px;white-space:nowrap;line-height:1.7}
+  .an-badge.lv-excellent{background:var(--ok-soft);color:var(--ok)}
+  .an-badge.lv-good{background:var(--accent-soft);color:var(--accent)}
+  .an-badge.lv-review{background:var(--warn-soft);color:var(--warn)}
+  .an-badge.lv-weak{background:var(--danger-soft);color:var(--danger)}
+  .an-row .an-score.lv-excellent{color:var(--ok)}
+  .an-row .an-score.lv-good{color:var(--accent)}
+  .an-row .an-score.lv-review{color:var(--warn)}
+  .an-row .an-score.lv-weak{color:var(--danger)}
   .review-title{font-size:21px;margin:34px 0 4px}
   .review-sub{color:var(--muted);font-size:15px;margin:0 0 18px}
   .rq .verdict{font-weight:700;font-size:14px;border-radius:999px;padding:2px 12px;white-space:nowrap;line-height:1.7}
@@ -1192,6 +1201,7 @@ function sendResult(){
   if (!store || store.sent) return;
   store.sent = true;
   saveStore();
+  var pls = perLessonScores(store.answers || {});
   var payload = {
     name: store.name || "",
     score: store.score,
@@ -1199,7 +1209,8 @@ function sendResult(){
     total: TOTAL,
     exam: "اختبار ذاتي — الوحدة الأولى (كتاب المصدر)",
     reason: store.reason || "",
-    submittedAt: new Date(store.finishedAt || Date.now()).toISOString()
+    submittedAt: new Date(store.finishedAt || Date.now()).toISOString(),
+    lessons: { "1": pls[1], "2": pls[2], "3": pls[3], "4": pls[4] }
   };
   try {
     fetch(RESULTS_URL, {
@@ -1245,6 +1256,13 @@ function perLessonScores(answers){
   }
   return out;
 }
+// Level label for a lesson score out of 10, computed from the student's actual answers
+function lessonLevel(n){
+  if (n >= 9) return { label: "ممتاز", cls: "lv-excellent" };
+  if (n >= 7) return { label: "جيد جداً", cls: "lv-good" };
+  if (n >= 5) return { label: "محتاج مراجعة", cls: "lv-review" };
+  return { label: "ضعيف", cls: "lv-weak" };
+}
 function showResult(){
   mode = "result";
   stopTimer();
@@ -1261,10 +1279,20 @@ function showResult(){
   var pct = Math.round(store.score / TOTAL * 100);
   var panel = document.getElementById("resultPanel");
   var pl = perLessonScores(store.answers);
-  var plHtml = '<div class="per-lesson">';
-  var shortNames = {1:"الدرس الأول", 2:"الدرس الثاني", 3:"الدرس الثالث", 4:"الدرس الرابع"};
+  var fullNames = {
+    1: "الدرس الأول: بناء الدولة المصرية واستمرارها",
+    2: "الدرس الثاني: الدولة المصرية القديمة ومقاومة الاحتلال",
+    3: "الدرس الثالث: التحولات الكبرى في العصر الوسيط",
+    4: "الدرس الرابع: التحولات الكبرى في العصر الحديث"
+  };
+  var plHtml = '<div class="analysis"><h3>تحليل مستواك في كل درس</h3>';
   for (var l = 1; l <= 4; l++){
-    plHtml += '<div class="pl"><div class="t">' + shortNames[l] + '</div><div class="v">' + pl[l] + ' / 10</div></div>';
+    var lv = lessonLevel(pl[l]);
+    plHtml += '<div class="an-row">'
+      + '<div class="an-name">' + fullNames[l] + '</div>'
+      + '<div class="an-score ' + lv.cls + '">' + pl[l] + ' / 10</div>'
+      + '<span class="an-badge ' + lv.cls + '">' + lv.label + '</span>'
+      + '</div>';
   }
   plHtml += '</div>';
 
