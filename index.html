@@ -1059,6 +1059,15 @@ function displayLetter(qid, origIdx){
   for (var i = 0; i < oo.length; i++) if (oo[i] === Number(origIdx)) return LETTERS[i];
   return "";
 }
+// Explanation text with its opening «الصحيح (…)» letter rewritten to the letter
+// the student actually saw for the correct option in this attempt's shuffle.
+// The stored explanation names the original (pre-shuffle) letter, which would
+// otherwise contradict the shuffled letters shown in the review.
+function explanationForDisplay(q){
+  var dl = displayLetter(q.id, q.correct);
+  if (!dl) return q.explanation;
+  return String(q.explanation).replace(/^الصحيح \([أبجد]\)/, "الصحيح (" + dl + ")");
+}
 
 function loadStore(){
   try {
@@ -1345,7 +1354,7 @@ function showResult(){
       html += '<div class="ans-row right"><span class="tag">الصحيحة</span><span><b>' + displayLetter(q.id, q.correct) + ')</b> ' + esc(q.options[q.correct]) + '</span></div>';
     }
     html += '</div>';
-    html += '<div class="expl"><b>التعليل:</b> ' + esc(q.explanation) + '</div>';
+    html += '<div class="expl"><b>التعليل:</b> ' + esc(explanationForDisplay(q)) + '</div>';
     html += '</article>';
   }
   root.innerHTML = html;
