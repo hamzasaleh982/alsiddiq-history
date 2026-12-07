@@ -32,7 +32,7 @@
   }
   button{font:inherit; cursor:pointer; min-height:44px}
   button:disabled{cursor:not-allowed; opacity:.45}
-  .wrap{max-width:620px; margin:0 auto; padding:14px 14px 40px}
+  .wrap{max-width:740px; margin:0 auto; padding:10px 8px 36px}
 
   /* ---------- player cards ---------- */
   .players{display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:10px}
@@ -76,8 +76,8 @@
   .panel{display:none}
   .panel.show{display:block}
   .board-card{
-    background:var(--card); border:1px solid var(--line); border-radius:18px;
-    padding:10px; box-shadow:var(--shadow);
+    background:var(--card); border:1px solid var(--line); border-radius:14px;
+    padding:5px; box-shadow:var(--shadow);
   }
   .board{position:relative; width:100%; aspect-ratio:1/1; margin:0 auto}
 
@@ -115,20 +115,41 @@
     border-radius:999px; padding:1px 8px;
   }
   .piece{
-    position:absolute; width:6.4%; height:6.4%; min-height:0; padding:0;
+    position:absolute; width:7.4%; height:7.4%; min-height:0; padding:0;
     transform:translate(-50%,-50%); border-radius:50%; z-index:5;
-    display:grid; place-items:center; font-size:clamp(9px,2.4vw,13px); font-weight:700;
+    display:grid; place-items:center; font-size:clamp(10px,2.8vw,15px); font-weight:700;
     box-shadow:0 2px 5px rgba(0,0,0,.35);
+    transition:left .26s ease-in-out, top .26s ease-in-out;
   }
   .piece.hamza{background:#fff; color:#333; border:2.5px solid #333}
   .piece.omnia{background:var(--brown); color:#fff; border:2.5px solid #43260f}
-  .piece.movable{animation:pulse 1s ease-in-out infinite; z-index:6}
+  .piece.movable{animation:pulse .9s ease-in-out infinite; z-index:8}
   .piece:disabled{opacity:1}
-  @keyframes pulse{
-    0%,100%{box-shadow:0 0 0 0 rgba(15,118,110,.55)}
-    50%{box-shadow:0 0 0 7px rgba(15,118,110,0)}
+  .piece.moving{
+    animation:hop .19s ease-in-out infinite alternate; z-index:12;
+    box-shadow:0 0 0 4px var(--gold), 0 0 18px 7px rgba(201,151,0,.55), 0 4px 10px rgba(0,0,0,.45);
   }
-  @media (prefers-reduced-motion: reduce){ .piece.movable{animation:none; outline:3px solid var(--teal)} }
+  .piece.sliding{
+    transition:left .62s ease-in-out, top .62s ease-in-out; z-index:11;
+    transform:translate(-50%,-50%) scale(1.2);
+    box-shadow:0 0 0 4px var(--danger), 0 0 16px 6px rgba(179,64,46,.45), 0 4px 10px rgba(0,0,0,.45);
+  }
+  @keyframes pulse{
+    0%,100%{transform:translate(-50%,-50%) scale(1.08);
+      box-shadow:0 0 0 3px rgba(15,118,110,.9), 0 0 0 8px rgba(15,118,110,.35), 0 3px 8px rgba(0,0,0,.4)}
+    50%{transform:translate(-50%,-50%) scale(1.3);
+      box-shadow:0 0 0 4px rgba(201,151,0,.95), 0 0 0 12px rgba(201,151,0,.3), 0 3px 8px rgba(0,0,0,.4)}
+  }
+  @keyframes hop{
+    from{transform:translate(-50%,-50%) scale(1.3)}
+    to{transform:translate(-50%,-90%) scale(1.52)}
+  }
+  body.snap .piece, body.snap .token{transition:none !important}
+  @media (prefers-reduced-motion: reduce){
+    .piece.movable{animation:none; outline:3px solid var(--teal)}
+    .piece.moving{animation:none; transform:translate(-50%,-50%) scale(1.35)}
+    .piece{transition:none}
+  }
 
   /* ---------- snakes board ---------- */
   #snakesBoard{direction:ltr}
@@ -143,14 +164,27 @@
   .scell.finish .num{color:#7a5c00; font-weight:700}
   #snakesSvg{position:absolute; inset:0; width:100%; height:100%; pointer-events:none; z-index:3}
   .token{
-    position:absolute; width:6.6%; height:6.6%; transform:translate(-50%,-50%);
+    position:absolute; width:8.2%; height:8.2%; transform:translate(-50%,-50%);
     border-radius:50%; z-index:5; display:grid; place-items:center;
-    font-weight:700; font-size:clamp(11px,3vw,16px); box-shadow:0 2px 6px rgba(0,0,0,.4);
-    transition:left .45s ease, top .45s ease;
+    font-weight:700; font-size:clamp(12px,3.4vw,18px); box-shadow:0 2px 6px rgba(0,0,0,.4);
+    transition:left .26s ease-in-out, top .26s ease-in-out;
   }
   .token.hamza{background:#fff; color:#333; border:2.5px solid #333}
   .token.omnia{background:var(--brown); color:#fff; border:2.5px solid #43260f}
-  @media (prefers-reduced-motion: reduce){ .token{transition:none} }
+  .token.moving{
+    animation:hop .19s ease-in-out infinite alternate; z-index:12;
+    box-shadow:0 0 0 4px var(--gold), 0 0 18px 7px rgba(201,151,0,.55), 0 4px 10px rgba(0,0,0,.45);
+  }
+  .token.sliding{
+    animation:none; z-index:12;
+    transform:translate(-50%,-50%) scale(1.35);
+    transition:left .9s ease-in-out, top .9s ease-in-out;
+    box-shadow:0 0 0 4px var(--gold), 0 0 18px 7px rgba(201,151,0,.55), 0 4px 10px rgba(0,0,0,.45);
+  }
+  @media (prefers-reduced-motion: reduce){
+    .token{transition:none}
+    .token.moving{animation:none; transform:translate(-50%,-50%) scale(1.35)}
+  }
   .pos-line{display:flex; justify-content:space-between; gap:8px; margin-top:8px; font-size:.9rem; color:var(--muted)}
   .pos-line b{color:var(--ink)}
 
@@ -191,14 +225,6 @@
     background:transparent; color:var(--ink); border:2px solid var(--line);
     border-radius:14px; font-weight:600; padding:8px;
   }
-  .piece-choices{display:none; flex-wrap:wrap; gap:8px; margin-top:12px}
-  .piece-choices.show{display:flex}
-  .piece-choices .pc-label{width:100%; font-weight:700}
-  .piece-choices button{
-    flex:1 1 40%; border:2px solid var(--teal); background:var(--card); color:var(--ink);
-    border-radius:12px; font-weight:600; padding:10px 6px;
-  }
-
   .me-row{display:flex; align-items:center; justify-content:center; gap:10px; margin-top:16px; color:var(--muted); font-size:.92rem; flex-wrap:wrap}
   .me-row button{
     background:transparent; border:2px solid var(--line); color:var(--ink);
@@ -281,7 +307,6 @@
         <div id="ludoPieces"></div>
       </div>
     </div>
-    <div class="piece-choices" id="pieceChoices"></div>
     <div class="controls">
       <div class="dice" id="diceLudo" aria-label="النرد"></div>
       <div class="btns">
@@ -443,6 +468,17 @@ var view = "ludo";
 var rolling = false;
 var syncedOnce = false;
 var pendingPush = null;   /* {data, base} retry after network failure */
+/* animation: positions actually shown while a move (mine or the other
+   player's, arriving via sync) plays out step by step */
+var visual = null;
+var animating = false;
+var stateQueue = [];
+var processingQueue = false;
+var animGen = 0;
+var highestV = state.v;
+var initialSyncDone = false;
+var autoTimer = null;
+var autoKey = null;
 
 /* ================= sync ================= */
 function endpointUrl(params){
@@ -461,7 +497,7 @@ function pushRemote(data, base){
     .then(function(r){ return r.json(); })
     .then(function(res){
       if (res && res.ok){
-        pendingPush = null; syncedOnce = true;
+        pendingPush = null; syncedOnce = true; initialSyncDone = true;
         setSync("متصل — اللعب متزامن بين الجهازين.");
       } else {
         /* version changed under us: take the server's state */
@@ -484,9 +520,10 @@ function fetchRemote(force){
       if (!res || !res.ok) return;
       if (res.data == null){
         /* empty room: seed it with our state */
+        initialSyncDone = true;
         if (!syncedOnce){
           syncedOnce = true;
-          if (state.v === 0) state.v = 1;
+          if (state.v === 0){ state.v = 1; highestV = 1; }
           pushRemote(state, 0);
           render();
         }
@@ -494,9 +531,26 @@ function fetchRemote(force){
       }
       syncedOnce = true;
       var incoming = normalize(res.data);
-      if (incoming.v > state.v || (force && incoming.v >= state.v)){
-        state = incoming;
-        render();
+      if (force){
+        /* our push lost a version race: the server state wins, snapped */
+        if (incoming.v >= state.v){
+          initialSyncDone = true;
+          highestV = incoming.v;
+          stateQueue = [];
+          animGen++;
+          visual = null;
+          animating = false;
+          enqueueState(incoming, true);
+        }
+      } else if (incoming.v > highestV){
+        /* a move from the other device: animate it step by step here,
+           except the very first load, which snaps to the live position */
+        var snap = !initialSyncDone;
+        initialSyncDone = true;
+        highestV = incoming.v;
+        enqueueState(incoming, snap);
+      } else {
+        initialSyncDone = true;
       }
       setSync("متصل — اللعب متزامن بين الجهازين.");
     })
@@ -504,15 +558,190 @@ function fetchRemote(force){
       setSync("تعذّر الاتصال بالمزامنة — هنحاول تاني تلقائياً.", true);
     });
 }
-/* apply a move locally, bump version, send to the other device */
-function commit(mutator){
+/* apply a move locally, bump version, send to the other device.
+   The move is pushed immediately; locally it plays out animated. */
+function commit(mutator, opts){
   var next = normalize(JSON.parse(JSON.stringify(state)));
   mutator(next);
   var base = state.v;
   next.v = base + 1;
-  state = next;
-  render();
+  highestV = next.v;
   pushRemote(next, base);
+  enqueueState(next, !!(opts && opts.snap));
+}
+
+/* ================= move animation =================
+   Every state change — my move or one arriving from the other phone —
+   goes through this queue. The board shows `visual` positions while the
+   plan steps the moving piece cell by cell, so nothing ever jumps. */
+function sleep(ms){ return new Promise(function(r){ setTimeout(r, ms); }); }
+function enqueueState(next, snap){
+  stateQueue.push({ next: next, snap: !!snap });
+  processQueue();
+}
+async function processQueue(){
+  if (processingQueue) return;
+  processingQueue = true;
+  while (stateQueue.length){
+    var job = stateQueue.shift();
+    await applyTransition(job.next, job.snap);
+  }
+  processingQueue = false;
+  maybeAutoMove();
+}
+async function applyTransition(next, snap){
+  var gen = animGen;
+  var plan = snap ? null : buildPlan(state, next);
+  state = next;
+  if (!plan || !plan.steps.length){
+    visual = null;
+    animating = false;
+    renderSnap();
+    maybeAutoMove();
+    return;
+  }
+  visual = {
+    ludo: { hamza: plan.fromLudo.hamza.slice(), omnia: plan.fromLudo.omnia.slice() },
+    snakes: { hamza: plan.fromSnakes.hamza, omnia: plan.fromSnakes.omnia },
+    movingLudo: null, slidingLudo: [],
+    movingSnakes: null, slidingSnakes: null
+  };
+  animating = true;
+  render();
+  for (var i = 0; i < plan.steps.length; i++){
+    if (gen !== animGen) return;   /* a resync superseded this animation */
+    await executeStep(plan.steps[i], gen);
+  }
+  if (gen !== animGen) return;
+  visual = null;
+  animating = false;
+  render();
+  maybeAutoMove();
+}
+function renderSnap(){
+  document.body.classList.add("snap");
+  render();
+  void document.body.offsetWidth;
+  requestAnimationFrame(function(){ document.body.classList.remove("snap"); });
+}
+
+/* Build the step plan between two states, or null to snap.
+   Handles a single move, and also two moves that arrived in one poll. */
+function buildPlan(prev, next){
+  if (prev.snakesMap !== next.snakesMap) return null;
+  if (next.dice === null) return null;   /* new game / reset */
+  var steps = [{ type: "pause", ms: 260 }];
+  var movers = [], captures = [];
+  var weird = false;
+  ["hamza","omnia"].forEach(function(p){
+    for (var i = 0; i < 4; i++){
+      var a = prev.ludo[p][i], b = next.ludo[p][i];
+      if (b > a || (a === -1 && b >= 0)) movers.push({ player: p, index: i, from: a, to: b });
+      else if (a >= 0 && b === -1) captures.push({ player: p, index: i });
+      else if (a !== b) weird = true;
+    }
+  });
+  if (weird) return null;
+  movers.forEach(function(m, mi){
+    if (mi > 0) steps.push({ type: "pause", ms: 180 });
+    var start = m.from === -1 ? 0 : m.from + 1;
+    for (var pos = start; pos <= m.to; pos++)
+      steps.push({ type: "ludo", player: m.player, index: m.index, pos: pos });
+  });
+  if (captures.length && movers.length)
+    steps.push({ type: "capture", pieces: captures });
+  else if (captures.length)
+    return null;
+
+  var map = MAPS[next.snakesMap];
+  ["hamza","omnia"].forEach(function(p){
+    var a = prev.snakes[p], b = next.snakes[p];
+    if (a === b) return;
+    if (b > a){
+      var landing = null;
+      if (next.dice && a + next.dice < b && map.ladders[a + next.dice] === b)
+        landing = a + next.dice;
+      if (landing === null)
+        Object.keys(map.ladders).forEach(function(from){
+          if (map.ladders[from] === b && +from > a && +from - a <= 6) landing = +from;
+        });
+      var end = landing === null ? b : landing;
+      for (var pos = a + 1; pos <= end; pos++)
+        steps.push({ type: "snakes", player: p, pos: pos });
+      if (landing !== null) steps.push({ type: "snakesSlide", player: p, pos: b });
+    } else {
+      var head = null;
+      if (next.dice && a + next.dice <= 100 && map.snakes[a + next.dice] === b)
+        head = a + next.dice;
+      if (head === null)
+        Object.keys(map.snakes).forEach(function(from){
+          if (map.snakes[from] === b && +from > a && +from - a <= 6) head = +from;
+        });
+      if (head !== null){
+        for (var pos2 = a + 1; pos2 <= head; pos2++)
+          steps.push({ type: "snakes", player: p, pos: pos2 });
+        steps.push({ type: "snakesSlide", player: p, pos: b });
+      } else {
+        for (var pos3 = a - 1; pos3 >= b; pos3--)
+          steps.push({ type: "snakes", player: p, pos: pos3 });
+      }
+    }
+  });
+
+  if (steps.length === 1) return null;   /* only the pause: nothing moved */
+  return {
+    steps: steps,
+    fromLudo: { hamza: prev.ludo.hamza.slice(), omnia: prev.ludo.omnia.slice() },
+    fromSnakes: { hamza: prev.snakes.hamza, omnia: prev.snakes.omnia }
+  };
+}
+async function executeStep(step, gen){
+  if (!visual || gen !== animGen) return;
+  if (step.type === "pause"){
+    await sleep(step.ms);
+  } else if (step.type === "ludo"){
+    visual.movingLudo = { player: step.player, index: step.index };
+    visual.ludo[step.player][step.index] = step.pos;
+    render();
+    await sleep(310);
+  } else if (step.type === "capture"){
+    visual.movingLudo = null;
+    visual.slidingLudo = step.pieces;
+    step.pieces.forEach(function(c){ visual.ludo[c.player][c.index] = -1; });
+    render();
+    await sleep(720);
+    if (visual) visual.slidingLudo = [];
+  } else if (step.type === "snakes"){
+    visual.movingSnakes = step.player;
+    visual.snakes[step.player] = step.pos;
+    render();
+    await sleep(290);
+  } else if (step.type === "snakesSlide"){
+    visual.movingSnakes = step.player;
+    visual.slidingSnakes = step.player;
+    visual.snakes[step.player] = step.pos;
+    render();
+    await sleep(980);
+    if (visual) visual.slidingSnakes = null;
+  }
+}
+
+/* if exactly one of my pieces can move, move it without a tap */
+function maybeAutoMove(){
+  if (animating || rolling || !myTurn() || state.phase !== "move-ludo") return;
+  var movable = movablePieces(me, state.dice);
+  if (movable.length !== 1) return;
+  var key = state.v + ":" + movable[0];
+  if (autoKey === key) return;
+  autoKey = key;
+  clearTimeout(autoTimer);
+  autoTimer = setTimeout(function(){
+    autoKey = null;
+    if (!animating && !rolling && myTurn() && state.phase === "move-ludo")
+      movePiece(movable[0]);
+    else
+      maybeAutoMove();
+  }, 750);
 }
 
 /* ================= helpers ================= */
@@ -529,7 +758,7 @@ function movablePieces(player, dice){
 }
 function myTurn(){ return me && state.turn === me; }
 function canRoll(game){
-  if (!me || rolling || !myTurn()) return false;
+  if (!me || rolling || animating || !myTurn()) return false;
   if (state.winner[game]) return false;
   if (state.phase === "roll-any") return true;
   return state.phase === "roll-" + game;
@@ -542,6 +771,7 @@ function snakesInProgress(){
 function rollDice(game){
   if (!canRoll(game)) return;
   rolling = true;
+  var startV = state.v;
   render();
   var value = 1 + Math.floor(Math.random() * 6);
   var diceEl = document.getElementById(game === "ludo" ? "diceLudo" : "diceSnakes");
@@ -553,6 +783,7 @@ function rollDice(game){
     clearInterval(shuffler);
     diceEl.classList.remove("shaking");
     rolling = false;
+    if (state.v !== startV || highestV !== startV || animating){ render(); return; }
     if (game === "ludo") applyLudoRoll(value); else applySnakesRoll(value);
   }, 520);
 }
@@ -573,13 +804,13 @@ function applyLudoRoll(dice){
       }
     } else {
       s.phase = "move-ludo";
-      s.msg = NAMES[player] + " رمى " + dice + " — يختار قطعة يحركها.";
+      s.msg = NAMES[player] + " رمى " + dice + ".";
     }
   });
 }
 
 function movePiece(index){
-  if (!myTurn() || state.phase !== "move-ludo" || rolling) return;
+  if (!myTurn() || state.phase !== "move-ludo" || rolling || animating) return;
   var player = state.turn, foe = OTHER[player], dice = state.dice;
   if (movablePieces(player, dice).indexOf(index) < 0) return;
   commit(function(s){
@@ -652,7 +883,7 @@ function applySnakesRoll(dice){
 }
 
 function newGame(game){
-  if (rolling) return;
+  if (rolling || animating) return;
   commit(function(s){
     if (game === "ludo"){
       s.ludo = { hamza: [-1,-1,-1,-1], omnia: [-1,-1,-1,-1] };
@@ -667,11 +898,11 @@ function newGame(game){
     }
     s.turn = "hamza";
     s.dice = null;
-  });
+  }, { snap: true });
 }
 
 function switchMap(n){
-  if (rolling || snakesInProgress() || state.snakesMap === n) return;
+  if (rolling || animating || snakesInProgress() || state.snakesMap === n) return;
   commit(function(s){
     s.snakesMap = n;
     s.snakes = { hamza: 0, omnia: 0 };
@@ -680,7 +911,7 @@ function switchMap(n){
     s.phase = "roll-snakes";
     s.dice = null;
     s.msg = "اتبدلت الخريطة لخريطة " + n + " وبدأت جولة جديدة. حمزة يبدأ.";
-  });
+  }, { snap: true });
 }
 
 /* ================= board building ================= */
@@ -793,13 +1024,38 @@ function pieceXY(player, index, pos){
   return [rc[1] + 0.5, rc[0] + 0.5];
 }
 
-function renderLudo(){
+/* piece elements are created once and then moved, so CSS transitions
+   carry them cell by cell instead of teleporting */
+var pieceEls = { hamza: [], omnia: [] };
+function buildLudoPieces(){
   var holder = document.getElementById("ludoPieces");
-  var movable = (state.phase === "move-ludo" && myTurn()) ? movablePieces(me, state.dice) : [];
+  holder.innerHTML = "";
+  ["hamza","omnia"].forEach(function(p){
+    for (var i = 0; i < 4; i++){
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "piece " + p;
+      btn.textContent = i + 1;
+      btn.setAttribute("data-index", i);
+      btn.addEventListener("click", function(ev){
+        movePiece(+ev.currentTarget.getAttribute("data-index"));
+      });
+      holder.appendChild(btn);
+      pieceEls[p][i] = btn;
+    }
+  });
+}
+function displayLudo(){ return visual ? visual.ludo : state.ludo; }
+function displaySnakes(){ return visual ? visual.snakes : state.snakes; }
+
+function renderLudo(){
+  var positions = displayLudo();
+  var movable = (!animating && state.phase === "move-ludo" && myTurn())
+    ? movablePieces(me, state.dice) : [];
   /* group pieces sharing a cell so they offset instead of hiding each other */
   var cells = {};
   ["hamza","omnia"].forEach(function(p){
-    state.ludo[p].forEach(function(pos, i){
+    positions[p].forEach(function(pos, i){
       if (pos === -1 || pos === 56) return;
       var xy = pieceXY(p, i, pos), key = xy[0] + "," + xy[1];
       (cells[key] = cells[key] || []).push(p + ":" + i);
@@ -807,12 +1063,16 @@ function renderLudo(){
   });
   var offsets = [[0,0],[-0.24,-0.24],[0.24,-0.24],[-0.24,0.24],[0.24,0.24],
                  [-0.24,0],[0.24,0],[0,-0.24],[0,0.24]];
-  var html = "";
   ["hamza","omnia"].forEach(function(p){
-    state.ludo[p].forEach(function(pos, i){
+    positions[p].forEach(function(pos, i){
       var xy = pieceXY(p, i, pos);
       var x = xy[0], y = xy[1];
-      if (pos !== -1 && pos !== 56){
+      var isMoving = !!(visual && visual.movingLudo &&
+        visual.movingLudo.player === p && visual.movingLudo.index === i);
+      var isSliding = !!(visual && visual.slidingLudo.some(function(c){
+        return c.player === p && c.index === i;
+      }));
+      if (pos !== -1 && pos !== 56 && !isMoving){
         var group = cells[x + "," + y] || [];
         if (group.length > 1){
           var slot = group.indexOf(p + ":" + i) + 1;
@@ -821,52 +1081,35 @@ function renderLudo(){
         }
       }
       var isMovable = p === me && movable.indexOf(i) >= 0;
-      html += '<button type="button" class="piece ' + p + (isMovable ? " movable" : "") + '"' +
-        ' data-player="' + p + '" data-index="' + i + '"' +
-        (isMovable ? "" : " disabled") +
-        ' style="left:' + (x / 15 * 100) + '%;top:' + (y / 15 * 100) + '%"' +
-        ' aria-label="قطعة ' + NAMES[p] + ' رقم ' + (i + 1) + '">' + (i + 1) + '</button>';
+      var el = pieceEls[p][i];
+      if (!el) return;
+      el.className = "piece " + p +
+        (isMovable ? " movable" : "") +
+        (isMoving ? " moving" : "") +
+        (isSliding ? " sliding" : "");
+      el.disabled = !isMovable;
+      el.style.left = (x / 15 * 100) + "%";
+      el.style.top = (y / 15 * 100) + "%";
+      el.setAttribute("aria-label", "قطعة " + NAMES[p] + " رقم " + (i + 1));
     });
   });
-  holder.innerHTML = html;
-  Array.prototype.forEach.call(holder.querySelectorAll(".piece.movable"), function(btn){
-    btn.addEventListener("click", function(){ movePiece(+btn.getAttribute("data-index")); });
-  });
-
-  /* large tap targets for choosing a piece */
-  var choices = document.getElementById("pieceChoices");
-  if (movable.length){
-    var cHtml = '<span class="pc-label">اختار قطعة تحركها (' + state.dice + '):</span>';
-    movable.forEach(function(i){
-      var pos = state.ludo[me][i];
-      var where = pos === -1 ? "في البيت — تخرج للبداية"
-        : pos + state.dice === 56 ? "توصل للبيت"
-        : pos >= 51 ? "في طريق البيت"
-        : "على اللوحة";
-      cHtml += '<button type="button" data-piece="' + i + '">قطعة ' + (i + 1) + ' — ' + where + '</button>';
-    });
-    choices.innerHTML = cHtml;
-    choices.className = "piece-choices show";
-    Array.prototype.forEach.call(choices.querySelectorAll("button"), function(btn){
-      btn.addEventListener("click", function(){ movePiece(+btn.getAttribute("data-piece")); });
-    });
-  } else {
-    choices.innerHTML = "";
-    choices.className = "piece-choices";
-  }
 }
 
 function renderSnakes(){
   drawSnakesOverlay();
+  var positions = displaySnakes();
   ["hamza","omnia"].forEach(function(p){
     var token = document.getElementById(p === "hamza" ? "tokenHamza" : "tokenOmnia");
-    var pos = state.snakes[p];
+    var pos = positions[p];
     var xy = snakeCellXY(Math.max(1, pos));
     var x = xy.x, y = xy.y;
-    if (state.snakes.hamza === state.snakes.omnia)
+    if (positions.hamza === positions.omnia)
       x += (p === "hamza" ? -2.2 : 2.2);
     x = Math.max(3.6, Math.min(96.4, x));
     y = Math.max(3.6, Math.min(96.4, y));
+    token.className = "token " + p +
+      (visual && visual.movingSnakes === p ? " moving" : "") +
+      (visual && visual.slidingSnakes === p ? " sliding" : "");
     token.style.left = x + "%";
     token.style.top = y + "%";
     document.getElementById(p === "hamza" ? "posHamza" : "posOmnia").textContent =
@@ -875,7 +1118,7 @@ function renderSnakes(){
   Array.prototype.forEach.call(document.querySelectorAll("#mapRow button[data-map]"), function(btn){
     var n = +btn.getAttribute("data-map");
     btn.setAttribute("aria-pressed", n === state.snakesMap ? "true" : "false");
-    btn.disabled = rolling || snakesInProgress();
+    btn.disabled = rolling || animating || snakesInProgress();
   });
   document.getElementById("mapNote").textContent = snakesInProgress()
     ? "الخريطة بتتغير قبل اللعب أو بعد نهاية الجولة."
@@ -895,10 +1138,8 @@ function render(){
     turnLine.textContent = "اختار أنت مين عشان تلعب";
   } else if (state.phase === "move-ludo"){
     turnLine.textContent = myTurn()
-      ? "دورك يا " + NAMES[me] + " — اختار قطعة تحركها"
-      : NAMES[state.turn] + " بيختار قطعة يحركها…";
-    if (state.turn === "omnia" && !myTurn())
-      turnLine.textContent = "أمنية بتختار قطعة تحركها…";
+      ? "دورك يا " + NAMES[me]
+      : "الدور على " + NAMES[state.turn] + "…";
   } else if (myTurn()){
     turnLine.textContent = "دورك يا " + NAMES[me] + " — ارمِ النرد";
   } else {
@@ -913,6 +1154,8 @@ function render(){
   }
   document.getElementById("rollLudo").disabled = !canRoll("ludo");
   document.getElementById("rollSnakes").disabled = !canRoll("snakes");
+  document.getElementById("newLudo").disabled = rolling || animating;
+  document.getElementById("newSnakes").disabled = rolling || animating;
   document.getElementById("rollLudo").textContent =
     state.winner.ludo ? "اللودو خلصت" : "ارمِ النرد";
   document.getElementById("rollSnakes").textContent =
@@ -963,6 +1206,7 @@ Array.prototype.forEach.call(overlay.querySelectorAll(".who"), function(btn){
     try { localStorage.setItem("player:" + ROOM, me); } catch(e){}
     closePicker();
     render();
+    maybeAutoMove();
   });
 });
 document.getElementById("pickerCancel").addEventListener("click", closePicker);
@@ -970,6 +1214,7 @@ document.getElementById("changeMe").addEventListener("click", openPicker);
 
 /* ================= init ================= */
 buildLudoGrid();
+buildLudoPieces();
 buildSnakesGrid();
 buildDice(document.getElementById("diceLudo"));
 buildDice(document.getElementById("diceSnakes"));
