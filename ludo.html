@@ -1,0 +1,987 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>لودو والسلم والثعبان أونلاين</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#e9efec; --card:#ffffff; --ink:#1c2a26; --muted:#5c6f68;
+    --teal:#0f766e; --teal-dark:#0b5a54; --brown:#7b4a2b; --brown-soft:#c99b72;
+    --line:#d5dfda; --gold:#c99700; --danger:#b3402e;
+    --shadow:0 10px 30px rgba(20,40,34,.12);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#101916; --card:#1a2621; --ink:#eef4f1; --muted:#a7bab2;
+      --teal:#2dd4bf; --teal-dark:#14b8a6; --line:#2c3d36;
+      --shadow:0 10px 30px rgba(0,0,0,.45);
+    }
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:"IBM Plex Sans Arabic", system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
+    line-height:1.55;
+  }
+  button{font:inherit; cursor:pointer; min-height:44px}
+  button:disabled{cursor:not-allowed; opacity:.45}
+  .wrap{max-width:620px; margin:0 auto; padding:14px 14px 40px}
+
+  /* ---------- player cards ---------- */
+  .players{display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:10px}
+  .pcard{
+    background:var(--card); border:2px solid var(--line); border-radius:16px;
+    padding:10px 12px; display:flex; align-items:center; gap:10px; box-shadow:var(--shadow);
+    transition:border-color .2s; position:relative;
+  }
+  .pcard.active{border-color:var(--teal)}
+  .pcard .dot{width:30px;height:30px;border-radius:50%;flex:0 0 auto;border:2px solid #333}
+  .pcard.hamza .dot{background:#fff}
+  .pcard.omnia .dot{background:var(--brown); border-color:#4c2c16}
+  .pcard .pname{font-weight:700; font-size:1.05rem; line-height:1.2}
+  .pcard .pwins{font-size:.78rem; color:var(--muted); white-space:nowrap}
+  .pcard .turn-tag{
+    position:absolute; top:8px; inset-inline-end:8px;
+    font-size:.72rem; font-weight:700; color:#fff;
+    background:var(--teal); border-radius:999px; padding:2px 9px; visibility:hidden; white-space:nowrap;
+  }
+  .pcard.active .turn-tag{visibility:visible}
+  @media (prefers-color-scheme: dark){ .pcard .turn-tag{color:#06231f} }
+
+  .status{
+    background:var(--card); border:1px solid var(--line); border-radius:16px;
+    padding:10px 14px; box-shadow:var(--shadow); margin-bottom:10px; text-align:center;
+  }
+  .status .turn-line{font-weight:700; font-size:1.05rem}
+  .status .msg{color:var(--muted); font-size:.92rem; min-height:1.4em}
+  .status .sync{font-size:.75rem; color:var(--muted); margin-top:2px}
+  .status .sync.warn{color:var(--danger); font-weight:600}
+
+  /* ---------- tabs ---------- */
+  .tabs{display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:12px}
+  .tabs button{
+    border:2px solid var(--line); background:var(--card); color:var(--ink);
+    border-radius:14px; font-weight:700; font-size:1rem; padding:10px 6px;
+  }
+  .tabs button[aria-selected="true"]{background:var(--teal); border-color:var(--teal); color:#fff}
+  @media (prefers-color-scheme: dark){ .tabs button[aria-selected="true"]{color:#06231f} }
+
+  .panel{display:none}
+  .panel.show{display:block}
+  .board-card{
+    background:var(--card); border:1px solid var(--line); border-radius:18px;
+    padding:10px; box-shadow:var(--shadow);
+  }
+  .board{position:relative; width:100%; aspect-ratio:1/1; margin:0 auto}
+
+  /* ---------- ludo board ---------- */
+  #ludoBoard{direction:ltr}
+  .ludo-grid{display:grid; grid-template-columns:repeat(15,1fr); grid-template-rows:repeat(15,1fr); width:100%; height:100%}
+  .lcell{border:1px solid #cfd6d1; background:#fff; position:relative}
+  .lcell.quad-h{background:#e7e3d8}
+  .lcell.quad-o{background:#a9744a}
+  .lcell.quad-x{background:#ccd6d0}
+  .lcell.quad-y{background:#d8cbb8}
+  .lcell.home-h{background:#d9d2c2}
+  .lcell.home-o{background:var(--brown-soft)}
+  .lcell.start-h{background:#f4f1e8; box-shadow:inset 0 0 0 2px #8a8378}
+  .lcell.start-o{background:#e8cdb2; box-shadow:inset 0 0 0 2px var(--brown)}
+  .lcell.safe::after{
+    content:"★"; position:absolute; inset:0; display:grid; place-items:center;
+    color:#9aa79f; font-size:clamp(9px,2.6vw,15px);
+  }
+  .base-box{
+    position:absolute; width:26.66%; height:26.66%; border-radius:12%;
+    border:2px solid rgba(0,0,0,.18); pointer-events:none;
+  }
+  .base-box.bh{left:6.66%; top:6.66%; background:#fdfcf8}
+  .base-box.bo{right:6.66%; bottom:6.66%; background:#f6ead9}
+  .base-box.bx{right:6.66%; top:6.66%; background:#eef2ef}
+  .base-box.by{left:6.66%; bottom:6.66%; background:#f1eadd}
+  .center-box{
+    position:absolute; left:40%; top:40%; width:20%; height:20%; pointer-events:none;
+    background:conic-gradient(from 45deg, #d9d2c2 0 25%, #ccd6d0 0 50%, var(--brown-soft) 0 75%, #d8cbb8 0);
+    border:1px solid #b9c2bb; display:grid; place-items:center;
+  }
+  .center-box span{
+    background:rgba(255,255,255,.88); color:#33413b; font-weight:700; font-size:.72rem;
+    border-radius:999px; padding:1px 8px;
+  }
+  .piece{
+    position:absolute; width:6.4%; height:6.4%; min-height:0; padding:0;
+    transform:translate(-50%,-50%); border-radius:50%; z-index:5;
+    display:grid; place-items:center; font-size:clamp(9px,2.4vw,13px); font-weight:700;
+    box-shadow:0 2px 5px rgba(0,0,0,.35);
+  }
+  .piece.hamza{background:#fff; color:#333; border:2.5px solid #333}
+  .piece.omnia{background:var(--brown); color:#fff; border:2.5px solid #43260f}
+  .piece.movable{animation:pulse 1s ease-in-out infinite; z-index:6}
+  .piece:disabled{opacity:1}
+  @keyframes pulse{
+    0%,100%{box-shadow:0 0 0 0 rgba(15,118,110,.55)}
+    50%{box-shadow:0 0 0 7px rgba(15,118,110,0)}
+  }
+  @media (prefers-reduced-motion: reduce){ .piece.movable{animation:none; outline:3px solid var(--teal)} }
+
+  /* ---------- snakes board ---------- */
+  #snakesBoard{direction:ltr}
+  .snakes-grid{display:grid; grid-template-columns:repeat(10,1fr); grid-template-rows:repeat(10,1fr); width:100%; height:100%}
+  .scell{border:1px solid #d8ded6; position:relative; background:#f8f5ec}
+  .scell.alt{background:#e2ecdd}
+  .scell .num{
+    position:absolute; top:1px; left:3px; font-size:clamp(8px,2.2vw,12px);
+    color:#6d7a6e; font-weight:600;
+  }
+  .scell.finish{background:#f6dd8a}
+  .scell.finish .num{color:#7a5c00; font-weight:700}
+  #snakesSvg{position:absolute; inset:0; width:100%; height:100%; pointer-events:none; z-index:3}
+  .token{
+    position:absolute; width:6.6%; height:6.6%; transform:translate(-50%,-50%);
+    border-radius:50%; z-index:5; display:grid; place-items:center;
+    font-weight:700; font-size:clamp(11px,3vw,16px); box-shadow:0 2px 6px rgba(0,0,0,.4);
+    transition:left .45s ease, top .45s ease;
+  }
+  .token.hamza{background:#fff; color:#333; border:2.5px solid #333}
+  .token.omnia{background:var(--brown); color:#fff; border:2.5px solid #43260f}
+  @media (prefers-reduced-motion: reduce){ .token{transition:none} }
+  .pos-line{display:flex; justify-content:space-between; gap:8px; margin-top:8px; font-size:.9rem; color:var(--muted)}
+  .pos-line b{color:var(--ink)}
+
+  /* ---------- map picker ---------- */
+  .map-row{display:flex; align-items:center; gap:8px; margin-bottom:10px; flex-wrap:wrap}
+  .map-row .map-label{font-weight:700}
+  .map-row button{
+    flex:1; border:2px solid var(--line); background:var(--card); color:var(--ink);
+    border-radius:999px; padding:6px 4px; font-weight:600; white-space:nowrap;
+  }
+  .map-row button[aria-pressed="true"]{background:var(--brown); border-color:var(--brown); color:#fff}
+  .map-note{font-size:.8rem; color:var(--muted); width:100%}
+
+  /* ---------- controls ---------- */
+  .controls{
+    display:flex; align-items:center; gap:14px; margin-top:14px;
+    background:var(--card); border:1px solid var(--line); border-radius:18px;
+    padding:12px 14px; box-shadow:var(--shadow);
+  }
+  .dice{
+    width:64px; height:64px; flex:0 0 auto; background:#fff; border:2px solid #c9d2cc;
+    border-radius:14px; display:grid; grid-template-columns:repeat(3,1fr); grid-template-rows:repeat(3,1fr);
+    padding:9px; box-shadow:inset 0 -3px 0 rgba(0,0,0,.08);
+  }
+  .dice .pip{width:11px; height:11px; border-radius:50%; background:#26332e; place-self:center; visibility:hidden}
+  .dice .pip.on{visibility:visible}
+  .dice.shaking{animation:shake .12s linear infinite}
+  @keyframes shake{0%{transform:rotate(-4deg)}50%{transform:rotate(4deg) translateY(-2px)}100%{transform:rotate(-4deg)}}
+  @media (prefers-reduced-motion: reduce){ .dice.shaking{animation:none} }
+  .controls .btns{flex:1; display:flex; flex-direction:column; gap:8px}
+  .roll-btn{
+    background:var(--teal); color:#fff; border:none; border-radius:14px;
+    font-size:1.1rem; font-weight:700; padding:12px;
+  }
+  @media (prefers-color-scheme: dark){ .roll-btn{color:#06231f} }
+  .roll-btn:not(:disabled):active{background:var(--teal-dark)}
+  .new-btn{
+    background:transparent; color:var(--ink); border:2px solid var(--line);
+    border-radius:14px; font-weight:600; padding:8px;
+  }
+  .piece-choices{display:none; flex-wrap:wrap; gap:8px; margin-top:12px}
+  .piece-choices.show{display:flex}
+  .piece-choices .pc-label{width:100%; font-weight:700}
+  .piece-choices button{
+    flex:1 1 40%; border:2px solid var(--teal); background:var(--card); color:var(--ink);
+    border-radius:12px; font-weight:600; padding:10px 6px;
+  }
+
+  .me-row{display:flex; align-items:center; justify-content:center; gap:10px; margin-top:16px; color:var(--muted); font-size:.92rem; flex-wrap:wrap}
+  .me-row button{
+    background:transparent; border:2px solid var(--line); color:var(--ink);
+    border-radius:999px; padding:6px 16px; font-weight:600;
+  }
+  .winner-banner{
+    display:none; text-align:center; font-weight:700; font-size:1.15rem;
+    background:#f6dd8a; color:#5c4400; border-radius:14px; padding:10px; margin-bottom:10px;
+  }
+  .winner-banner.show{display:block}
+
+  /* ---------- identity picker ---------- */
+  .overlay{
+    position:fixed; inset:0; background:rgba(10,20,16,.55); z-index:50;
+    display:none; place-items:center; padding:18px;
+  }
+  .overlay.show{display:grid}
+  .picker{
+    background:var(--card); color:var(--ink); border-radius:20px; padding:22px;
+    max-width:400px; width:100%; text-align:center; box-shadow:var(--shadow);
+  }
+  .picker h2{margin:0 0 6px; font-size:1.3rem}
+  .picker p{margin:0 0 16px; color:var(--muted)}
+  .picker .who{
+    display:flex; align-items:center; gap:12px; width:100%; text-align:start;
+    border:2px solid var(--line); background:var(--card); color:var(--ink);
+    border-radius:16px; padding:14px; font-size:1.1rem; font-weight:700; margin-bottom:10px;
+  }
+  .picker .who .dot{width:34px;height:34px;border-radius:50%;border:2px solid #333;flex:0 0 auto}
+  .picker .who .dot.h{background:#fff}
+  .picker .who .dot.o{background:var(--brown); border-color:#43260f}
+  .picker .who small{display:block; font-weight:400; color:var(--muted); font-size:.82rem}
+  .picker .cancel{background:none;border:none;color:var(--muted);font-weight:600;padding:8px 16px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="players">
+    <div class="pcard hamza" id="cardHamza">
+      <span class="dot" aria-hidden="true"></span>
+      <div>
+        <div class="pname">حمزة</div>
+        <div class="pwins" id="winsHamza">لودو: 0 • سلم وثعبان: 0</div>
+      </div>
+      <span class="turn-tag">دوره</span>
+    </div>
+    <div class="pcard omnia" id="cardOmnia">
+      <span class="dot" aria-hidden="true"></span>
+      <div>
+        <div class="pname">أمنية</div>
+        <div class="pwins" id="winsOmnia">لودو: 0 • سلم وثعبان: 0</div>
+      </div>
+      <span class="turn-tag">دورها</span>
+    </div>
+  </div>
+
+  <div class="status" role="status" aria-live="polite">
+    <div class="turn-line" id="turnLine">…</div>
+    <div class="msg" id="msgLine"></div>
+    <div class="sync" id="syncLine"></div>
+  </div>
+
+  <div class="tabs" role="tablist" aria-label="اختيار اللعبة">
+    <button role="tab" id="tabLudo" aria-selected="true">لودو</button>
+    <button role="tab" id="tabSnakes" aria-selected="false">السلم والثعبان</button>
+  </div>
+
+  <!-- LUDO -->
+  <section class="panel show" id="panelLudo" aria-label="لعبة لودو">
+    <div class="winner-banner" id="winnerLudo"></div>
+    <div class="board-card">
+      <div class="board" id="ludoBoard">
+        <div class="ludo-grid" id="ludoGrid"></div>
+        <div class="base-box bh"></div>
+        <div class="base-box bx"></div>
+        <div class="base-box by"></div>
+        <div class="base-box bo"></div>
+        <div class="center-box"><span>البيت</span></div>
+        <div id="ludoPieces"></div>
+      </div>
+    </div>
+    <div class="piece-choices" id="pieceChoices"></div>
+    <div class="controls">
+      <div class="dice" id="diceLudo" aria-label="النرد"></div>
+      <div class="btns">
+        <button class="roll-btn" id="rollLudo">ارمِ النرد</button>
+        <button class="new-btn" id="newLudo">لعبة لودو جديدة</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- SNAKES -->
+  <section class="panel" id="panelSnakes" aria-label="لعبة السلم والثعبان">
+    <div class="winner-banner" id="winnerSnakes"></div>
+    <div class="map-row" id="mapRow">
+      <span class="map-label">الخريطة:</span>
+      <button data-map="1" aria-pressed="true">خريطة 1</button>
+      <button data-map="2" aria-pressed="false">خريطة 2</button>
+      <button data-map="3" aria-pressed="false">خريطة 3</button>
+      <span class="map-note" id="mapNote"></span>
+    </div>
+    <div class="board-card">
+      <div class="board" id="snakesBoard">
+        <div class="snakes-grid" id="snakesGrid"></div>
+        <svg id="snakesSvg" viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true"></svg>
+        <div class="token hamza" id="tokenHamza" title="حمزة">ح</div>
+        <div class="token omnia" id="tokenOmnia" title="أمنية">أ</div>
+      </div>
+      <div class="pos-line">
+        <span>حمزة: <b id="posHamza">البداية</b></span>
+        <span>أمنية: <b id="posOmnia">البداية</b></span>
+      </div>
+    </div>
+    <div class="controls">
+      <div class="dice" id="diceSnakes" aria-label="النرد"></div>
+      <div class="btns">
+        <button class="roll-btn" id="rollSnakes">ارمِ النرد</button>
+        <button class="new-btn" id="newSnakes">لعبة سلم وثعبان جديدة</button>
+      </div>
+    </div>
+  </section>
+
+  <div class="me-row">
+    <span id="meLine"></span>
+    <button id="changeMe">تغيير اللاعب</button>
+  </div>
+</div>
+
+<div class="overlay" id="pickerOverlay" role="dialog" aria-modal="true" aria-labelledby="pickerTitle">
+  <div class="picker">
+    <h2 id="pickerTitle">أنت مين؟</h2>
+    <p>كل واحد يختار نفسه على تليفونه، وبعدها كل واحد يلعب في دوره بس.</p>
+    <button class="who" data-who="hamza">
+      <span class="dot h" aria-hidden="true"></span>
+      <span>أنا حمزة<small>اللون الأبيض</small></span>
+    </button>
+    <button class="who" data-who="omnia">
+      <span class="dot o" aria-hidden="true"></span>
+      <span>أنا أمنية<small>اللون البني</small></span>
+    </button>
+    <button class="cancel" id="pickerCancel" style="display:none">إلغاء</button>
+  </div>
+</div>
+
+<script>
+const ENDPOINT = "https://script.google.com/macros/s/AKfycbwDALbiNO2D7B2dxO8Lh2eB-Kfk9ybJ8OpgUQfJI0D40IcSPx6SSLomC0dDW5nilax3SQ/exec";
+"use strict";
+
+/* ================= constants ================= */
+var ROOM = new URLSearchParams(location.search).get("room") || "hamza-omnia";
+var LOCAL_MODE = !ENDPOINT || ENDPOINT.indexOf("__") !== -1;
+var NAMES = { hamza: "حمزة", omnia: "أمنية" };
+var OTHER = { hamza: "omnia", omnia: "hamza" };
+
+/* Ludo: progress -1 = base, 0..50 main track, 51..55 home column, 56 = home (exact) */
+var START_OFFSET = { hamza: 0, omnia: 26 };
+var SAFE = { 0:1, 8:1, 13:1, 21:1, 26:1, 34:1, 39:1, 47:1 };
+var TRACK = [
+  [6,1],[6,2],[6,3],[6,4],[6,5],
+  [5,6],[4,6],[3,6],[2,6],[1,6],[0,6],
+  [0,7],
+  [0,8],[1,8],[2,8],[3,8],[4,8],[5,8],
+  [6,9],[6,10],[6,11],[6,12],[6,13],[6,14],
+  [7,14],
+  [8,14],[8,13],[8,12],[8,11],[8,10],[8,9],
+  [9,8],[10,8],[11,8],[12,8],[13,8],[14,8],
+  [14,7],
+  [14,6],[13,6],[12,6],[11,6],[10,6],[9,6],
+  [8,5],[8,4],[8,3],[8,2],[8,1],[8,0],
+  [7,0],
+  [6,0]
+];
+var HOME_COL = {
+  hamza: [[7,1],[7,2],[7,3],[7,4],[7,5]],
+  omnia: [[7,13],[7,12],[7,11],[7,10],[7,9]]
+};
+var BASE_SLOTS = {
+  hamza: [[2.2,2.2],[3.8,2.2],[2.2,3.8],[3.8,3.8]],
+  omnia: [[11.2,11.2],[12.8,11.2],[11.2,12.8],[12.8,12.8]]
+};
+var FINISH_POS = { hamza: [6.7,7.5], omnia: [8.3,7.5] };
+
+/* Snakes & ladders maps */
+var MAPS = {
+  1: {
+    ladders: {2:38, 4:14, 9:31, 21:42, 28:84, 36:44, 51:67, 71:91, 80:100},
+    snakes:  {16:6, 47:26, 49:11, 56:53, 62:19, 64:60, 87:24, 93:73, 95:75, 98:78}
+  },
+  2: {
+    ladders: {5:25, 12:34, 19:39, 27:54, 38:59, 46:67, 61:83, 74:94, 82:99},
+    snakes:  {17:7, 26:10, 33:15, 48:29, 57:40, 66:45, 76:58, 89:69, 95:75}
+  },
+  3: {
+    ladders: {4:24, 10:29, 16:37, 23:44, 31:52, 42:63, 55:76, 68:88, 79:97},
+    snakes:  {21:8, 32:12, 40:18, 50:28, 59:36, 71:49, 84:62, 92:73, 98:80}
+  }
+};
+
+/* ================= state ================= */
+function freshState(){
+  return {
+    v: 0,
+    turn: "hamza",
+    dice: null,
+    phase: "roll-any",           /* roll-any | roll-ludo | roll-snakes | move-ludo */
+    ludo: { hamza: [-1,-1,-1,-1], omnia: [-1,-1,-1,-1] },
+    snakes: { hamza: 0, omnia: 0 },
+    snakesMap: 1,
+    wins: { ludo: {hamza:0, omnia:0}, snakes: {hamza:0, omnia:0} },
+    msg: "اللعبة جاهزة. حمزة يبدأ.",
+    winner: { ludo: null, snakes: null }
+  };
+}
+function normalize(s){
+  var d = freshState();
+  if (!s || typeof s !== "object") return d;
+  d.v = typeof s.v === "number" ? s.v : 0;
+  if (s.turn === "hamza" || s.turn === "omnia") d.turn = s.turn;
+  d.dice = (typeof s.dice === "number" && s.dice >= 1 && s.dice <= 6) ? s.dice : null;
+  if (["roll-any","roll-ludo","roll-snakes","move-ludo"].indexOf(s.phase) >= 0) d.phase = s.phase;
+  ["hamza","omnia"].forEach(function(p){
+    if (s.ludo && Array.isArray(s.ludo[p]) && s.ludo[p].length === 4)
+      d.ludo[p] = s.ludo[p].map(function(x){ return typeof x === "number" ? x : -1; });
+    if (s.snakes && typeof s.snakes[p] === "number") d.snakes[p] = s.snakes[p];
+    if (s.wins && s.wins.ludo && typeof s.wins.ludo[p] === "number") d.wins.ludo[p] = s.wins.ludo[p];
+    if (s.wins && s.wins.snakes && typeof s.wins.snakes[p] === "number") d.wins.snakes[p] = s.wins.snakes[p];
+  });
+  if (MAPS[s.snakesMap]) d.snakesMap = s.snakesMap;
+  if (typeof s.msg === "string") d.msg = s.msg;
+  if (s.winner){
+    if (s.winner.ludo === "hamza" || s.winner.ludo === "omnia") d.winner.ludo = s.winner.ludo;
+    if (s.winner.snakes === "hamza" || s.winner.snakes === "omnia") d.winner.snakes = s.winner.snakes;
+  }
+  return d;
+}
+var state = freshState();
+var me = null;
+try { me = localStorage.getItem("player:" + ROOM); } catch(e){}
+if (me !== "hamza" && me !== "omnia") me = null;
+var view = "ludo";
+var rolling = false;
+var syncedOnce = false;
+var pendingPush = null;   /* {data, base} retry after network failure */
+
+/* ================= sync ================= */
+function endpointUrl(params){
+  return ENDPOINT + (ENDPOINT.indexOf("?") >= 0 ? "&" : "?") + params;
+}
+function setSync(text, warn){
+  var el = document.getElementById("syncLine");
+  el.textContent = text;
+  el.className = "sync" + (warn ? " warn" : "");
+}
+function pushRemote(data, base){
+  if (LOCAL_MODE) return;
+  var url = endpointUrl("action=set&room=" + encodeURIComponent(ROOM) +
+    "&base=" + base + "&data=" + encodeURIComponent(JSON.stringify(data)));
+  fetch(url, { cache: "no-store" })
+    .then(function(r){ return r.json(); })
+    .then(function(res){
+      if (res && res.ok){
+        pendingPush = null; syncedOnce = true;
+        setSync("متصل — اللعب متزامن بين الجهازين.");
+      } else {
+        /* version changed under us: take the server's state */
+        pendingPush = null;
+        fetchRemote(true);
+      }
+    })
+    .catch(function(){
+      pendingPush = { data: data, base: base };
+      setSync("تعذّر الاتصال بالمزامنة — هنحاول تاني تلقائياً.", true);
+    });
+}
+function fetchRemote(force){
+  if (LOCAL_MODE) return;
+  if (pendingPush){ var p = pendingPush; pendingPush = null; pushRemote(p.data, p.base); return; }
+  var url = endpointUrl("action=get&room=" + encodeURIComponent(ROOM));
+  fetch(url, { cache: "no-store" })
+    .then(function(r){ return r.json(); })
+    .then(function(res){
+      if (!res || !res.ok) return;
+      if (res.data == null){
+        /* empty room: seed it with our state */
+        if (!syncedOnce){
+          syncedOnce = true;
+          if (state.v === 0) state.v = 1;
+          pushRemote(state, 0);
+          render();
+        }
+        return;
+      }
+      syncedOnce = true;
+      var incoming = normalize(res.data);
+      if (incoming.v > state.v || (force && incoming.v >= state.v)){
+        state = incoming;
+        render();
+      }
+      setSync("متصل — اللعب متزامن بين الجهازين.");
+    })
+    .catch(function(){
+      setSync("تعذّر الاتصال بالمزامنة — هنحاول تاني تلقائياً.", true);
+    });
+}
+/* apply a move locally, bump version, send to the other device */
+function commit(mutator){
+  var next = normalize(JSON.parse(JSON.stringify(state)));
+  mutator(next);
+  var base = state.v;
+  next.v = base + 1;
+  state = next;
+  render();
+  pushRemote(next, base);
+}
+
+/* ================= helpers ================= */
+function globalPos(player, progress){
+  return (START_OFFSET[player] + progress) % 52;
+}
+function movablePieces(player, dice){
+  var out = [];
+  state.ludo[player].forEach(function(pos, i){
+    if (pos === -1 && dice === 6) out.push(i);
+    else if (pos >= 0 && pos + dice <= 56) out.push(i);
+  });
+  return out;
+}
+function myTurn(){ return me && state.turn === me; }
+function canRoll(game){
+  if (!me || rolling || !myTurn()) return false;
+  if (state.winner[game]) return false;
+  if (state.phase === "roll-any") return true;
+  return state.phase === "roll-" + game;
+}
+function snakesInProgress(){
+  return !state.winner.snakes && (state.snakes.hamza > 0 || state.snakes.omnia > 0);
+}
+
+/* ================= moves ================= */
+function rollDice(game){
+  if (!canRoll(game)) return;
+  rolling = true;
+  render();
+  var value = 1 + Math.floor(Math.random() * 6);
+  var diceEl = document.getElementById(game === "ludo" ? "diceLudo" : "diceSnakes");
+  diceEl.classList.add("shaking");
+  var shuffler = setInterval(function(){
+    paintDice(diceEl, 1 + Math.floor(Math.random() * 6));
+  }, 90);
+  setTimeout(function(){
+    clearInterval(shuffler);
+    diceEl.classList.remove("shaking");
+    rolling = false;
+    if (game === "ludo") applyLudoRoll(value); else applySnakesRoll(value);
+  }, 520);
+}
+
+function applyLudoRoll(dice){
+  var player = state.turn;
+  var movable = movablePieces(player, dice);
+  commit(function(s){
+    s.dice = dice;
+    if (movable.length === 0){
+      if (dice === 6){
+        s.phase = "roll-ludo";
+        s.msg = NAMES[player] + " رمى 6 بس مفيش قطعة تقدر تتحرك. يرمي تاني.";
+      } else {
+        s.turn = OTHER[player];
+        s.phase = "roll-any";
+        s.msg = NAMES[player] + " رمى " + dice + " ومفيش قطعة تقدر تتحرك. الدور على " + NAMES[OTHER[player]] + ".";
+      }
+    } else {
+      s.phase = "move-ludo";
+      s.msg = NAMES[player] + " رمى " + dice + " — يختار قطعة يحركها.";
+    }
+  });
+}
+
+function movePiece(index){
+  if (!myTurn() || state.phase !== "move-ludo" || rolling) return;
+  var player = state.turn, foe = OTHER[player], dice = state.dice;
+  if (movablePieces(player, dice).indexOf(index) < 0) return;
+  commit(function(s){
+    var from = s.ludo[player][index];
+    var to = from === -1 ? 0 : from + dice;
+    s.ludo[player][index] = to;
+    var captured = false;
+    if (to <= 50){
+      var g = globalPos(player, to);
+      if (!SAFE[g]){
+        s.ludo[foe] = s.ludo[foe].map(function(p){
+          if (p >= 0 && p <= 50 && globalPos(foe, p) === g){ captured = true; return -1; }
+          return p;
+        });
+      }
+    }
+    var reachedHome = (to === 56);
+    var won = s.ludo[player].every(function(p){ return p === 56; });
+    var what;
+    if (from === -1) what = "خرّج قطعة من البيت";
+    else if (reachedHome) what = "وصّل قطعة للبيت";
+    else what = "حرّك قطعة";
+    if (captured) what += " وأكل قطعة " + NAMES[foe];
+    if (won){
+      s.winner.ludo = player;
+      s.wins.ludo[player] += 1;
+      s.turn = foe;
+      s.phase = "roll-any";
+      s.msg = NAMES[player] + " كسب اللودو! كل قطعه وصلت البيت.";
+    } else if (dice === 6 || captured || reachedHome){
+      s.phase = "roll-ludo";
+      s.msg = NAMES[player] + " " + what + ". دور إضافي لـ" + NAMES[player] + ".";
+    } else {
+      s.turn = foe;
+      s.phase = "roll-any";
+      s.msg = NAMES[player] + " " + what + ". الدور على " + NAMES[foe] + ".";
+    }
+  });
+}
+
+function applySnakesRoll(dice){
+  var player = state.turn, foe = OTHER[player];
+  var map = MAPS[state.snakesMap];
+  commit(function(s){
+    s.dice = dice;
+    var from = s.snakes[player];
+    var to = from + dice;
+    if (to > 100){
+      s.turn = foe; s.phase = "roll-any";
+      s.msg = NAMES[player] + " رمى " + dice + " وده أكبر من اللي محتاجه للـ100 بالظبط، ففضل مكانه في خانة " + from + ". الدور على " + NAMES[foe] + ".";
+      return;
+    }
+    var note = "";
+    if (map.ladders[to]){ note = " وطلع السلم لخانة " + map.ladders[to]; to = map.ladders[to]; }
+    else if (map.snakes[to]){ note = " ونزل على الثعبان لخانة " + map.snakes[to]; to = map.snakes[to]; }
+    s.snakes[player] = to;
+    if (to === 100){
+      s.winner.snakes = player;
+      s.wins.snakes[player] += 1;
+      s.turn = foe; s.phase = "roll-any";
+      s.msg = NAMES[player] + " وصل لخانة 100 وكسب السلم والثعبان!";
+    } else if (dice === 6){
+      s.phase = "roll-snakes";
+      s.msg = NAMES[player] + " رمى 6 ووصل لخانة " + to + note + ". دور إضافي لـ" + NAMES[player] + ".";
+    } else {
+      s.turn = foe; s.phase = "roll-any";
+      s.msg = NAMES[player] + " رمى " + dice + " ووصل لخانة " + to + note + ". الدور على " + NAMES[foe] + ".";
+    }
+  });
+}
+
+function newGame(game){
+  if (rolling) return;
+  commit(function(s){
+    if (game === "ludo"){
+      s.ludo = { hamza: [-1,-1,-1,-1], omnia: [-1,-1,-1,-1] };
+      s.winner.ludo = null;
+      s.phase = "roll-ludo";
+      s.msg = "بدأت لعبة لودو جديدة. حمزة يبدأ.";
+    } else {
+      s.snakes = { hamza: 0, omnia: 0 };
+      s.winner.snakes = null;
+      s.phase = "roll-snakes";
+      s.msg = "بدأت جولة سلم وثعبان جديدة على خريطة " + s.snakesMap + ". حمزة يبدأ.";
+    }
+    s.turn = "hamza";
+    s.dice = null;
+  });
+}
+
+function switchMap(n){
+  if (rolling || snakesInProgress() || state.snakesMap === n) return;
+  commit(function(s){
+    s.snakesMap = n;
+    s.snakes = { hamza: 0, omnia: 0 };
+    s.winner.snakes = null;
+    s.turn = "hamza";
+    s.phase = "roll-snakes";
+    s.dice = null;
+    s.msg = "اتبدلت الخريطة لخريطة " + n + " وبدأت جولة جديدة. حمزة يبدأ.";
+  });
+}
+
+/* ================= board building ================= */
+function buildLudoGrid(){
+  var grid = document.getElementById("ludoGrid");
+  var trackSet = {}, safeSet = {}, startSet = {};
+  TRACK.forEach(function(rc, g){ trackSet[rc[0] + "," + rc[1]] = g; });
+  Object.keys(SAFE).forEach(function(g){ var rc = TRACK[g]; safeSet[rc[0] + "," + rc[1]] = 1; });
+  startSet[TRACK[0].join(",")] = "start-h";
+  startSet[TRACK[26].join(",")] = "start-o";
+  var homeH = {}, homeO = {};
+  HOME_COL.hamza.forEach(function(rc){ homeH[rc.join(",")] = 1; });
+  HOME_COL.omnia.forEach(function(rc){ homeO[rc.join(",")] = 1; });
+  var html = "";
+  for (var r = 0; r < 15; r++){
+    for (var c = 0; c < 15; c++){
+      var key = r + "," + c, cls = "lcell";
+      if (r < 6 && c < 6) cls += " quad-h";
+      else if (r > 8 && c > 8) cls += " quad-o";
+      else if (r < 6 && c > 8) cls += " quad-x";
+      else if (r > 8 && c < 6) cls += " quad-y";
+      else if (homeH[key]) cls += " home-h";
+      else if (homeO[key]) cls += " home-o";
+      if (startSet[key]) cls += " " + startSet[key];
+      else if (safeSet[key] && trackSet[key] !== undefined) cls += " safe";
+      html += '<div class="' + cls + '"></div>';
+    }
+  }
+  grid.innerHTML = html;
+}
+
+function snakeCellXY(n){
+  var idx = n - 1;
+  var rowFromBottom = Math.floor(idx / 10);
+  var col = idx % 10;
+  if (rowFromBottom % 2 === 1) col = 9 - col;
+  return { x: (col + 0.5) * 10, y: (9 - rowFromBottom + 0.5) * 10 }; /* percent */
+}
+function buildSnakesGrid(){
+  var grid = document.getElementById("snakesGrid");
+  var html = "";
+  for (var r = 0; r < 10; r++){
+    for (var c = 0; c < 10; c++){
+      var rowFromBottom = 9 - r;
+      var n = rowFromBottom % 2 === 0 ? rowFromBottom * 10 + c + 1 : rowFromBottom * 10 + (10 - c);
+      var cls = "scell" + ((r + c) % 2 ? " alt" : "") + (n === 100 ? " finish" : "");
+      html += '<div class="' + cls + '"><span class="num">' + n + '</span></div>';
+    }
+  }
+  grid.innerHTML = html;
+}
+function drawSnakesOverlay(){
+  var map = MAPS[state.snakesMap];
+  var svg = document.getElementById("snakesSvg");
+  var out = "";
+  function pt(n){ var p = snakeCellXY(n); return { x: p.x * 10, y: p.y * 10 }; }
+  Object.keys(map.ladders).forEach(function(from){
+    var a = pt(+from), b = pt(map.ladders[from]);
+    var dx = b.x - a.x, dy = b.y - a.y;
+    var len = Math.sqrt(dx*dx + dy*dy) || 1;
+    var px = -dy / len * 15, py = dx / len * 15;
+    out += '<line x1="' + (a.x+px) + '" y1="' + (a.y+py) + '" x2="' + (b.x+px) + '" y2="' + (b.y+py) + '" stroke="#a06a2c" stroke-width="11" stroke-linecap="round"/>';
+    out += '<line x1="' + (a.x-px) + '" y1="' + (a.y-py) + '" x2="' + (b.x-px) + '" y2="' + (b.y-py) + '" stroke="#a06a2c" stroke-width="11" stroke-linecap="round"/>';
+    var rungs = Math.max(2, Math.floor(len / 85));
+    for (var i = 1; i < rungs; i++){
+      var t = i / rungs, cx = a.x + dx * t, cy = a.y + dy * t;
+      out += '<line x1="' + (cx+px) + '" y1="' + (cy+py) + '" x2="' + (cx-px) + '" y2="' + (cy-py) + '" stroke="#c08a45" stroke-width="9" stroke-linecap="round"/>';
+    }
+  });
+  Object.keys(map.snakes).forEach(function(from){
+    var a = pt(+from), b = pt(map.snakes[from]);
+    var mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
+    var dx = b.x - a.x, dy = b.y - a.y;
+    var len = Math.sqrt(dx*dx + dy*dy) || 1;
+    var bend = Math.min(150, len * 0.38);
+    var c1x = a.x + dx * 0.3 + (-dy / len) * bend, c1y = a.y + dy * 0.3 + (dx / len) * bend;
+    var c2x = a.x + dx * 0.7 - (-dy / len) * bend, c2y = a.y + dy * 0.7 - (dx / len) * bend;
+    out += '<path d="M ' + a.x + ' ' + a.y + ' C ' + c1x + ' ' + c1y + ', ' + c2x + ' ' + c2y + ', ' + b.x + ' ' + b.y +
+      '" fill="none" stroke="#2e7d5b" stroke-width="17" stroke-linecap="round" opacity="0.88"/>';
+    out += '<circle cx="' + a.x + '" cy="' + a.y + '" r="24" fill="#256b4d"/>';
+    out += '<circle cx="' + (a.x-8) + '" cy="' + (a.y-6) + '" r="4.5" fill="#fff"/>';
+    out += '<circle cx="' + (a.x+8) + '" cy="' + (a.y-6) + '" r="4.5" fill="#fff"/>';
+  });
+  svg.innerHTML = out;
+}
+
+/* ================= rendering ================= */
+var PIPS = { 1:[4], 2:[0,8], 3:[0,4,8], 4:[0,2,6,8], 5:[0,2,4,6,8], 6:[0,2,3,5,6,8] };
+function buildDice(el){
+  var html = "";
+  for (var i = 0; i < 9; i++) html += '<span class="pip"></span>';
+  el.innerHTML = html;
+}
+function paintDice(el, value){
+  var pips = el.children, on = PIPS[value] || [];
+  for (var i = 0; i < 9; i++)
+    pips[i].className = "pip" + (on.indexOf(i) >= 0 ? " on" : "");
+}
+
+function pieceXY(player, index, pos){
+  if (pos === -1) return BASE_SLOTS[player][index];
+  if (pos === 56){
+    var f = FINISH_POS[player];
+    var off = [[-0.32,-0.32],[0.32,-0.32],[-0.32,0.32],[0.32,0.32]][index];
+    return [f[0] + off[0], f[1] + off[1]];
+  }
+  var rc;
+  if (pos <= 50) rc = TRACK[globalPos(player, pos)];
+  else rc = HOME_COL[player][pos - 51];
+  return [rc[1] + 0.5, rc[0] + 0.5];
+}
+
+function renderLudo(){
+  var holder = document.getElementById("ludoPieces");
+  var movable = (state.phase === "move-ludo" && myTurn()) ? movablePieces(me, state.dice) : [];
+  /* group pieces sharing a cell so they offset instead of hiding each other */
+  var cells = {};
+  ["hamza","omnia"].forEach(function(p){
+    state.ludo[p].forEach(function(pos, i){
+      if (pos === -1 || pos === 56) return;
+      var xy = pieceXY(p, i, pos), key = xy[0] + "," + xy[1];
+      (cells[key] = cells[key] || []).push(p + ":" + i);
+    });
+  });
+  var offsets = [[0,0],[-0.24,-0.24],[0.24,-0.24],[-0.24,0.24],[0.24,0.24],
+                 [-0.24,0],[0.24,0],[0,-0.24],[0,0.24]];
+  var html = "";
+  ["hamza","omnia"].forEach(function(p){
+    state.ludo[p].forEach(function(pos, i){
+      var xy = pieceXY(p, i, pos);
+      var x = xy[0], y = xy[1];
+      if (pos !== -1 && pos !== 56){
+        var group = cells[x + "," + y] || [];
+        if (group.length > 1){
+          var slot = group.indexOf(p + ":" + i) + 1;
+          var off = offsets[Math.min(slot, offsets.length - 1)];
+          x += off[0]; y += off[1];
+        }
+      }
+      var isMovable = p === me && movable.indexOf(i) >= 0;
+      html += '<button type="button" class="piece ' + p + (isMovable ? " movable" : "") + '"' +
+        ' data-player="' + p + '" data-index="' + i + '"' +
+        (isMovable ? "" : " disabled") +
+        ' style="left:' + (x / 15 * 100) + '%;top:' + (y / 15 * 100) + '%"' +
+        ' aria-label="قطعة ' + NAMES[p] + ' رقم ' + (i + 1) + '">' + (i + 1) + '</button>';
+    });
+  });
+  holder.innerHTML = html;
+  Array.prototype.forEach.call(holder.querySelectorAll(".piece.movable"), function(btn){
+    btn.addEventListener("click", function(){ movePiece(+btn.getAttribute("data-index")); });
+  });
+
+  /* large tap targets for choosing a piece */
+  var choices = document.getElementById("pieceChoices");
+  if (movable.length){
+    var cHtml = '<span class="pc-label">اختار قطعة تحركها (' + state.dice + '):</span>';
+    movable.forEach(function(i){
+      var pos = state.ludo[me][i];
+      var where = pos === -1 ? "في البيت — تخرج للبداية"
+        : pos + state.dice === 56 ? "توصل للبيت"
+        : pos >= 51 ? "في طريق البيت"
+        : "على اللوحة";
+      cHtml += '<button type="button" data-piece="' + i + '">قطعة ' + (i + 1) + ' — ' + where + '</button>';
+    });
+    choices.innerHTML = cHtml;
+    choices.className = "piece-choices show";
+    Array.prototype.forEach.call(choices.querySelectorAll("button"), function(btn){
+      btn.addEventListener("click", function(){ movePiece(+btn.getAttribute("data-piece")); });
+    });
+  } else {
+    choices.innerHTML = "";
+    choices.className = "piece-choices";
+  }
+}
+
+function renderSnakes(){
+  drawSnakesOverlay();
+  ["hamza","omnia"].forEach(function(p){
+    var token = document.getElementById(p === "hamza" ? "tokenHamza" : "tokenOmnia");
+    var pos = state.snakes[p];
+    var xy = snakeCellXY(Math.max(1, pos));
+    var x = xy.x, y = xy.y;
+    if (state.snakes.hamza === state.snakes.omnia)
+      x += (p === "hamza" ? -2.2 : 2.2);
+    x = Math.max(3.6, Math.min(96.4, x));
+    y = Math.max(3.6, Math.min(96.4, y));
+    token.style.left = x + "%";
+    token.style.top = y + "%";
+    document.getElementById(p === "hamza" ? "posHamza" : "posOmnia").textContent =
+      pos === 0 ? "البداية" : "خانة " + pos;
+  });
+  Array.prototype.forEach.call(document.querySelectorAll("#mapRow button[data-map]"), function(btn){
+    var n = +btn.getAttribute("data-map");
+    btn.setAttribute("aria-pressed", n === state.snakesMap ? "true" : "false");
+    btn.disabled = rolling || snakesInProgress();
+  });
+  document.getElementById("mapNote").textContent = snakesInProgress()
+    ? "الخريطة بتتغير قبل اللعب أو بعد نهاية الجولة."
+    : "اختار خريطة وتبدأ جولة جديدة على الجهازين.";
+}
+
+function render(){
+  document.getElementById("cardHamza").className = "pcard hamza" + (state.turn === "hamza" ? " active" : "");
+  document.getElementById("cardOmnia").className = "pcard omnia" + (state.turn === "omnia" ? " active" : "");
+  document.getElementById("winsHamza").textContent =
+    "لودو: " + state.wins.ludo.hamza + " • سلم: " + state.wins.snakes.hamza;
+  document.getElementById("winsOmnia").textContent =
+    "لودو: " + state.wins.ludo.omnia + " • سلم: " + state.wins.snakes.omnia;
+
+  var turnLine = document.getElementById("turnLine");
+  if (!me){
+    turnLine.textContent = "اختار أنت مين عشان تلعب";
+  } else if (state.phase === "move-ludo"){
+    turnLine.textContent = myTurn()
+      ? "دورك يا " + NAMES[me] + " — اختار قطعة تحركها"
+      : NAMES[state.turn] + " بيختار قطعة يحركها…";
+    if (state.turn === "omnia" && !myTurn())
+      turnLine.textContent = "أمنية بتختار قطعة تحركها…";
+  } else if (myTurn()){
+    turnLine.textContent = "دورك يا " + NAMES[me] + " — ارمِ النرد";
+  } else {
+    turnLine.textContent = "الدور على " + NAMES[state.turn] + " — مستني حركته";
+    if (state.turn === "omnia") turnLine.textContent = "الدور على أمنية — مستني حركتها";
+  }
+  document.getElementById("msgLine").textContent = state.msg || "";
+
+  if (!rolling){
+    paintDice(document.getElementById("diceLudo"), state.dice);
+    paintDice(document.getElementById("diceSnakes"), state.dice);
+  }
+  document.getElementById("rollLudo").disabled = !canRoll("ludo");
+  document.getElementById("rollSnakes").disabled = !canRoll("snakes");
+  document.getElementById("rollLudo").textContent =
+    state.winner.ludo ? "اللودو خلصت" : "ارمِ النرد";
+  document.getElementById("rollSnakes").textContent =
+    state.winner.snakes ? "الجولة خلصت" : "ارمِ النرد";
+
+  var wl = document.getElementById("winnerLudo");
+  wl.className = "winner-banner" + (state.winner.ludo ? " show" : "");
+  if (state.winner.ludo) wl.textContent = NAMES[state.winner.ludo] + " كسب اللودو!";
+  var ws = document.getElementById("winnerSnakes");
+  ws.className = "winner-banner" + (state.winner.snakes ? " show" : "");
+  if (state.winner.snakes) ws.textContent = NAMES[state.winner.snakes] + " كسب السلم والثعبان!";
+
+  document.getElementById("meLine").textContent = me
+    ? "أنت بتلعب بـ" + NAMES[me] + (me === "hamza" ? " (الأبيض)" : " (البني)")
+    : "لسه مخترتش أنت مين";
+
+  renderLudo();
+  renderSnakes();
+}
+
+/* ================= wiring ================= */
+function setView(v){
+  view = v;
+  document.getElementById("tabLudo").setAttribute("aria-selected", v === "ludo" ? "true" : "false");
+  document.getElementById("tabSnakes").setAttribute("aria-selected", v === "snakes" ? "true" : "false");
+  document.getElementById("panelLudo").className = "panel" + (v === "ludo" ? " show" : "");
+  document.getElementById("panelSnakes").className = "panel" + (v === "snakes" ? " show" : "");
+}
+document.getElementById("tabLudo").addEventListener("click", function(){ setView("ludo"); });
+document.getElementById("tabSnakes").addEventListener("click", function(){ setView("snakes"); });
+document.getElementById("rollLudo").addEventListener("click", function(){ rollDice("ludo"); });
+document.getElementById("rollSnakes").addEventListener("click", function(){ rollDice("snakes"); });
+document.getElementById("newLudo").addEventListener("click", function(){ newGame("ludo"); });
+document.getElementById("newSnakes").addEventListener("click", function(){ newGame("snakes"); });
+Array.prototype.forEach.call(document.querySelectorAll("#mapRow button[data-map]"), function(btn){
+  btn.addEventListener("click", function(){ switchMap(+btn.getAttribute("data-map")); });
+});
+
+var overlay = document.getElementById("pickerOverlay");
+function openPicker(){
+  document.getElementById("pickerCancel").style.display = me ? "" : "none";
+  overlay.className = "overlay show";
+}
+function closePicker(){ overlay.className = "overlay"; }
+Array.prototype.forEach.call(overlay.querySelectorAll(".who"), function(btn){
+  btn.addEventListener("click", function(){
+    me = btn.getAttribute("data-who");
+    try { localStorage.setItem("player:" + ROOM, me); } catch(e){}
+    closePicker();
+    render();
+  });
+});
+document.getElementById("pickerCancel").addEventListener("click", closePicker);
+document.getElementById("changeMe").addEventListener("click", openPicker);
+
+/* ================= init ================= */
+buildLudoGrid();
+buildSnakesGrid();
+buildDice(document.getElementById("diceLudo"));
+buildDice(document.getElementById("diceSnakes"));
+render();
+if (!me) openPicker();
+if (LOCAL_MODE){
+  setSync("وضع محلي مؤقت — المزامنة بين الجهازين هتشتغل لما يتحط رابطها.", true);
+} else {
+  setSync("جاري الاتصال بالمزامنة…");
+  fetchRemote(false);
+  setInterval(function(){ fetchRemote(false); }, 2000);
+}
+</script>
+</body>
+</html>
