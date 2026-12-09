@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>تسميع: الدرس الثاني — الوحدة الثالثة</title>
+<style>
+body{font-family:'Segoe UI',Tahoma,Arial,sans-serif;background:#f7f3ea;color:#222;margin:0;padding:16px}
+.wrap{max-width:760px;margin:auto}
+header{background:#123524;color:#fff;border-radius:16px;padding:20px;text-align:center}
+header h1{font-size:22px;margin:0 0 8px}
+.badge{display:inline-block;background:#c9a227;color:#123524;font-weight:bold;border-radius:999px;padding:4px 14px;margin:4px}
+.card{background:#fff;border-radius:14px;padding:18px;margin:16px 0;box-shadow:0 2px 8px rgba(0,0,0,.08)}
+.q{font-weight:bold;margin-bottom:10px;line-height:1.9}
+.opt{display:block;padding:10px 12px;border:1px solid #ddd;border-radius:10px;margin:8px 0;cursor:pointer;line-height:1.8}
+.opt input{margin-left:8px}
+.opt.correct{background:#e2f4e5;border-color:#2e7d32}
+.opt.wrong{background:#fde4e4;border-color:#c62828}
+textarea{width:100%;min-height:90px;border:1px solid #ccc;border-radius:10px;padding:10px;font-family:inherit;font-size:15px;box-sizing:border-box}
+button{background:#123524;color:#fff;border:0;border-radius:12px;padding:14px 28px;font-size:17px;font-weight:bold;cursor:pointer;width:100%}
+#result{display:none;text-align:center}
+#result .score{font-size:34px;font-weight:bold;color:#123524}
+.note{color:#555;line-height:1.9}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+<h1>تسميع: الدرس الثاني — الوحدة الثالثة</h1>
+<div>حركات التحرر الوطني ضد الاحتلال البريطاني والإسباني في العالم العربي</div>
+<div>الطالب: سيف تامر — الأربعاء 9 ديسمبر 2026</div>
+<div><span class="badge">الدرجة الأصلية: 11.5 من 15</span><span class="badge">الاختر 10 + المقالي 5</span></div>
+</header>
+<form id="quiz"></form>
+<div class="card" id="result"></div>
+</div>
+<script>
+const MCQ=[{"q": "اتفقت أهداف معاهدات بريطانيا (الصلح العام عام 1820م – تسوية لندن 1840م) في ............", "o": ["حماية مصالحها في الشرق.", "تغيير نظام الحكم في مصر.", "دعمها لمصالح الدولة العثمانية.", "إضعاف فرنسا عسكرياً."], "a": 0}, {"q": "يتميز العمل السياسي والتنظيمي لمواجهة الاستعمار عن العمل العسكري بـ ............", "o": ["كسب تأييد الرأي العام العالمي.", "نجاحه في تحقيق الاستقلال.", "إفراز قيادات وطنية ميدانية.", "الدفاع عن استقلال البلاد."], "a": 0}, {"q": "أي من المستعمرات البريطانية في المنطقة العربية التالية أصبحت تحت سيطرتها نتيجة التوافقات الدولية وقرارات المنظمة الأممية؟", "o": ["العراق وفلسطين.", "مصر والسودان.", "الخليج واليمن.", "عمان وعدن."], "a": 0}, {"q": "ما الاستنتاج الصحيح من مقارنة دور القيادة الوطنية في مصر والمغرب؟ ............", "o": ["القيادة الوطنية كانت أكثر فعالية عندما اعتمدت على العمل السياسي دون غيره.", "القيادة الوطنية كانت أكثر فعالية عندما اعتمدت على المقاومة المسلحة دون غيرها.", "نجاح القيادة الوطنية ارتبط بقدرتها على تنوع الأساليب وفقاً لطبيعة الاستعمار.", "لم تكن القيادة الوطنية عاملاً حاسماً في أي من الحالتين بشكل واضح."], "a": 2}, {"q": "جاء بكتاب طلعت حرب علاج مصر الاقتصادي ومشروع بنك المصريين: «إن البنك الأهلي كان أداة أجنبية فقد منح بريطانيا إصدار البنكنوت ليتعود المصريين على العملة الورقية بدل من الذهب والفضة». نستنتج مما قال طلعت حرب ............", "o": ["التوجه لفتح مصانع بريطانية في أراضي مصر.", "حث المصريين على توفير الذهب والفضة.", "سعي بريطانيا لتسخير مصر لخدمة اقتصادها.", "تسهيل حركة التجارة بين البلاد العربية."], "a": 2}, {"q": "اشتركت القيادات الوطنية في المغرب ومصر والعراق في حرصها على تشكيل الوعي الوطني وتنظيم المشاركة الشعبية وتوحيد جهود المقاومة. القيادة التي استمرت لبناء مرحلة ما بعد الاستقلال هي قيادة ............", "o": ["رشيد عالي الكيلاني.", "محمد عبد الكريم الخطابي.", "جمال عبد الناصر.", "عمر المختار."], "a": 2}, {"q": "يبدو من تواجد إنجلترا في منطقة عدن وقناة السويس حرصها على ............", "o": ["التحكم في التجارة الدولية.", "استغلال الموارد الزراعية.", "تبادل الخبرات البحرية.", "القضاء على القرصنة البحرية."], "a": 0}, {"q": "مثلت الفائدة الرئيسية من تنوع أساليب النضال العربي بين العمل السياسي والكفاح المسلح في ............", "o": ["إضعاف المحتل وتغيير تكتيكات المواجهة لمنع استقراره الدائم.", "نقل الصراع الميداني من البلاد العربية إلى البلاد الأوروبية.", "إجبار المنظمات الدولية للانحياز لمطالب الشعوب العربية.", "تحويل المواجهات العسكرية إلى منازعات قضائية أمام المحاكم الدولية."], "a": 0}, {"q": "يستدل من قيام السلطات البريطانية بفرض اللغة الإنجليزية في المؤسسات التعليمية والإدارية في المستعمرات العربية التي كانت تحت سيطرتها على رغبتها في ............", "o": ["تسهيل عملية نقل التكنولوجيا الحديثة إلى القطاعات الاقتصادية.", "خلق نخبة محلية موالية تسهل إدارة شئون البلاد.", "القضاء على التمييز الطبقي بين أفراد المجتمع.", "إعداد الشباب للابتعاث والدراسة بالجامعات الغربية."], "a": 1}, {"q": "يستدل من مجمل دراسة أساليب الاحتلال البريطاني والمقاومة العربية على أن العامل الأبرز للحفاظ على الهوية يتمثل في ............", "o": ["الاستسلام للواقع والقبول بالمعاهدات السياسية.", "تماسك الوعي الشعبي والترابط المجتمعي.", "الاعتماد على المساعدات الدبلوماسية الخارجية.", "التركيز على أنماط المواجهة العسكرية."], "a": 1}];
+const ESSAY=["«لم تتجه بريطانيا غالباً إلى إلغاء الأنظمة الحاكمة، بل عملت على السيطرة عليها وتوجيهها». حلل العبارة مبيناً: طبيعة السيطرة السياسية البريطانية في البلاد العربية.", "دلل على صحة العبارة: حقق العمل السياسي والتنظيمي ضد الاستعمار البريطاني في مصر قدراً من النجاح.", "«احتلال مصر عام 1882م كان يهدف إلى السيطرة على قناة السويس». حلل العبارة مبيناً: الأهمية الاقتصادية والاستراتيجية لقناة السويس بالنسبة لبريطانيا.", "فرق بين دور كل من حزب الوفد في مصر والمؤتمرات والتنظيمات السياسية في فلسطين في مواجهة الاحتلال.", "قارن بين: المقاومة المسلحة والعمل السياسي والتنظيمي من حيث: الأهداف، الأساليب، الفعالية على المدى الطويل."];
+const L=["أ","ب","ج","د"];
+const form=document.getElementById('quiz');
+let html='<div class="card"><div class="q">أولاً: اختر الإجابة الصحيحة من بين البدائل المتاحة:</div></div>';
+MCQ.forEach((m,i)=>{
+ html+='<div class="card"><div class="q">'+(i+1)+'- '+m.q+'</div>';
+ m.o.forEach((o,j)=>{html+='<label class="opt" id="opt-'+i+'-'+j+'"><input type="radio" name="q'+i+'" value="'+j+'">'+L[j]+') '+o+'</label>';});
+ html+='</div>';
+});
+html+='<div class="card"><div class="q">ثانياً: الأسئلة المقالية:</div></div>';
+ESSAY.forEach((e,i)=>{html+='<div class="card"><div class="q">'+(i+1)+'- '+e+'</div><textarea id="essay'+i+'" placeholder="اكتب إجابتك هنا"></textarea></div>';});
+html+='<button type="submit" id="submitBtn">تسليم الإجابة</button>';
+form.innerHTML=html;
+let submitted=false;
+form.addEventListener('submit',function(ev){
+ ev.preventDefault();
+ if(submitted)return;
+ let score=0;const wrong=[];
+ MCQ.forEach((m,i)=>{
+  const sel=document.querySelector('input[name=q'+i+']:checked');
+  const v=sel?parseInt(sel.value):-1;
+  document.getElementById('opt-'+i+'-'+m.a).classList.add('correct');
+  if(v===m.a)score++;else{wrong.push('س'+(i+1));if(v>=0)document.getElementById('opt-'+i+'-'+v).classList.add('wrong');}
+ });
+ const essays=ESSAY.map((e,i)=>document.getElementById('essay'+i).value.trim());
+ submitted=true;
+ try{
+  fetch('https://script.google.com/macros/s/AKfycbwnBwpGsBVUxeFmLCsQ4wZ6CUxtrIw08gDIjwMr25Q4xcLOf7W-Gc6QXUl6jsvMNtL5/exec',{
+   method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain'},
+   body:JSON.stringify({action:'tasmie_retry',student:'سيف تامر',title:'الدرس الثاني — الوحدة الثالثة: حركات التحرر الوطني ضد الاحتلال البريطاني والإسباني في العالم العربي',mcqScore:score,mcqTotal:10,wrong:wrong,essays:essays})
+  });
+ }catch(e){}
+ const r=document.getElementById('result');
+ r.style.display='block';
+ r.innerHTML='<div class="score">'+score+' من 10</div><p class="note">دي درجة أسئلة الاختر. الأسئلة المقالية هيراجعها الأستاذ ويحط درجتها من 5، والنتيجة وصلت للأستاذ.</p><button type="button" onclick="location.reload()">إعادة المحاولة</button>';
+ r.scrollIntoView({behavior:'smooth'});
+});
+</script>
+</body>
+</html>
