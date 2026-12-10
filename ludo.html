@@ -370,7 +370,7 @@
 </div>
 
 <script>
-const ENDPOINT = "https://script.google.com/macros/s/AKfycbwDALbiNO2D7B2dxO8Lh2eB-Kfk9ybJ8OpgUQfJI0D40IcSPx6SSLomC0dDW5nilax3SQ/exec";
+const ENDPOINT = "https://script.google.com/macros/s/AKfycbw5uN0uJbbKFEgqCLwA9YZ7HWWQ44_DA_0cC18TiCUz1jwKgECSfnJ3RFquUaziOwQumA/exec";
 "use strict";
 
 /* ================= constants ================= */
@@ -461,6 +461,13 @@ function normalize(s){
   return d;
 }
 var state = freshState();
+try {
+  var savedRaw = localStorage.getItem("ludo-saved:" + ROOM);
+  if (savedRaw) state = normalize(JSON.parse(savedRaw));
+} catch(e){}
+function saveLocal(st){
+  try { localStorage.setItem("ludo-saved:" + ROOM, JSON.stringify(st || state)); } catch(e){}
+}
 var me = null;
 try { me = localStorage.getItem("player:" + ROOM); } catch(e){}
 if (me !== "hamza" && me !== "omnia") me = null;
@@ -513,7 +520,7 @@ function pushRemote(data, base){
 function fetchRemote(force){
   if (LOCAL_MODE) return;
   if (pendingPush){ var p = pendingPush; pendingPush = null; pushRemote(p.data, p.base); return; }
-  var url = endpointUrl("action=get&room=" + encodeURIComponent(ROOM));
+  var url = endpointUrl("action=get&room=" + encodeURIComponent(ROOM) + "&t=" + Date.now());
   fetch(url, { cache: "no-store" })
     .then(function(r){ return r.json(); })
     .then(function(res){
@@ -551,6 +558,7 @@ function fetchRemote(force){
         enqueueState(incoming, snap);
       } else {
         initialSyncDone = true;
+        if (state.v > incoming.v && !pendingPush) pushRemote(state, incoming.v);
       }
       setSync("متصل — اللعب متزامن بين الجهازين.");
     })
@@ -566,6 +574,7 @@ function commit(mutator, opts){
   var base = state.v;
   next.v = base + 1;
   highestV = next.v;
+  saveLocal(next);
   pushRemote(next, base);
   enqueueState(next, !!(opts && opts.snap));
 }
@@ -593,6 +602,7 @@ async function applyTransition(next, snap){
   var gen = animGen;
   var plan = snap ? null : buildPlan(state, next);
   state = next;
+  saveLocal(next);
   if (!plan || !plan.steps.length){
     visual = null;
     animating = false;
@@ -1211,6 +1221,9 @@ Array.prototype.forEach.call(overlay.querySelectorAll(".who"), function(btn){
 });
 document.getElementById("pickerCancel").addEventListener("click", closePicker);
 document.getElementById("changeMe").addEventListener("click", openPicker);
+
+window.addEventListener("beforeunload", function(){ saveLocal(state); });
+document.addEventListener("visibilitychange", function(){ if (document.hidden) saveLocal(state); });
 
 /* ================= init ================= */
 buildLudoGrid();
