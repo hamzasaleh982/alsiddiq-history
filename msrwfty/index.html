@@ -51,11 +51,20 @@
   .bal input{width:100%;min-height:48px;text-align:center;font-size:1.25rem;font-weight:800;
     font-variant-numeric:tabular-nums;border:1.5px solid var(--line);border-radius:10px;background:var(--card);padding:6px 4px}
   .bal .cur{color:var(--muted);font-size:.8rem;font-weight:600;margin-top:5px;display:block}
-  .total-money{margin-top:14px;background:var(--accent);color:var(--accent-ink);border-radius:14px;
-    padding:14px 16px;display:flex;align-items:baseline;justify-content:space-between;gap:10px}
-  .total-money .lbl{font-weight:700;font-size:.95rem}
-  .total-money .val{font-size:1.6rem;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
-  .total-money .val .cur{font-size:.95rem;font-weight:600}
+  .total-money{margin-top:14px;background:var(--accent);color:#ffffff;border:2px solid var(--accent);
+    border-radius:14px;padding:16px;text-align:center;display:block}
+  .total-money .lbl{display:block;font-weight:800;font-size:1.05rem;color:#ffffff}
+  .total-money .val{display:block;font-size:2.1rem;line-height:1.25;font-weight:800;
+    font-variant-numeric:tabular-nums;color:#ffffff;overflow-wrap:anywhere}
+  .total-money .val .cur{font-size:1.05rem;font-weight:700}
+  .report-toggle{width:100%;min-height:58px;border:0;border-radius:var(--radius);background:var(--accent);
+    color:#ffffff;font-size:1.1rem;font-weight:800;box-shadow:var(--shadow);margin-bottom:14px;
+    display:flex;align-items:center;justify-content:center;gap:8px}
+  .report-toggle:active{transform:scale(.99)}
+  .pay-history{margin:2px 0 10px;padding:8px 12px;background:var(--input-bg);
+    border:1px solid var(--line);border-radius:12px;font-size:.86rem;color:var(--muted)}
+  .pay-history div{padding:2px 0}
+  .remaining{font-weight:800;color:var(--ink)}
   .save-bal{width:100%;min-height:50px;margin-top:12px;border:1.5px solid var(--accent);border-radius:14px;
     background:var(--accent-soft);color:var(--ink);font-weight:800;font-size:1rem}
   .save-bal:active{transform:scale(.99)}
@@ -227,8 +236,9 @@
     </form>
   </section>
 
-  <!-- 3) تقرير الشهر -->
-  <section class="card" aria-labelledby="reportTitle">
+  <!-- 3) التقرير: زر لوحده، بيظهر عند الضغط -->
+  <button type="button" class="report-toggle" id="reportToggle" aria-expanded="false" aria-controls="reportCard">التقرير</button>
+  <section class="card" id="reportCard" aria-labelledby="reportTitle" hidden>
     <h2 id="reportTitle">تقرير الشهر</h2>
     <div class="month-nav">
       <button type="button" class="nav-btn" id="prevMonth" aria-label="الشهر اللي فات">
@@ -328,6 +338,14 @@
   <div class="modal" role="alertdialog" aria-modal="true" aria-labelledby="modalTitle" aria-describedby="modalBody">
     <h3 id="modalTitle"></h3>
     <p id="modalBody"></p>
+    <div class="field" id="modalAmountField" hidden>
+      <label for="modalAmount" id="modalAmountLabel">مبلغ الدفعة</label>
+      <div class="amount-row">
+        <input id="modalAmount" type="text" inputmode="decimal" autocomplete="off" placeholder="0" />
+        <span class="cur">جنيه</span>
+      </div>
+      <p class="error" id="modalError" role="alert" style="margin-top:8px"></p>
+    </div>
     <div class="field" id="modalSrcField" hidden>
       <span class="field-label" id="modalSrcLabel">هتدفع منين؟</span>
       <div class="chips three" id="modalSrcChips" role="group" aria-label="هتدفع منين؟"></div>
@@ -413,14 +431,36 @@
       raw.debts.forEach(function(d){
         if(!d || typeof d !== "object") return;
         if(typeof d.amount !== "number" || !isFinite(d.amount) || d.amount <= 0) return;
+        var payments = [];
+        if(Array.isArray(d.payments)){
+          d.payments.forEach(function(pay){
+            if(!pay || typeof pay !== "object") return;
+            if(typeof pay.amount !== "number" || !isFinite(pay.amount) || pay.amount <= 0) return;
+            payments.push({
+              id: (typeof pay.id === "string" && pay.id) ? pay.id : uid(),
+              amount: round2(pay.amount),
+              source: srcKnown[pay.source] ? pay.source : "cash",
+              date: (typeof pay.date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(pay.date)) ? pay.date : ""
+            });
+          });
+        }
+        if(!payments.length && d.paid === true){
+          // نسخة قديمة: الدين اتدفع مرة واحدة
+          payments.push({ id: uid(), amount: round2(d.amount),
+            source: srcKnown[d.paidSource] ? d.paidSource : "cash",
+            date: (typeof d.paidDate === "string" && /^\d{4}-\d{2}-\d{2}$/.test(d.paidDate)) ? d.paidDate : "" });
+        }
+        var paidSum = round2(payments.reduce(function(t,x){ return t + x.amount; }, 0));
+        var lastPay = payments.length ? payments[payments.length-1] : null;
         s.debts.push({
           id: (typeof d.id === "string" && d.id) ? d.id : uid(),
           who: typeof d.who === "string" ? d.who.slice(0,120) : "",
           amount: round2(d.amount),
           due: (typeof d.due === "string" && /^\d{4}-\d{2}-\d{2}$/.test(d.due)) ? d.due : "",
-          paid: d.paid === true,
-          paidSource: srcKnown[d.paidSource] ? d.paidSource : "",
-          paidDate: (typeof d.paidDate === "string" && /^\d{4}-\d{2}-\d{2}$/.test(d.paidDate)) ? d.paidDate : "",
+          payments: payments,
+          paid: paidSum >= round2(d.amount),
+          paidSource: lastPay ? lastPay.source : "",
+          paidDate: lastPay ? lastPay.date : "",
           createdAt: typeof d.createdAt === "number" ? d.createdAt : Date.now()
         });
       });
@@ -429,14 +469,35 @@
       raw.receivables.forEach(function(r){
         if(!r || typeof r !== "object") return;
         if(typeof r.amount !== "number" || !isFinite(r.amount) || r.amount <= 0) return;
+        var receipts = [];
+        if(Array.isArray(r.receipts)){
+          r.receipts.forEach(function(rec){
+            if(!rec || typeof rec !== "object") return;
+            if(typeof rec.amount !== "number" || !isFinite(rec.amount) || rec.amount <= 0) return;
+            receipts.push({
+              id: (typeof rec.id === "string" && rec.id) ? rec.id : uid(),
+              amount: round2(rec.amount),
+              source: srcKnown[rec.source] ? rec.source : "cash",
+              date: (typeof rec.date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(rec.date)) ? rec.date : ""
+            });
+          });
+        }
+        if(!receipts.length && r.received === true){
+          receipts.push({ id: uid(), amount: round2(r.amount),
+            source: srcKnown[r.receivedSource] ? r.receivedSource : "cash",
+            date: (typeof r.receivedDate === "string" && /^\d{4}-\d{2}-\d{2}$/.test(r.receivedDate)) ? r.receivedDate : "" });
+        }
+        var recvSum = round2(receipts.reduce(function(t,x){ return t + x.amount; }, 0));
+        var lastRec = receipts.length ? receipts[receipts.length-1] : null;
         s.receivables.push({
           id: (typeof r.id === "string" && r.id) ? r.id : uid(),
           who: typeof r.who === "string" ? r.who.slice(0,120) : "",
           amount: round2(r.amount),
           due: (typeof r.due === "string" && /^\d{4}-\d{2}-\d{2}$/.test(r.due)) ? r.due : "",
-          received: r.received === true,
-          receivedSource: srcKnown[r.receivedSource] ? r.receivedSource : "",
-          receivedDate: (typeof r.receivedDate === "string" && /^\d{4}-\d{2}-\d{2}$/.test(r.receivedDate)) ? r.receivedDate : "",
+          receipts: receipts,
+          received: recvSum >= round2(r.amount),
+          receivedSource: lastRec ? lastRec.source : "",
+          receivedDate: lastRec ? lastRec.date : "",
           createdAt: typeof r.createdAt === "number" ? r.createdAt : Date.now()
         });
       });
@@ -531,6 +592,17 @@
     return state.expenses.filter(function(x){ return x.date.indexOf(prefix) === 0; });
   }
   function sum(list){ return round2(list.reduce(function(t,x){ return t + x.amount; }, 0)); }
+  function paidOf(d){ return round2((d.payments||[]).reduce(function(t,x){ return t + x.amount; }, 0)); }
+  function remainingOf(d){ return round2(Math.max(0, d.amount - paidOf(d))); }
+  function receivedOf(r){ return round2((r.receipts||[]).reduce(function(t,x){ return t + x.amount; }, 0)); }
+  function recvRemainingOf(r){ return round2(Math.max(0, r.amount - receivedOf(r))); }
+  function historyHtml(list, verb, prep){
+    if(!list || !list.length) return "";
+    return '<div class="pay-history">' + list.map(function(x){
+      return '<div>' + verb + ' ' + fmtMoney(x.amount) + ' جنيه' +
+        (x.date ? ' • ' + fullDate(x.date) : '') + ' • ' + (prep || 'من') + ' ' + sourceName(x.source) + '</div>';
+    }).join("") + '</div>';
+  }
   function dateLabel(s){
     var today = todayStr();
     var y = new Date(); y.setDate(y.getDate()-1);
@@ -670,15 +742,16 @@
 
   function renderDebts(){
     var box = $("debtList");
-    var unpaid = state.debts.filter(function(d){ return !d.paid; })
+    var unpaid = state.debts.filter(function(d){ return remainingOf(d) > 0; })
       .sort(function(a,b){
         if(a.due && b.due && a.due !== b.due) return a.due < b.due ? -1 : 1;
         if(a.due && !b.due) return -1;
         if(!a.due && b.due) return 1;
         return (a.createdAt||0) - (b.createdAt||0);
       });
-    var paid = state.debts.filter(function(d){ return d.paid; })
+    var paid = state.debts.filter(function(d){ return remainingOf(d) <= 0; })
       .sort(function(a,b){ return (b.createdAt||0) - (a.createdAt||0); });
+    var trashSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16"/><path d="M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/><path d="M6 7l1 13a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1l1-13"/></svg>';
 
     if(!state.debts.length){
       box.innerHTML = '<p class="empty">مفيش ديون متسجلة، الحمد لله.</p>';
@@ -689,33 +762,35 @@
       html += '<h3 class="sub-head">ديون لسه ما اتدفعتش</h3>';
       unpaid.forEach(function(d){
         var sub = d.due ? ("ميعاد الدفع: " + dateLabel(d.due)) : "من غير ميعاد محدد";
+        sub += " • أصل الدين " + fmtMoney(d.amount) + " جنيه";
+        if(paidOf(d) > 0) sub += " • اتدفع منه " + fmtMoney(paidOf(d)) + " جنيه";
         html += '<div class="item">' +
           '<div class="item-main"><div class="item-title">' + escapeHtml(d.who || "دين") + '</div>' +
-          '<div class="item-sub">' + escapeHtml(sub) + '</div></div>' +
-          '<span class="item-amount">' + fmtMoney(d.amount) + ' جنيه</span>' +
+          '<div class="item-sub">' + escapeHtml(sub) + '</div>' +
+          '<div class="item-sub remaining">المتبقي: ' + fmtMoney(remainingOf(d)) + ' جنيه</div></div>' +
+          '<span class="item-amount">' + fmtMoney(remainingOf(d)) + ' جنيه</span>' +
           '<button type="button" class="pay-btn" data-pay-debt="' + escapeHtml(d.id) + '">ادفع</button>' +
-          '<button type="button" class="icon-btn" data-del-debt="' + escapeHtml(d.id) + '" aria-label="حذف دين ' + escapeHtml(d.who || "") + '">' +
-            '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16"/><path d="M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/><path d="M6 7l1 13a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1l1-13"/></svg>' +
-          '</button></div>';
+          '<button type="button" class="icon-btn" data-del-debt="' + escapeHtml(d.id) + '" aria-label="حذف دين ' + escapeHtml(d.who || "") + '">' + trashSvg + '</button></div>' +
+          historyHtml(d.payments, "دفعة");
       });
-      html += '<div class="debts-total"><span>إجمالي الديون اللي عليك</span><span>' +
-              fmtMoney(sum(unpaid)) + ' جنيه</span></div>';
+      var totalRemaining = round2(unpaid.reduce(function(t,d){ return t + remainingOf(d); }, 0));
+      html += '<div class="debts-total"><span>إجمالي المتبقي من الديون اللي عليك</span><span>' +
+              fmtMoney(totalRemaining) + ' جنيه</span></div>';
     } else {
       html += '<p class="empty">مفيش ديون لسه ما اتدفعتش، الحمد لله.</p>';
     }
     if(paid.length){
       html += '<h3 class="sub-head">ديون اتدفعت</h3>';
       paid.forEach(function(d){
-        var sub = "اتدفع" + (d.paidDate ? " " + fullDate(d.paidDate) : "") +
-                  (d.paidSource ? " من " + sourceName(d.paidSource) : "");
+        var last = (d.payments||[])[(d.payments||[]).length-1];
+        var sub = "اكتمل الدفع" + (last && last.date ? " " + fullDate(last.date) : "");
         html += '<div class="item">' +
           '<div class="item-main"><div class="item-title">' + escapeHtml(d.who || "دين") + '</div>' +
           '<div class="item-sub">' + escapeHtml(sub) + '</div></div>' +
           '<span class="item-amount">' + fmtMoney(d.amount) + ' جنيه</span>' +
           '<span class="paid-tag">اتدفع</span>' +
-          '<button type="button" class="icon-btn" data-del-debt="' + escapeHtml(d.id) + '" aria-label="حذف دين ' + escapeHtml(d.who || "") + '">' +
-            '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16"/><path d="M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/><path d="M6 7l1 13a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1l1-13"/></svg>' +
-          '</button></div>';
+          '<button type="button" class="icon-btn" data-del-debt="' + escapeHtml(d.id) + '" aria-label="حذف دين ' + escapeHtml(d.who || "") + '">' + trashSvg + '</button></div>' +
+          historyHtml(d.payments, "دفعة");
       });
     }
     box.innerHTML = html;
@@ -733,14 +808,14 @@
 
   function renderReceivables(){
     var box = $("recvList");
-    var pending = state.receivables.filter(function(r){ return !r.received; })
+    var pending = state.receivables.filter(function(r){ return recvRemainingOf(r) > 0; })
       .sort(function(a,b){
         if(a.due && b.due && a.due !== b.due) return a.due < b.due ? -1 : 1;
         if(a.due && !b.due) return -1;
         if(!a.due && b.due) return 1;
         return (a.createdAt||0) - (b.createdAt||0);
       });
-    var got = state.receivables.filter(function(r){ return r.received; })
+    var got = state.receivables.filter(function(r){ return recvRemainingOf(r) <= 0; })
       .sort(function(a,b){ return (b.createdAt||0) - (a.createdAt||0); });
 
     if(!state.receivables.length){
@@ -753,29 +828,35 @@
       html += '<h3 class="sub-head">فلوس لسه ما استلمتهاش</h3>';
       pending.forEach(function(r){
         var sub = r.due ? ("ميعاد التحصيل: " + fullDate(r.due)) : "من غير ميعاد محدد";
+        sub += " • أصل المبلغ " + fmtMoney(r.amount) + " جنيه";
+        if(receivedOf(r) > 0) sub += " • استلمت منه " + fmtMoney(receivedOf(r)) + " جنيه";
         html += '<div class="item">' +
           '<div class="item-main"><div class="item-title">' + escapeHtml(r.who || "فلوس ليا") + '</div>' +
-          '<div class="item-sub">' + escapeHtml(sub) + '</div></div>' +
-          '<span class="item-amount">' + fmtMoney(r.amount) + ' جنيه</span>' +
+          '<div class="item-sub">' + escapeHtml(sub) + '</div>' +
+          '<div class="item-sub remaining">المتبقي: ' + fmtMoney(recvRemainingOf(r)) + ' جنيه</div></div>' +
+          '<span class="item-amount">' + fmtMoney(recvRemainingOf(r)) + ' جنيه</span>' +
           '<button type="button" class="pay-btn" data-recv-item="' + escapeHtml(r.id) + '">استلمت</button>' +
-          '<button type="button" class="icon-btn" data-del-recv="' + escapeHtml(r.id) + '" aria-label="حذف ' + escapeHtml(r.who || "") + '">' + trashSvg + '</button></div>';
+          '<button type="button" class="icon-btn" data-del-recv="' + escapeHtml(r.id) + '" aria-label="حذف ' + escapeHtml(r.who || "") + '">' + trashSvg + '</button></div>' +
+          historyHtml(r.receipts, "استلمت", "دخلت في");
       });
-      html += '<div class="debts-total"><span>إجمالي الفلوس اللي ليك</span><span>' +
-              fmtMoney(sum(pending)) + ' جنيه</span></div>';
+      var totalRemaining = round2(pending.reduce(function(t,r){ return t + recvRemainingOf(r); }, 0));
+      html += '<div class="debts-total"><span>إجمالي المتبقي من الفلوس اللي ليك</span><span>' +
+              fmtMoney(totalRemaining) + ' جنيه</span></div>';
     } else {
       html += '<p class="empty">مفيش فلوس لسه ما استلمتهاش.</p>';
     }
     if(got.length){
       html += '<h3 class="sub-head">فلوس استلمتها</h3>';
       got.forEach(function(r){
-        var sub = "استلمتها" + (r.receivedDate ? " " + fullDate(r.receivedDate) : "") +
-                  (r.receivedSource ? " ودخلت في " + sourceName(r.receivedSource) : "");
+        var last = (r.receipts||[])[(r.receipts||[]).length-1];
+        var sub = "اكتمل الاستلام" + (last && last.date ? " " + fullDate(last.date) : "");
         html += '<div class="item">' +
           '<div class="item-main"><div class="item-title">' + escapeHtml(r.who || "فلوس ليا") + '</div>' +
           '<div class="item-sub">' + escapeHtml(sub) + '</div></div>' +
           '<span class="item-amount">' + fmtMoney(r.amount) + ' جنيه</span>' +
           '<span class="paid-tag">استلمتها</span>' +
-          '<button type="button" class="icon-btn" data-del-recv="' + escapeHtml(r.id) + '" aria-label="حذف ' + escapeHtml(r.who || "") + '">' + trashSvg + '</button></div>';
+          '<button type="button" class="icon-btn" data-del-recv="' + escapeHtml(r.id) + '" aria-label="حذف ' + escapeHtml(r.who || "") + '">' + trashSvg + '</button></div>' +
+          historyHtml(r.receipts, "استلمت", "دخلت في");
       });
     }
     box.innerHTML = html;
@@ -794,9 +875,17 @@
 
   /* ---------- modal ---------- */
   var pendingConfirm = null;
-  function openModal(title, body, confirmLabel, isSafe, showSource, onConfirm, sourceLabel){
+  var pendingAmountMax = null;
+  function openModal(title, body, confirmLabel, isSafe, showSource, onConfirm, sourceLabel, amountCfg){
     $("modalTitle").textContent = title;
     $("modalBody").textContent = body;
+    $("modalAmountField").hidden = !amountCfg;
+    $("modalError").classList.remove("show");
+    pendingAmountMax = amountCfg ? amountCfg.max : null;
+    if(amountCfg){
+      $("modalAmountLabel").textContent = amountCfg.label;
+      $("modalAmount").value = String(amountCfg.defaultValue);
+    }
     $("modalSrcField").hidden = !showSource;
     $("modalSrcLabel").textContent = sourceLabel || "هتدفع منين؟";
     $("modalSrcChips").setAttribute("aria-label", sourceLabel || "هتدفع منين؟");
@@ -808,10 +897,24 @@
     $("overlay").classList.add("show");
     c.focus();
   }
-  function closeModal(){ $("overlay").classList.remove("show"); pendingConfirm = null; }
+  function closeModal(){ $("overlay").classList.remove("show"); pendingConfirm = null; pendingAmountMax = null; }
   $("modalCancel").addEventListener("click", closeModal);
   $("modalConfirm").addEventListener("click", function(){
-    var fn = pendingConfirm; closeModal(); if(fn) fn();
+    var amount = null;
+    if(pendingAmountMax !== null){
+      amount = parseAmount($("modalAmount").value);
+      var err = $("modalError");
+      if(!isFinite(amount) || amount <= 0){
+        err.textContent = "اكتب مبلغ صح أكبر من صفر.";
+        err.classList.add("show"); $("modalAmount").focus(); return;
+      }
+      amount = round2(amount);
+      if(amount > pendingAmountMax){
+        err.textContent = "المبلغ أكبر من المتبقي (" + fmtMoney(pendingAmountMax) + " جنيه).";
+        err.classList.add("show"); $("modalAmount").focus(); return;
+      }
+    }
+    var fn = pendingConfirm; closeModal(); if(fn) fn(amount);
   });
   $("overlay").addEventListener("click", function(e){ if(e.target === this) closeModal(); });
   document.addEventListener("keydown", function(e){
@@ -933,7 +1036,7 @@
     err.classList.remove("show");
     state.debts.push({
       id: uid(), who: who, amount: round2(amount), due: due || "",
-      paid: false, paidSource: "", paidDate: "", createdAt: Date.now()
+      payments: [], paid: false, paidSource: "", paidDate: "", createdAt: Date.now()
     });
     save(); render();
     $("debtWho").value = ""; $("debtAmount").value = ""; $("debtDue").value = "";
@@ -943,18 +1046,26 @@
   function confirmPayDebt(id){
     var d = null;
     state.debts.forEach(function(x){ if(x.id === id) d = x; });
-    if(!d || d.paid) return;
+    if(!d || remainingOf(d) <= 0) return;
+    var remaining = remainingOf(d);
     openModal(
-      "تدفع الدين ده؟",
-      (d.who || "دين") + " — " + fmtMoney(d.amount) + " جنيه. اختار هتدفع منين والمبلغ هيتخصم من الخانة دي.",
+      "تدفع من الدين ده؟",
+      (d.who || "دين") + " — المتبقي " + fmtMoney(remaining) + " جنيه من أصل " + fmtMoney(d.amount) +
+        " جنيه. اكتب مبلغ الدفعة (ممكن جزء بس) واختار هتدفع منين، وهيتخصم من الخانة ومن المتبقي.",
       "أيوه، ادفع", true, true,
-      function(){
+      function(amount){
         var src = modalSource;
-        state.balances[src] = round2(state.balances[src] - d.amount);
-        d.paid = true; d.paidSource = src; d.paidDate = todayStr();
+        if(!d.payments) d.payments = [];
+        d.payments.push({ id: uid(), amount: amount, source: src, date: todayStr() });
+        state.balances[src] = round2(state.balances[src] - amount);
+        d.paid = remainingOf(d) <= 0; d.paidSource = src; d.paidDate = todayStr();
         save(); render();
-        toast("اتدفع الدين واتخصم من " + sourceName(src) + "، باقي فيها " + fmtMoney(state.balances[src]) + " جنيه");
-      }
+        toast(d.paid
+          ? "اكتمل دفع الدين، واتخصم آخر مبلغ من " + sourceName(src)
+          : "اتدفعت دفعة " + fmtMoney(amount) + " جنيه من " + sourceName(src) + "، المتبقي " + fmtMoney(remainingOf(d)) + " جنيه");
+      },
+      "هتدفع منين؟",
+      { label: "مبلغ الدفعة", defaultValue: remaining, max: remaining }
     );
   }
 
@@ -963,7 +1074,7 @@
     state.debts.forEach(function(x){ if(x.id === id) d = x; });
     if(!d) return;
     var body = (d.who || "دين") + " — " + fmtMoney(d.amount) + " جنيه. " +
-      (d.paid ? "الدين ده اتدفع خلاص، وحذفه من القائمة مش هيرجّع الفلوس لخانة الدفع."
+      (paidOf(d) > 0 ? "اتدفع منه " + fmtMoney(paidOf(d)) + " جنيه، وحذفه من القائمة مش هيرجّع الدفعات دي لخاناتها."
               : "الحذف ده مش هيتراجع عنه.");
     openModal("تحذف الدين ده؟", body, "أيوه، احذف", false, false, function(){
       state.debts = state.debts.filter(function(x){ return x.id !== id; });
@@ -995,7 +1106,7 @@
     err.classList.remove("show");
     state.receivables.push({
       id: uid(), who: who, amount: round2(amount), due: due || "",
-      received: false, receivedSource: "", receivedDate: "", createdAt: Date.now()
+      receipts: [], received: false, receivedSource: "", receivedDate: "", createdAt: Date.now()
     });
     save(); render();
     $("recvWho").value = ""; $("recvAmount").value = ""; $("recvDue").value = "";
@@ -1005,19 +1116,26 @@
   function confirmReceive(id){
     var r = null;
     state.receivables.forEach(function(x){ if(x.id === id) r = x; });
-    if(!r || r.received) return;
+    if(!r || recvRemainingOf(r) <= 0) return;
+    var remaining = recvRemainingOf(r);
     openModal(
-      "استلمت الفلوس دي؟",
-      (r.who || "فلوس ليا") + " — " + fmtMoney(r.amount) + " جنيه. اختار الفلوس دخلت فين والمبلغ هيتزود على الخانة دي.",
+      "استلمت من الفلوس دي؟",
+      (r.who || "فلوس ليا") + " — المتبقي " + fmtMoney(remaining) + " جنيه من أصل " + fmtMoney(r.amount) +
+        " جنيه. اكتب مبلغ اللي استلمته (ممكن جزء بس) واختار دخل فين، وهيتزود على الخانة وينقص من المتبقي.",
       "أيوه، استلمت", true, true,
-      function(){
+      function(amount){
         var src = modalSource;
-        state.balances[src] = round2(state.balances[src] + r.amount);
-        r.received = true; r.receivedSource = src; r.receivedDate = todayStr();
+        if(!r.receipts) r.receipts = [];
+        r.receipts.push({ id: uid(), amount: amount, source: src, date: todayStr() });
+        state.balances[src] = round2(state.balances[src] + amount);
+        r.received = recvRemainingOf(r) <= 0; r.receivedSource = src; r.receivedDate = todayStr();
         save(); render();
-        toast("استلمتها ودخلت في " + sourceName(src) + "، بقى فيها " + fmtMoney(state.balances[src]) + " جنيه");
+        toast(r.received
+          ? "اكتمل استلام الفلوس، وآخر مبلغ دخل في " + sourceName(src)
+          : "استلمت " + fmtMoney(amount) + " جنيه دخلت في " + sourceName(src) + "، المتبقي " + fmtMoney(recvRemainingOf(r)) + " جنيه");
       },
-      "الفلوس دخلت فين؟"
+      "الفلوس دخلت فين؟",
+      { label: "مبلغ اللي استلمته", defaultValue: remaining, max: remaining }
     );
   }
 
@@ -1026,7 +1144,7 @@
     state.receivables.forEach(function(x){ if(x.id === id) r = x; });
     if(!r) return;
     var body = (r.who || "فلوس ليا") + " — " + fmtMoney(r.amount) + " جنيه. " +
-      (r.received ? "الفلوس دي استلمتها خلاص، وحذفها من القائمة مش هينقص الرصيد اللي دخلت فيه."
+      (receivedOf(r) > 0 ? "استلمت منها " + fmtMoney(receivedOf(r)) + " جنيه، وحذفها من القائمة مش هينقص الرصيد اللي دخلت فيه."
                   : "الحذف ده مش هيتراجع عنه.");
     openModal("تحذف البند ده؟", body, "أيوه، احذف", false, false, function(){
       state.receivables = state.receivables.filter(function(x){ return x.id !== id; });
@@ -1034,6 +1152,16 @@
       toast("اتحذف البند");
     });
   }
+
+  /* ---------- report toggle ---------- */
+  $("reportToggle").addEventListener("click", function(){
+    var card = $("reportCard");
+    var show = card.hidden;
+    card.hidden = !show;
+    this.setAttribute("aria-expanded", show ? "true" : "false");
+    this.textContent = show ? "اقفل التقرير" : "التقرير";
+    if(show){ renderReport(); card.scrollIntoView({ behavior:"smooth", block:"start" }); }
+  });
 
   /* ---------- month navigation ---------- */
   $("prevMonth").addEventListener("click", function(){
@@ -1046,7 +1174,7 @@
   /* ---------- backup ---------- */
   $("exportBtn").addEventListener("click", function(){
     var payload = {
-      app: "مصروفاتي", version: 3, exportedAt: new Date().toISOString(),
+      app: "مصروفاتي", version: 4, exportedAt: new Date().toISOString(),
       balances: state.balances, expenses: state.expenses, debts: state.debts, receivables: state.receivables
     };
     var blob = new Blob([JSON.stringify(payload, null, 2)], { type:"application/json" });
