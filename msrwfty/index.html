@@ -382,10 +382,12 @@
     { name:"بنزين",  color:"#2a7de0" },
     { name:"أمنية",  color:"#d94f7a" },
     { name:"شغل",    color:"#8a5fc0" },
-    { name:"زيت",    color:"#c9a227" },
+    { name:"الموتسيكل", color:"#c9a227" },
     { name:"حلويات", color:"#c0453e" },
-    { name:"لعب",    color:"#3aa6a0" }
+    { name:"لعب",    color:"#3aa6a0" },
+    { name:"لله",    color:"#1f9d55" }
   ];
+  var CATEGORY_ALIASES = { "زيت":"الموتسيكل" };
   var MONTHS = ["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"];
   var WEEKDAYS = ["الأحد","الاتنين","التلات","الأربع","الخميس","الجمعة","السبت"];
 
@@ -423,7 +425,7 @@
         s.expenses.push({
           id: (typeof x.id === "string" && x.id) ? x.id : uid(),
           amount: round2(x.amount),
-          category: catKnown[x.category] ? x.category : "ليا",
+          category: catKnown[x.category] ? x.category : (CATEGORY_ALIASES[x.category] || "ليا"),
           source: srcKnown[x.source] ? x.source : "cash",
           date: x.date,
           note: typeof x.note === "string" ? x.note.slice(0,120) : "",
