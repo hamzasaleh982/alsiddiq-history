@@ -61,6 +61,9 @@
     color:#ffffff;font-size:1.1rem;font-weight:800;box-shadow:var(--shadow);margin-bottom:14px;
     display:flex;align-items:center;justify-content:center;gap:8px}
   .report-toggle:active{transform:scale(.99)}
+  .section-toggle{justify-content:space-between;padding:12px 18px;text-align:right}
+  .toggle-total{font-size:.95rem;font-weight:800;background:rgba(255,255,255,.22);
+    border-radius:999px;padding:5px 12px;white-space:nowrap;font-variant-numeric:tabular-nums}
   .pay-history{margin:2px 0 10px;padding:8px 12px;background:var(--input-bg);
     border:1px solid var(--line);border-radius:12px;font-size:.86rem;color:var(--muted)}
   .pay-history div{padding:2px 0}
@@ -260,8 +263,9 @@
     <div id="expList"></div>
   </section>
 
-  <!-- 4) الديون -->
-  <section class="card" aria-labelledby="debtTitle">
+  <!-- 4) الديون: زر لوحده، بيظهر عند الضغط -->
+  <button type="button" class="report-toggle section-toggle" id="debtToggle" aria-expanded="false" aria-controls="debtCard"><span id="debtToggleLabel">الديون</span><span class="toggle-total" id="debtToggleTotal">المتبقي: 0 جنيه</span></button>
+  <section class="card" id="debtCard" aria-labelledby="debtTitle" hidden>
     <h2 id="debtTitle">الديون</h2>
     <p class="hint">حاجة عليك وهتدفعها؟ سجّلها هنا، ولما تدفعها اختار دفعت منين وهيتخصم من رصيدك.</p>
     <form id="debtForm" novalidate>
@@ -288,8 +292,9 @@
     <div id="debtList"></div>
   </section>
 
-  <!-- 5) فلوس ليا -->
-  <section class="card" aria-labelledby="recvTitle">
+  <!-- 5) فلوس ليا: زر لوحده، بيظهر عند الضغط -->
+  <button type="button" class="report-toggle section-toggle" id="recvToggle" aria-expanded="false" aria-controls="recvCard"><span id="recvToggleLabel">فلوس ليا</span><span class="toggle-total" id="recvToggleTotal">المتبقي: 0 جنيه</span></button>
+  <section class="card" id="recvCard" aria-labelledby="recvTitle" hidden>
     <h2 id="recvTitle">فلوس ليا</h2>
     <p class="hint">فلوس ليك عند حد وهتستلمها؟ سجّلها هنا، ولما تستلمها اختار دخلت فين وهتتزود على رصيدك.</p>
     <form id="recvForm" novalidate>
@@ -742,6 +747,8 @@
 
   function renderDebts(){
     var box = $("debtList");
+    var debtTotalRemaining = round2(state.debts.reduce(function(t,d){ return t + Math.max(0, remainingOf(d)); }, 0));
+    $("debtToggleTotal").textContent = "المتبقي: " + fmtMoney(debtTotalRemaining) + " جنيه";
     var unpaid = state.debts.filter(function(d){ return remainingOf(d) > 0; })
       .sort(function(a,b){
         if(a.due && b.due && a.due !== b.due) return a.due < b.due ? -1 : 1;
@@ -808,6 +815,8 @@
 
   function renderReceivables(){
     var box = $("recvList");
+    var recvTotalRemaining = round2(state.receivables.reduce(function(t,r){ return t + Math.max(0, recvRemainingOf(r)); }, 0));
+    $("recvToggleTotal").textContent = "المتبقي: " + fmtMoney(recvTotalRemaining) + " جنيه";
     var pending = state.receivables.filter(function(r){ return recvRemainingOf(r) > 0; })
       .sort(function(a,b){
         if(a.due && b.due && a.due !== b.due) return a.due < b.due ? -1 : 1;
@@ -1152,6 +1161,20 @@
       toast("اتحذف البند");
     });
   }
+
+  /* ---------- section toggles (الديون / فلوس ليا) ---------- */
+  function wireSectionToggle(btnId, cardId, labelId, openLabel, closeLabel){
+    $(btnId).addEventListener("click", function(){
+      var card = $(cardId);
+      var show = card.hidden;
+      card.hidden = !show;
+      this.setAttribute("aria-expanded", show ? "true" : "false");
+      $(labelId).textContent = show ? closeLabel : openLabel;
+      if(show){ card.scrollIntoView({ behavior:"smooth", block:"start" }); }
+    });
+  }
+  wireSectionToggle("debtToggle", "debtCard", "debtToggleLabel", "الديون", "اقفل الديون");
+  wireSectionToggle("recvToggle", "recvCard", "recvToggleLabel", "فلوس ليا", "اقفل فلوس ليا");
 
   /* ---------- report toggle ---------- */
   $("reportToggle").addEventListener("click", function(){
