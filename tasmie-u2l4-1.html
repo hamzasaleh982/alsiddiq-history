@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>تسميع: الدرس الرابع (النصف الأول) — الوحدة الثانية</title>
+<style>
+body{font-family:'Segoe UI',Tahoma,Arial,sans-serif;background:#f7f3ea;color:#222;margin:0;padding:16px}
+.wrap{max-width:760px;margin:auto}
+header{background:#123524;color:#fff;border-radius:16px;padding:20px;text-align:center}
+header h1{font-size:22px;margin:0 0 8px}
+.badge{display:inline-block;background:#c9a227;color:#123524;font-weight:bold;border-radius:999px;padding:4px 14px;margin:4px}
+.card{background:#fff;border-radius:14px;padding:18px;margin:16px 0;box-shadow:0 2px 8px rgba(0,0,0,.08)}
+.q{font-weight:bold;margin-bottom:10px;line-height:1.9}
+.opt{display:block;padding:10px 12px;border:1px solid #ddd;border-radius:10px;margin:8px 0;cursor:pointer;line-height:1.8}
+.opt input{margin-left:8px}
+.opt.correct{background:#e2f4e5;border-color:#2e7d32}
+.opt.wrong{background:#fde4e4;border-color:#c62828}
+textarea{width:100%;min-height:90px;border:1px solid #ccc;border-radius:10px;padding:10px;font-family:inherit;font-size:15px;box-sizing:border-box}
+button{background:#123524;color:#fff;border:0;border-radius:12px;padding:14px 28px;font-size:17px;font-weight:bold;cursor:pointer;width:100%}
+#result{display:none;text-align:center}
+#result .score{font-size:34px;font-weight:bold;color:#123524}
+.note{color:#555;line-height:1.9}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+<h1>تسميع: الدرس الرابع (النصف الأول) — الوحدة الثانية</h1>
+<div>الهوية الوطنية في مواجهة الاستعمار الجديد — من بداية الدرس حتى صناعة قيادات وهمية</div>
+<div>الطالب: سيف تامر</div>
+<div><span class="badge">الاختر 10 + المقالي 5</span></div>
+</header>
+<form id="quiz"></form>
+<div class="card" id="result"></div>
+</div>
+<script>
+const MCQ=[{"q": "يكمن الجوهر الحقيقى لسياسات «الاستعمار الجديد» تجاه الدول النامية فى ..............", "o": ["تقييد استخدام أدوات التكنولوجيا.", "تقويض مفهوم الحدود الجغرافية.", "نشر العلوم ومظاهر الثقافة الحديثة.", "توجيه الرؤى والسياسات الوطنية."], "a": 3}, {"q": "يكمن الفارق الجوهري بين الاستعمار التقليدي والاستعمار الجديد في ..............", "o": ["طبيعة الأدوات المستخدمة", "تحقيق المصالح الاقتصادية", "فرض السيطرة الخارجية", "إضعاف استقلال الدول"], "a": 0}, {"q": "نجح الاستعمار في إعادة تشكيل نفسه من خلال استغلال ..............", "o": ["تراجع الكفاءة التعليمية.", "تطور الأدوات التكنولوجية.", "الزيادة العالمية في السكان.", "تطور تكنولوجيا السلاح."], "a": 1}, {"q": "القاسم المشترك بين الاستعمار التقليدى والاستعمار الجديد يتمثل فى ................ .", "o": ["نمط المواجهة العسكرية المباشرة", "نشر القيم الديمقراطية والمدنية", "الاعتماد الكلى على احتلال الأرض", "السعى لتحقيق التبعية والسيطرة على القرار"], "a": 3}, {"q": "إدخال الدول النامية فى «فخ الديون» تُعد إحدى آليات الاستعمار الجديد لتحقيق ..............", "o": ["التنمية الاقتصادية المستدامة للدول النامية.", "التبعية الاقتصادية وتقييد القرار السياسى الوطنى.", "الاستقلال المالى والسياسى.", "تشجيع الصناعة الوطنية."], "a": 1}, {"q": "أصبحت دولة ما تعتمد على شركات أجنبية في تشغيل جانب رئيس من بنيتها الرقمية، وهو ما قد يحد من قدرتها على التحكم الكامل في بياناتها «يتضح من خلال تحليل مضمون العبارة السابقة انها تعبر عن ............", "o": ["التبعية الاقتصادية", "التبعية التكنولوجية", "التكامل الرقمي", "الانفتاح المعلوماتي"], "a": 1}, {"q": "من كتاب اللورد كرومر المعتمد البريطانى فى مصر: (وجب علينا صناعة طبقة من الحلفاء المحليين يتم تقديمهم لمنصات القيادة وتصويرهم للرأى العام على إنهم صوت العقل حتى نضمن السيطرة على البلاد دون استخدام القوة العسكرية المباشرة). فى ضوء تحليلك للنص التاريخى استنتج استخدم كرومر أى من وسائل حروب الجيل الرابع؟", "o": ["محاولة تضخيم السلبيات.", "صناعة قيادات وهمية.", "تهديد التماسك الاجتماعي.", "تشويه التاريخ والهوية."], "a": 1}, {"q": "الهدف الجوهرى من وراء تكوين «الفقاعات المعلوماتية» عبر المنصات الرقمية هو ................ .", "o": ["توسيع مدارك الفرد وتنوع معارفه", "حماية البيانات الشخصية للمستخدمين", "عزل الفرد عن الحقائق وتوجيهه لأفكار غير دقيقة", "تعزيز التواصل الاجتماعى بين الثقافات المختلفة."], "a": 2}, {"q": "لم يعد الاستعمار يعتمد على الاحتلال العسكرى بل أصبح له عدة خصائص يعتمد عليها فى فرض سيطرته يخرج عن تلك الخصائص ..............", "o": ["التأثير فى القرار الوطنى.", "السيطرة الميدانية على الحيز الجغرافى.", "إضعاف الاستقلال الحقيقى.", "تشويه التاريخ والهوية الوطنية."], "a": 1}, {"q": "بعد بحث أحد الطلاب عن هاتف معين، تكرر ظهور مراجعات وإعلانات هذا الهاتف أمامه «من خلال تحليل مضمون العبارة يمكن تفسير ذلك بـ ............", "o": ["تخصيص المحتوى وفق السلوك الرقمي", "اتساع نطاق التفاعل الإلكتروني", "تنامي منافسة المنصات الرقمية", "تسارع انتشار التقنيات الحديثة"], "a": 0}];
+const ESSAY=["دلل العبارات الآتية تاريخياً: الآثار السياسية والأمنية المترتبة على استخدام وسائل الإعلام الكبرى لروايات ملفقة قبل غزو العراق 2003م.", "أى الرأيين أكثر مصداقية من وجهة نظرك؟ مبررًا بأدلة. - الرأى الأول: الاستعمار العسكرى أشد خطرًا من الاستعمار الجديد لأنه يستنزف الموارد. - الرأى الثانى: الاستعمار الجديد أشد خطرًا لأنه يستهدف العقول والوعى.", "فسر العبارات الآتية تاريخياً: تحول نمط الهيمنة الاستعمارية من الاحتلال العسكري المباشر إلى الغزو الثقافي والتكنولوجي.", "وضح خطورة الفقاعات المعلوماتية.", "فسّر: الاستعمار غير المباشر أشد خطرًا من الاستعمار العسكري المباشر."];
+const L=["أ","ب","ج","د"];
+const form=document.getElementById('quiz');
+const result=document.getElementById('result');
+const LOCK_KEY='alsiddiq-tasmie-lock-tasmie-u2l4-1';
+let mcqScore=null, wrongList=[];
+function lockedView(state){
+  form.innerHTML='';
+  result.style.display='block';
+  result.innerHTML='<div class="score">'+state.mcqScore+' من '+MCQ.length+'</div>'
+    +'<p class="note">دي درجة الجزء الاختياري.</p>'
+    +(state.essayGrade!=null
+      ? '<div class="score">درجة المقالي: '+state.essayGrade+'</div>'
+      : '<p class="note">الجزء المقالي اتسلم ومقفول لحد ما الأستاذ يصححه، وبعد التصحيح هتظهر درجته هنا وفي درجات الطالب على المنصة.</p>')
+    +'<p class="note">التسميع ده اتحل مرة واحدة، ومش مسموح يتعاد.</p>';
+}
+function renderMcq(){
+  let html='<div class="card"><div class="q">الجزء الأول: الاختياري — اختر الإجابة الصحيحة:</div></div>';
+  MCQ.forEach((m,i)=>{
+    html+='<div class="card"><div class="q">'+(i+1)+'- '+m.q+'</div>';
+    m.o.forEach((o,j)=>{html+='<label class="opt"><input type="radio" name="q'+i+'" value="'+j+'">'+L[j]+') '+o+'</label>';});
+    html+='</div>';
+  });
+  html+='<button type="submit" id="submitBtn">تسليم الاختياري</button>';
+  form.innerHTML=html;
+}
+function renderEssay(){
+  let html='<div class="card"><div class="score">'+mcqScore+' من '+MCQ.length+'</div><p class="note">دي درجة الجزء الاختياري.</p></div>';
+  html+='<div class="card"><div class="q">الجزء الثاني: المقالي:</div></div>';
+  ESSAY.forEach((e,i)=>{html+='<div class="card"><div class="q">'+(i+1)+'- '+e+'</div><textarea id="essay'+i+'" placeholder="اكتب إجابتك هنا"></textarea></div>';});
+  html+='<button type="submit" id="submitBtn">تسليم المقالي</button>';
+  form.innerHTML=html;
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+let stage='mcq';
+form.addEventListener('submit',function(ev){
+  ev.preventDefault();
+  if(stage==='mcq'){
+    mcqScore=0; wrongList=[];
+    MCQ.forEach((m,i)=>{
+      const sel=document.querySelector('input[name=q'+i+']:checked');
+      const v=sel?parseInt(sel.value):-1;
+      if(v===m.a)mcqScore++;else wrongList.push('س'+(i+1));
+    });
+    stage='essay'; renderEssay(); return;
+  }
+  if(stage==='essay'){
+    const essays=ESSAY.map((e,i)=>document.getElementById('essay'+i).value.trim());
+    stage='done';
+    try{localStorage.setItem(LOCK_KEY,JSON.stringify({mcqScore:mcqScore,essayGrade:null,at:Date.now()}));}catch(e){}
+    try{
+      fetch('https://script.google.com/macros/s/AKfycbwnBwpGsBVUxeFmLCsQ4wZ6CUxtrIw08gDIjwMr25Q4xcLOf7W-Gc6QXUl6jsvMNtL5/exec',{
+        method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain'},
+        body:JSON.stringify({action:'tasmie_retry',student:'سيف تامر',title:"تسميع: الدرس الرابع (النصف الأول) — الوحدة الثانية",mcqScore:mcqScore,mcqTotal:MCQ.length,wrong:wrongList,essays:essays})
+      });
+    }catch(e){}
+    lockedView({mcqScore:mcqScore,essayGrade:null});
+    window.scrollTo({top:0,behavior:'smooth'});
+  }
+});
+let saved=null;
+try{saved=JSON.parse(localStorage.getItem(LOCK_KEY)||'null');}catch(e){}
+if(saved&&saved.mcqScore!=null){stage='done';lockedView(saved);}else{renderMcq();}
+</script>
+</body>
+</html>

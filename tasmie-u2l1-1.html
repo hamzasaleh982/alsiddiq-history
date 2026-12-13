@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>تسميع: الدرس الأول (النصف الأول) — الوحدة الثانية</title>
+<style>
+body{font-family:'Segoe UI',Tahoma,Arial,sans-serif;background:#f7f3ea;color:#222;margin:0;padding:16px}
+.wrap{max-width:760px;margin:auto}
+header{background:#123524;color:#fff;border-radius:16px;padding:20px;text-align:center}
+header h1{font-size:22px;margin:0 0 8px}
+.badge{display:inline-block;background:#c9a227;color:#123524;font-weight:bold;border-radius:999px;padding:4px 14px;margin:4px}
+.card{background:#fff;border-radius:14px;padding:18px;margin:16px 0;box-shadow:0 2px 8px rgba(0,0,0,.08)}
+.q{font-weight:bold;margin-bottom:10px;line-height:1.9}
+.opt{display:block;padding:10px 12px;border:1px solid #ddd;border-radius:10px;margin:8px 0;cursor:pointer;line-height:1.8}
+.opt input{margin-left:8px}
+.opt.correct{background:#e2f4e5;border-color:#2e7d32}
+.opt.wrong{background:#fde4e4;border-color:#c62828}
+textarea{width:100%;min-height:90px;border:1px solid #ccc;border-radius:10px;padding:10px;font-family:inherit;font-size:15px;box-sizing:border-box}
+button{background:#123524;color:#fff;border:0;border-radius:12px;padding:14px 28px;font-size:17px;font-weight:bold;cursor:pointer;width:100%}
+#result{display:none;text-align:center}
+#result .score{font-size:34px;font-weight:bold;color:#123524}
+.note{color:#555;line-height:1.9}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+<h1>تسميع: الدرس الأول (النصف الأول) — الوحدة الثانية</h1>
+<div>سياسات الاحتلال وأساليبه — من سياسات فرنسا في مصر حتى معاهدة لندن 1840م</div>
+<div>الطالب: سيف تامر</div>
+<div><span class="badge">الاختر 10 + المقالي 5</span></div>
+</header>
+<form id="quiz"></form>
+<div class="card" id="result"></div>
+</div>
+<script>
+const MCQ=[{"q": "يتضح من \"سياسة فرنسا فى مصر\" عند نزول الحملة عام 1798م أن الإدارة الفرنسية أدركت مبكرًا أن السيطرة على الرموز الوطنية (كالعلماء والأعيان) ................", "o": ["وسيلة لإلغاء الهوية الدينية للمجتمع المصرى.", "إجراء تكميلى لا قيمة له مقارنة بالسيطرة العسكرية.", "أداة لكسب التأييد الشعبى وإضفاء صفة الإصلاح على الاحتلال.", "أسلوب لتمكين العلماء من حكم البلاد بشكل مستقل."], "a": 2}, {"q": "جئت لأنتزع حقوقكم من أيدي الظالمين يرتبط مضمون الوثيقة السابقة بمحاولة إظهار الحملة الفرنسية 1798م باعتبارها ................", "o": ["حركة تحرير", "قوة تغيير", "بعثة علمية", "دولة حليفة"], "a": 0}, {"q": "يمكن قراءة الهدف من إصدار علماء الحملة الفرنسية لكتاب وصف مصر من خلال ................", "o": ["الترويج السياحي لمصر في أوروبا.", "إعادة تقديم الحضارة الفرعونية.", "تحديد أولويات استغلال الموارد.", "إكساب المصريين مهارات جديدة."], "a": 2}, {"q": "يتضح من خلال دراسة أساليب نابليون بونابرت عند قدومه لمصر وتعامله مع ثورة القاهرة الأولى أن الاستعمار الفرنسى اعتمد على ................ .", "o": ["التدرج فى استخدام القوة العسكرية", "سياسة التناقض المنهجى وازدواجية المعايير", "احترام الهوية الثقافية والدينية للمصريين", "التحالف مع القيادات الشعبية ضد المماليك"], "a": 1}, {"q": "يكشف اهتمام الحملة الفرنسية بالطباعة فى مصر عن إدراكها لأهمية الإعلام فى ................", "o": ["تعزيز الهوية الوطنية.", "تقوية الجيش.", "تطوير الثقافة والفنون.", "تشكيل الرأى العام."], "a": 3}, {"q": "يعكس استخدام الحملة الفرنسية لفنون الطباعة إدراكهم لأهمية ................", "o": ["نشر الثقافة الأوروبية المتقدمة", "توثيق الاخبار المصرية القديمة", "مخاطبة السلطة العثمانية", "الإعلام لتوجيه الرأي العام"], "a": 3}, {"q": "(إنني جئت لأنتزع حقوقكم من أيدي الظالمين، وأنا أعبد الله، وأحترم نبيه والقرآن الكريم). استهدف نابليون من كلماته السابقة والتي وردت في المنشور الذي وجهه للمصريين ................", "o": ["كسب الشرعية الدينية والسياسية.", "إظهار رغبته في اعتناق الإسلام.", "توطيد علاقته بالدولة العثمانية.", "الالتزام بمبادئ المنظمات الأممية."], "a": 0}, {"q": "يرجع الهدف الخفى من وراء توظيف المعرفة والجهود العلمية للحملة الفرنسية إلى ................ .", "o": ["تسهيل استنزاف الموارد وضمان الهيمنة الاستعمارية", "مساعدة المصريين على اللحاق بركب الحضارة الأوروبية", "تعويض فرنسا عن خسارة مستعمراتها فى الهند", "إثبات التفوق العلمى لفرنسا على إنجلترا"], "a": 0}, {"q": "جاء بتقييم آثار الحملة الفرنسية : «ويعد هذا الأمر أجلَّ نتائج الحملة الفرنسية وأبعدها أثرًا أنار للعالم ناحية أطبق عليها الظلام وسادها السكون، وأخرج إلى النور فقرة مفقودة لمعرفة سيرة الحضارة متصلة الحلقات موصولة الفقرات، وأنار لمصر سبيلها فعرفت نفسها ومقامها بين أمم التاريخ». جاء هذا الكلام فى إطار الحديث عن ................", "o": ["مشروع حفر قناة السويس.", "إصدار كتاب وصف مصر.", "كشف حجر رشيد وفك رموزه.", "إنشاء دواوين الحكم فى مصر."], "a": 2}, {"q": "استقرار الشرق يكمن في إضعاف القوي الناشئة يعكس تحليل مضمون العبارة السابقة ان دوافع القوى الأوروبية باجتماعهم عام 1840 تمثلت في ................", "o": ["إنهاء الصراع العثماني المصري", "تحجيم النفوذ الإقليمي لدولتنا", "دعم استقلال الأراضي العربية", "حماية طرق التجارة العالمية"], "a": 1}];
+const ESSAY=["فسر العلاقة بين: اتفاقية بلطة ليمان عام 1838م وتراجع الصناعة المحلية والاقتصاد المصري.", "فى تقييمك لآثار الحملة الفرنسية، أى الرأيين التاليين تؤيد؟ مع تدعيم اختيارك بالأدلة التاريخية: - الرأى الأول: تمثلت آثار الحملة الفرنسية على مصر فى العدوان والاحتلال العسكرى الذى استند للقمع والشدة وفرض الضرائب. - الرأى الثانى: كان للحملة الفرنسية على مصر آثارًا عميقة وطويلة المدى أثرت فى الحياة العلمية والثقافية.", "دلل على صحة العبارة: هناك أبعاد استراتيجية لاصطحاب نابليون لعدد كبير من العلماء.", "كيف أدت التوسعات العسكرية لمحمد علي إلى صدام مباشر مع القوى الأوروبية؟", "فسر: تناقض سياسة نابليون بونابرت فى مصر بين ما أعلنه فى منشوره للمصريين وما مارسه على أرض الواقع."];
+const L=["أ","ب","ج","د"];
+const form=document.getElementById('quiz');
+const result=document.getElementById('result');
+const LOCK_KEY='alsiddiq-tasmie-lock-tasmie-u2l1-1';
+let mcqScore=null, wrongList=[];
+function lockedView(state){
+  form.innerHTML='';
+  result.style.display='block';
+  result.innerHTML='<div class="score">'+state.mcqScore+' من '+MCQ.length+'</div>'
+    +'<p class="note">دي درجة الجزء الاختياري.</p>'
+    +(state.essayGrade!=null
+      ? '<div class="score">درجة المقالي: '+state.essayGrade+'</div>'
+      : '<p class="note">الجزء المقالي اتسلم ومقفول لحد ما الأستاذ يصححه، وبعد التصحيح هتظهر درجته هنا وفي درجات الطالب على المنصة.</p>')
+    +'<p class="note">التسميع ده اتحل مرة واحدة، ومش مسموح يتعاد.</p>';
+}
+function renderMcq(){
+  let html='<div class="card"><div class="q">الجزء الأول: الاختياري — اختر الإجابة الصحيحة:</div></div>';
+  MCQ.forEach((m,i)=>{
+    html+='<div class="card"><div class="q">'+(i+1)+'- '+m.q+'</div>';
+    m.o.forEach((o,j)=>{html+='<label class="opt"><input type="radio" name="q'+i+'" value="'+j+'">'+L[j]+') '+o+'</label>';});
+    html+='</div>';
+  });
+  html+='<button type="submit" id="submitBtn">تسليم الاختياري</button>';
+  form.innerHTML=html;
+}
+function renderEssay(){
+  let html='<div class="card"><div class="score">'+mcqScore+' من '+MCQ.length+'</div><p class="note">دي درجة الجزء الاختياري.</p></div>';
+  html+='<div class="card"><div class="q">الجزء الثاني: المقالي:</div></div>';
+  ESSAY.forEach((e,i)=>{html+='<div class="card"><div class="q">'+(i+1)+'- '+e+'</div><textarea id="essay'+i+'" placeholder="اكتب إجابتك هنا"></textarea></div>';});
+  html+='<button type="submit" id="submitBtn">تسليم المقالي</button>';
+  form.innerHTML=html;
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+let stage='mcq';
+form.addEventListener('submit',function(ev){
+  ev.preventDefault();
+  if(stage==='mcq'){
+    mcqScore=0; wrongList=[];
+    MCQ.forEach((m,i)=>{
+      const sel=document.querySelector('input[name=q'+i+']:checked');
+      const v=sel?parseInt(sel.value):-1;
+      if(v===m.a)mcqScore++;else wrongList.push('س'+(i+1));
+    });
+    stage='essay'; renderEssay(); return;
+  }
+  if(stage==='essay'){
+    const essays=ESSAY.map((e,i)=>document.getElementById('essay'+i).value.trim());
+    stage='done';
+    try{localStorage.setItem(LOCK_KEY,JSON.stringify({mcqScore:mcqScore,essayGrade:null,at:Date.now()}));}catch(e){}
+    try{
+      fetch('https://script.google.com/macros/s/AKfycbwnBwpGsBVUxeFmLCsQ4wZ6CUxtrIw08gDIjwMr25Q4xcLOf7W-Gc6QXUl6jsvMNtL5/exec',{
+        method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain'},
+        body:JSON.stringify({action:'tasmie_retry',student:'سيف تامر',title:"تسميع: الدرس الأول (النصف الأول) — الوحدة الثانية",mcqScore:mcqScore,mcqTotal:MCQ.length,wrong:wrongList,essays:essays})
+      });
+    }catch(e){}
+    lockedView({mcqScore:mcqScore,essayGrade:null});
+    window.scrollTo({top:0,behavior:'smooth'});
+  }
+});
+let saved=null;
+try{saved=JSON.parse(localStorage.getItem(LOCK_KEY)||'null');}catch(e){}
+if(saved&&saved.mcqScore!=null){stage='done';lockedView(saved);}else{renderMcq();}
+</script>
+</body>
+</html>
