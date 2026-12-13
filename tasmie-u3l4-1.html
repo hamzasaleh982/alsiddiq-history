@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>تسميع: الدرس الرابع — الوحدة الثالثة (النصف الأول)</title>
+<style>
+body{font-family:'Segoe UI',Tahoma,Arial,sans-serif;background:#f7f3ea;color:#222;margin:0;padding:16px}
+.wrap{max-width:760px;margin:auto}
+header{background:#123524;color:#fff;border-radius:16px;padding:20px;text-align:center}
+header h1{font-size:22px;margin:0 0 8px}
+.badge{display:inline-block;background:#c9a227;color:#123524;font-weight:bold;border-radius:999px;padding:4px 14px;margin:4px}
+.card{background:#fff;border-radius:14px;padding:18px;margin:16px 0;box-shadow:0 2px 8px rgba(0,0,0,.08)}
+.q{font-weight:bold;margin-bottom:10px;line-height:1.9}
+.opt{display:block;padding:10px 12px;border:1px solid #ddd;border-radius:10px;margin:8px 0;cursor:pointer;line-height:1.8}
+.opt input{margin-left:8px}
+.opt.correct{background:#e2f4e5;border-color:#2e7d32}
+.opt.wrong{background:#fde4e4;border-color:#c62828}
+textarea{width:100%;min-height:90px;border:1px solid #ccc;border-radius:10px;padding:10px;font-family:inherit;font-size:15px;box-sizing:border-box}
+button{background:#123524;color:#fff;border:0;border-radius:12px;padding:14px 28px;font-size:17px;font-weight:bold;cursor:pointer;width:100%}
+#result{display:none;text-align:center}
+#result .score{font-size:34px;font-weight:bold;color:#123524}
+.note{color:#555;line-height:1.9}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+<h1>تسميع: الدرس الرابع — الوحدة الثالثة (النصف الأول)</h1>
+<div>دور مصر في دعم حركات التحرر الوطني</div>
+<div>الطالب: سيف تامر</div>
+<div><span class="badge">الاختر 10 + المقالي 5</span></div>
+</header>
+<form id="quiz"></form>
+<div class="card" id="result"></div>
+</div>
+<script>
+const MCQ=[{"q": "قال وزير الخارجية الفرنسي أمام برلمان بلاده عام 1956م: «إن التمرد الحاصل في مستعمرة الجزائر تحركه المساعدات المصرية»، جاء هذا البيان في إطار تبريره لـ ................", "o": ["مشاركة بلاده في العدوان الثلاثي على مصر.", "إغلاق حدود الجزائر مع دول الجوار.", "استخدام سياسة العنف ضد شعب الجزائر.", "توقيع فرنسا لاتفاقية دي ميشيل مع الجزائر."], "a": 0}, {"q": "تجلى دفاع مصر عن القضية الجزائرية في الأمم المتحدة والمحافل الدولية من خلال المطالبة بـ ................", "o": ["الاستقلال وحق تقرير المصير", "فرض الحصار الاقتصادي", "توجيه ضربات عسكرية", "تشكيل أحلاف دفاعية"], "a": 0}, {"q": "ترتب على دعم مصر لحركات التحرر العربية والأفريقية والآسيوية ................", "o": ["دخول مصر في صراعات مع الدول الاستعمارية.", "تأثر معدلات التنمية الاقتصادية.", "اشتداد ضغط الدول الاستعمارية على مستعمراتها.", "فشل مصر في بناء السد العالي."], "a": 2}, {"q": "ارتبط الجانب المالي لدعم الثورة الجزائرية بأحد أهم القرارات السياسية والاقتصادية لمصر في عام 1956م، وهو: ................ .", "o": ["إصدار قانون الإصلاح الزراعي الأول", "عقد صفقة الأسلحة الشرقية", "تأميم قناة السويس", "توقيع اتفاقية الجلاء عن مصر"], "a": 2}, {"q": "«يتفق جميع المؤرخين والسياسيين على أن العلاقات المصرية اليمنية ممتدة عبر التاريخ ولعبت دورًا محوريًا في صياغة جغرافية وثقافة المنطقة»، جاء اهتمام مصر بضرورة نجاح الثورة في اليمن حيث اعتبرته مصر ................", "o": ["إثباتًا لقدراتها السياسية إقليميًا.", "ظهورًا لقدراتها العسكرية الكبيرة.", "بداية لظهور وحدة اقتصادية.", "حفاظًا على أمنها القومي."], "a": 3}, {"q": "يتضح مواجهة القوة الناعمة المصرية سياسات الطمس الثقافي والفرنسة في الجزائر من خلال الاعتماد على ................", "o": ["التعليم ومؤسسة الأزهر", "تنظيم القوافل الطبية", "معاهدات الدفاع المشترك", "تفعيل المقاطعة الاقتصادية"], "a": 0}, {"q": "يدل فتح ثورة 23 يوليو 1952م أبواب مصر لقادة الثورة الجزائرية على ................", "o": ["الخلافات الحادة بين مصر وفرنسا.", "تعنت فرنسا مع قادة الثورة.", "غياب دعم الدول العربية للثورة.", "استكمال دور مصر في العصر الملكي."], "a": 1}, {"q": "انتقلت الثورة الجزائرية بفضل الدعم المصري من مجرد حراك داخلي إلى كيان سياسي مؤسسي معترف به دوليًا، وتحقق ذلك من خلال ................ .", "o": ["السماح بفتح مكاتب سياسية وإعلامية للثورة في القاهرة", "إدراج القضية ضمن مناهج التعليم في الأزهر الشريف", "توجيه جزء من إيرادات قناة السويس لتمويل الثورة", "إرسال قوات مصرية للقتال جنبًا إلى جنب مع جيش التحرير"], "a": 0}, {"q": "استمرار إمداد الثورة الجزائرية بالسلاح حتى أثناء العدوان الثلاثي يدل على ..........", "o": ["قوة الاقتصاد المصري وازدهاره.", "التزام مصر القوي بالقضية الجزائرية رغم التحديات.", "اعتمادها على ثوار الجزائر في صد العدوان.", "اعتماد الثوار الجزائريين على أنفسهم."], "a": 1}, {"q": "استهدفت الحركة الوطنية في اليمن من تفجير ثورة 26 سبتمبر عام 1962م تحقيق تغيير سياسي عاجل يتمثل في ................", "o": ["تأميم المنشآت والشركات الأجنبية", "التخلص من الوجود البريطاني", "توحيد اليمن سياسياً وجغرافياً", "إنهاء الحكم الإمامي المستبد"], "a": 3}];
+const ESSAY=["قارن بين: الدعم السياسي، والدعم الإعلامي الذي قدمته مصر للثورة الجزائرية، من حيث: * أشكال الدعم. * أهدافه.", "فسر العلاقة بين: تخصيص جزء من عائدات قناة السويس ودعم الكفاح المسلح للثورة الجزائرية.", "صنف دعم ثورة 23 يوليو 1952م للثورة الجزائرية.", "قارن بين: الدعم المصري للثورة الجزائرية والدعم المصري لثورة اليمن، من حيث: (الدعم السياسي) و(الدعم العسكري).", "ماذا لو (ماذا تتوقع في حالة): توقفت مصر عن تقديم الدعم العسكري والمالي لثوار الجزائر أثناء تعرضها للعدوان الثلاثي عام 1956م."];
+const L=["أ","ب","ج","د"];
+const form=document.getElementById('quiz');
+const result=document.getElementById('result');
+const LOCK_KEY='alsiddiq-tasmie-lock-tasmie-u3l4-1';
+let mcqScore=null, wrongList=[];
+function lockedView(state){
+  form.innerHTML='';
+  result.style.display='block';
+  result.innerHTML='<div class="score">'+state.mcqScore+' من '+MCQ.length+'</div>'
+    +'<p class="note">دي درجة الجزء الاختياري.</p>'
+    +(state.essayGrade!=null
+      ? '<div class="score">درجة المقالي: '+state.essayGrade+'</div>'
+      : '<p class="note">الجزء المقالي اتسلم ومقفول لحد ما الأستاذ يصححه، وبعد التصحيح هتظهر درجته هنا وفي درجات الطالب على المنصة.</p>')
+    +'<p class="note">التسميع ده اتحل مرة واحدة، ومش مسموح يتعاد.</p>';
+}
+function renderMcq(){
+  let html='<div class="card"><div class="q">الجزء الأول: الاختياري — اختر الإجابة الصحيحة:</div></div>';
+  MCQ.forEach((m,i)=>{
+    html+='<div class="card"><div class="q">'+(i+1)+'- '+m.q+'</div>';
+    m.o.forEach((o,j)=>{html+='<label class="opt"><input type="radio" name="q'+i+'" value="'+j+'">'+L[j]+') '+o+'</label>';});
+    html+='</div>';
+  });
+  html+='<button type="submit" id="submitBtn">تسليم الاختياري</button>';
+  form.innerHTML=html;
+}
+function renderEssay(){
+  let html='<div class="card"><div class="score">'+mcqScore+' من '+MCQ.length+'</div><p class="note">دي درجة الجزء الاختياري.</p></div>';
+  html+='<div class="card"><div class="q">الجزء الثاني: المقالي:</div></div>';
+  ESSAY.forEach((e,i)=>{html+='<div class="card"><div class="q">'+(i+1)+'- '+e+'</div><textarea id="essay'+i+'" placeholder="اكتب إجابتك هنا"></textarea></div>';});
+  html+='<button type="submit" id="submitBtn">تسليم المقالي</button>';
+  form.innerHTML=html;
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+let stage='mcq';
+form.addEventListener('submit',function(ev){
+  ev.preventDefault();
+  if(stage==='mcq'){
+    mcqScore=0; wrongList=[];
+    MCQ.forEach((m,i)=>{
+      const sel=document.querySelector('input[name=q'+i+']:checked');
+      const v=sel?parseInt(sel.value):-1;
+      if(v===m.a)mcqScore++;else wrongList.push('س'+(i+1));
+    });
+    stage='essay'; renderEssay(); return;
+  }
+  if(stage==='essay'){
+    const essays=ESSAY.map((e,i)=>document.getElementById('essay'+i).value.trim());
+    stage='done';
+    try{localStorage.setItem(LOCK_KEY,JSON.stringify({mcqScore:mcqScore,essayGrade:null,at:Date.now()}));}catch(e){}
+    try{
+      fetch('https://script.google.com/macros/s/AKfycbwnBwpGsBVUxeFmLCsQ4wZ6CUxtrIw08gDIjwMr25Q4xcLOf7W-Gc6QXUl6jsvMNtL5/exec',{
+        method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain'},
+        body:JSON.stringify({action:'tasmie_retry',student:'سيف تامر',title:"تسميع: الدرس الرابع — الوحدة الثالثة (النصف الأول)",mcqScore:mcqScore,mcqTotal:MCQ.length,wrong:wrongList,essays:essays})
+      });
+    }catch(e){}
+    lockedView({mcqScore:mcqScore,essayGrade:null});
+    window.scrollTo({top:0,behavior:'smooth'});
+  }
+});
+let saved=null;
+try{saved=JSON.parse(localStorage.getItem(LOCK_KEY)||'null');}catch(e){}
+if(saved&&saved.mcqScore!=null){stage='done';lockedView(saved);}else{renderMcq();}
+</script>
+</body>
+</html>

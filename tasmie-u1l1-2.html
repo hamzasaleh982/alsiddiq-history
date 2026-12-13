@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>تسميع: الدرس الأول (التسميع الثاني) — الوحدة الأولى</title>
+<style>
+body{font-family:'Segoe UI',Tahoma,Arial,sans-serif;background:#f7f3ea;color:#222;margin:0;padding:16px}
+.wrap{max-width:760px;margin:auto}
+header{background:#123524;color:#fff;border-radius:16px;padding:20px;text-align:center}
+header h1{font-size:22px;margin:0 0 8px}
+.badge{display:inline-block;background:#c9a227;color:#123524;font-weight:bold;border-radius:999px;padding:4px 14px;margin:4px}
+.card{background:#fff;border-radius:14px;padding:18px;margin:16px 0;box-shadow:0 2px 8px rgba(0,0,0,.08)}
+.q{font-weight:bold;margin-bottom:10px;line-height:1.9}
+.opt{display:block;padding:10px 12px;border:1px solid #ddd;border-radius:10px;margin:8px 0;cursor:pointer;line-height:1.8}
+.opt input{margin-left:8px}
+.opt.correct{background:#e2f4e5;border-color:#2e7d32}
+.opt.wrong{background:#fde4e4;border-color:#c62828}
+textarea{width:100%;min-height:90px;border:1px solid #ccc;border-radius:10px;padding:10px;font-family:inherit;font-size:15px;box-sizing:border-box}
+button{background:#123524;color:#fff;border:0;border-radius:12px;padding:14px 28px;font-size:17px;font-weight:bold;cursor:pointer;width:100%}
+#result{display:none;text-align:center}
+#result .score{font-size:34px;font-weight:bold;color:#123524}
+.note{color:#555;line-height:1.9}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+<h1>تسميع: الدرس الأول (التسميع الثاني) — الوحدة الأولى</h1>
+<div>بناء الدولة المصرية واستمرارها عبر التاريخ</div>
+<div>الطالب: سيف تامر</div>
+<div><span class="badge">الاختر 10 + المقالي 5</span></div>
+</header>
+<form id="quiz"></form>
+<div class="card" id="result"></div>
+</div>
+<script>
+const MCQ=[{"q": "العامل الأساسي الذي جعل شعب الدولة المصرية «كتلة صلبة» على مر العصور هو ............", "o": ["اتساع المساحة الجغرافية.", "وجود تجانس سكاني.", "وفرة الموارد الطبيعية.", "قوة الحكومات المركزية."], "a": 1}, {"q": "يمثل توحيد القطرين على يد الملك مينا نقطة تحول في تاريخ مصر لأن ارتبط بـ ............", "o": ["إرساء دعائم الدولة المركزية.", "تحقيق مكاسب اجتماعية", "تحقيق مبدأ الفصل بين السلطات", "تحقيق انجازات عمرانية"], "a": 0}, {"q": "يرجع الفضل في تحول المجتمع المصري القديم من مجرد تجمعات بشرية مشتتة إلى كيان سياسي منظم إلى ....................", "o": ["نهر النيل.", "طبيعة المصريين.", "الأخطار الخارجية.", "الثروات المعدنية."], "a": 0}, {"q": "«الحدود الطبيعية مثلت حواجز طبيعية قامت بدور حماية قلب الدولة». الأثر الداخلي المباشر لهذا العامل الجغرافي على حركة المجتمع المصري القديم تمثل في ....................", "o": ["توفير بيئة آمنة سمحت بالتفرغ التام للزراعة والعمران", "فرض السيطرة العسكرية الكاملة على طرق التجارة العالمية", "انتقال العاصمة بشكل مستمر لضمان الحماية الشاملة", "سهولة الانفتاح والتواصل الحضاري غير المشروط مع الجميع"], "a": 0}, {"q": "ساهم نهر النيل بشكل أساسي في نشأة الدولة المصرية لأنه ............", "o": ["مثّل مصدرًا للغذاء.", "فرض التعاون والتنظيم.", "ربط مصر مع جيرانها.", "نشط حركة التجارة."], "a": 1}, {"q": "الجيش المصري يبني ويصون ويحمي ولا يعتدي لأن العقيدة العسكرية المصرية تقوم على ............", "o": ["توظيف القوة خارج الحدود", "الدفاع والردع بقوة رشيدة", "تحقيق المصالح الاقتصادية بالقوة", "كسب المنافع السياسية عسكريًا"], "a": 1}, {"q": "ظهرت قيمة التجانس البشري وانصهار سكان مصر في بوتقة واحدة أثناء ....................", "o": ["حركة البناء والتشييد.", "حماية المجال الحيوي الشمالي.", "مواجهة فيضان نهر النيل.", "اختيار محمد علي لحكم مصر."], "a": 2}, {"q": "«رغم تعاقب الغزاة على مصر، لم تفقد طابعها وهويتها المميزة». من خلال دراسة العبارة السابقة حدد: ما السبب المجتمعي الأعمق لهذا الصمود التاريخي؟ ....................", "o": ["التفوق العسكري الكاسح", "تأثر الغزاة بالثقافة المصرية", "الانصهار السكاني والتجانس", "العزلة الثقافية التامة"], "a": 2}, {"q": "إذا غابت القوة العسكرية عن دولة غنية بالموارد، فإن النتيجة الأقرب هي ............", "o": ["اندلاع الثورات الشعبية.", "تعرضها لأطماع خارجية.", "تلاشي هويتها الوطنية.", "تناقص صادراتها التجارية."], "a": 1}, {"q": "يعكس أي المواقف التالية مواطنًا يسهم في الحفاظ على الهوية الوطنية ............", "o": ["تقديس الماضي ورفض التحديث.", "صون التراث وتكريس الانتماء.", "استنساخ الأنماط الثقافية الوافدة", "تغليب البعد الاقتصادي للآثار"], "a": 1}];
+const ESSAY=["«نهر النيل هو العامل الحاسم في قيام الدولة المصرية». ما مدى اتفاقك أو اختلافك مع مضمون العبارة السابقة؟ مدعمًا رأيك بالأدلة.", "حدد مدى مصداقية العبارة: القوة العسكرية ضرورة في الماضي والحاضر", "ماذا كان يحدث إذا: لم يكن لنهر النيل دور في تكوين الدولة المصرية؟", "«يعد الموقع الجغرافي والموانع الطبيعية كافيين لحماية الدولة المصرية دون الحاجة لاستخدام القوة العسكرية». ناقش العبارة موضحًا مدى اتفاقك أو اختلافك معها، مدعمًا رأيك بالأدلة.", "كيف يساهم التجانس البشري في حماية الدولة من الاختراق الثقافي أثناء فترات الاحتلال"];
+const L=["أ","ب","ج","د"];
+const form=document.getElementById('quiz');
+const result=document.getElementById('result');
+const LOCK_KEY='alsiddiq-tasmie-lock-tasmie-u1l1-2';
+let mcqScore=null, wrongList=[];
+function lockedView(state){
+  form.innerHTML='';
+  result.style.display='block';
+  result.innerHTML='<div class="score">'+state.mcqScore+' من '+MCQ.length+'</div>'
+    +'<p class="note">دي درجة الجزء الاختياري.</p>'
+    +(state.essayGrade!=null
+      ? '<div class="score">درجة المقالي: '+state.essayGrade+'</div>'
+      : '<p class="note">الجزء المقالي اتسلم ومقفول لحد ما الأستاذ يصححه، وبعد التصحيح هتظهر درجته هنا وفي درجات الطالب على المنصة.</p>')
+    +'<p class="note">التسميع ده اتحل مرة واحدة، ومش مسموح يتعاد.</p>';
+}
+function renderMcq(){
+  let html='<div class="card"><div class="q">الجزء الأول: الاختياري — اختر الإجابة الصحيحة:</div></div>';
+  MCQ.forEach((m,i)=>{
+    html+='<div class="card"><div class="q">'+(i+1)+'- '+m.q+'</div>';
+    m.o.forEach((o,j)=>{html+='<label class="opt"><input type="radio" name="q'+i+'" value="'+j+'">'+L[j]+') '+o+'</label>';});
+    html+='</div>';
+  });
+  html+='<button type="submit" id="submitBtn">تسليم الاختياري</button>';
+  form.innerHTML=html;
+}
+function renderEssay(){
+  let html='<div class="card"><div class="score">'+mcqScore+' من '+MCQ.length+'</div><p class="note">دي درجة الجزء الاختياري.</p></div>';
+  html+='<div class="card"><div class="q">الجزء الثاني: المقالي:</div></div>';
+  ESSAY.forEach((e,i)=>{html+='<div class="card"><div class="q">'+(i+1)+'- '+e+'</div><textarea id="essay'+i+'" placeholder="اكتب إجابتك هنا"></textarea></div>';});
+  html+='<button type="submit" id="submitBtn">تسليم المقالي</button>';
+  form.innerHTML=html;
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+let stage='mcq';
+form.addEventListener('submit',function(ev){
+  ev.preventDefault();
+  if(stage==='mcq'){
+    mcqScore=0; wrongList=[];
+    MCQ.forEach((m,i)=>{
+      const sel=document.querySelector('input[name=q'+i+']:checked');
+      const v=sel?parseInt(sel.value):-1;
+      if(v===m.a)mcqScore++;else wrongList.push('س'+(i+1));
+    });
+    stage='essay'; renderEssay(); return;
+  }
+  if(stage==='essay'){
+    const essays=ESSAY.map((e,i)=>document.getElementById('essay'+i).value.trim());
+    stage='done';
+    try{localStorage.setItem(LOCK_KEY,JSON.stringify({mcqScore:mcqScore,essayGrade:null,at:Date.now()}));}catch(e){}
+    try{
+      fetch('https://script.google.com/macros/s/AKfycbwnBwpGsBVUxeFmLCsQ4wZ6CUxtrIw08gDIjwMr25Q4xcLOf7W-Gc6QXUl6jsvMNtL5/exec',{
+        method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain'},
+        body:JSON.stringify({action:'tasmie_retry',student:'سيف تامر',title:"تسميع: الدرس الأول (التسميع الثاني) — الوحدة الأولى",mcqScore:mcqScore,mcqTotal:MCQ.length,wrong:wrongList,essays:essays})
+      });
+    }catch(e){}
+    lockedView({mcqScore:mcqScore,essayGrade:null});
+    window.scrollTo({top:0,behavior:'smooth'});
+  }
+});
+let saved=null;
+try{saved=JSON.parse(localStorage.getItem(LOCK_KEY)||'null');}catch(e){}
+if(saved&&saved.mcqScore!=null){stage='done';lockedView(saved);}else{renderMcq();}
+</script>
+</body>
+</html>
