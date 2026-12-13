@@ -49,40 +49,66 @@ const ESSAY=[
 ];
 const L=["أ","ب","ج","د"];
 const form=document.getElementById('quiz');
-let html='<div class="card"><div class="q">أولاً: اختر الإجابة الصحيحة من بين البدائل المتاحة:</div></div>';
-MCQ.forEach((m,i)=>{
- html+='<div class="card"><div class="q">'+(i+1)+'- '+m.q+'</div>';
- m.o.forEach((o,j)=>{html+='<label class="opt" id="opt-'+i+'-'+j+'"><input type="radio" name="q'+i+'" value="'+j+'">'+L[j]+') '+o+'</label>';});
- html+='</div>';
-});
-html+='<div class="card"><div class="q">ثانياً: الأسئلة المقالية:</div></div>';
-ESSAY.forEach((e,i)=>{html+='<div class="card"><div class="q">'+(i+1)+'- '+e+'</div><textarea id="essay'+i+'" placeholder="اكتب إجابتك هنا"></textarea></div>';});
-html+='<button type="submit" id="submitBtn">تسليم الإجابة</button>';
-form.innerHTML=html;
-let submitted=false;
-form.addEventListener('submit',function(ev){
- ev.preventDefault();
- if(submitted)return;
- let score=0;const wrong=[];
- MCQ.forEach((m,i)=>{
-  const sel=document.querySelector('input[name=q'+i+']:checked');
-  const v=sel?parseInt(sel.value):-1;
-  document.getElementById('opt-'+i+'-'+m.a).classList.add('correct');
-  if(v===m.a)score++;else{wrong.push('س'+(i+1));if(v>=0)document.getElementById('opt-'+i+'-'+v).classList.add('wrong');}
- });
- const essays=ESSAY.map((e,i)=>document.getElementById('essay'+i).value.trim());
- submitted=true;
- try{
-  fetch('https://script.google.com/macros/s/AKfycbwnBwpGsBVUxeFmLCsQ4wZ6CUxtrIw08gDIjwMr25Q4xcLOf7W-Gc6QXUl6jsvMNtL5/exec',{
-   method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain'},
-   body:JSON.stringify({action:'tasmie_retry',student:'سيف تامر',title:'آليات السيطرة الاستعمارية البريطانية',mcqScore:score,mcqTotal:5,wrong:wrong,essays:essays})
+const result=document.getElementById('result');
+const LOCK_KEY='alsiddiq-tasmie-lock-tasmie-seif-20261206';
+let mcqScore=null, wrongList=[];
+function lockedView(state){
+  form.innerHTML='';
+  result.style.display='block';
+  result.innerHTML='<div class="score">'+state.mcqScore+' من '+MCQ.length+'</div>'
+    +'<p class="note">دي درجة الجزء الاختياري.</p>'
+    +(state.essayGrade!=null
+      ? '<div class="score">درجة المقالي: '+state.essayGrade+'</div>'
+      : '<p class="note">الجزء المقالي اتسلم ومقفول لحد ما الأستاذ يصححه، وبعد التصحيح هتظهر درجته هنا وفي درجات الطالب على المنصة.</p>')
+    +'<p class="note">التسميع ده اتحل مرة واحدة، ومش مسموح يتعاد.</p>';
+}
+function renderMcq(){
+  let html='<div class="card"><div class="q">الجزء الأول: الاختياري — اختر الإجابة الصحيحة:</div></div>';
+  MCQ.forEach((m,i)=>{
+    html+='<div class="card"><div class="q">'+(i+1)+'- '+m.q+'</div>';
+    m.o.forEach((o,j)=>{html+='<label class="opt"><input type="radio" name="q'+i+'" value="'+j+'">'+L[j]+') '+o+'</label>';});
+    html+='</div>';
   });
- }catch(e){}
- const r=document.getElementById('result');
- r.style.display='block';
- r.innerHTML='<div class="score">'+score+' من 5</div><p class="note">دي درجة أسئلة الاختر. الأسئلة المقالية هيراجعها الأستاذ ويحط درجتها من 5، والنتيجة وصلت للأستاذ.</p><button type="button" onclick="location.reload()">إعادة المحاولة</button>';
- r.scrollIntoView({behavior:'smooth'});
+  html+='<button type="submit" id="submitBtn">تسليم الاختياري</button>';
+  form.innerHTML=html;
+}
+function renderEssay(){
+  let html='<div class="card"><div class="score">'+mcqScore+' من '+MCQ.length+'</div><p class="note">دي درجة الجزء الاختياري.</p></div>';
+  html+='<div class="card"><div class="q">الجزء الثاني: المقالي:</div></div>';
+  ESSAY.forEach((e,i)=>{html+='<div class="card"><div class="q">'+(i+1)+'- '+e+'</div><textarea id="essay'+i+'" placeholder="اكتب إجابتك هنا"></textarea></div>';});
+  html+='<button type="submit" id="submitBtn">تسليم المقالي</button>';
+  form.innerHTML=html;
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+let stage='mcq';
+form.addEventListener('submit',function(ev){
+  ev.preventDefault();
+  if(stage==='mcq'){
+    mcqScore=0; wrongList=[];
+    MCQ.forEach((m,i)=>{
+      const sel=document.querySelector('input[name=q'+i+']:checked');
+      const v=sel?parseInt(sel.value):-1;
+      if(v===m.a)mcqScore++;else wrongList.push('س'+(i+1));
+    });
+    stage='essay'; renderEssay(); return;
+  }
+  if(stage==='essay'){
+    const essays=ESSAY.map((e,i)=>document.getElementById('essay'+i).value.trim());
+    stage='done';
+    try{localStorage.setItem(LOCK_KEY,JSON.stringify({mcqScore:mcqScore,essayGrade:null,at:Date.now()}));}catch(e){}
+    try{
+      fetch('https://script.google.com/macros/s/AKfycbwnBwpGsBVUxeFmLCsQ4wZ6CUxtrIw08gDIjwMr25Q4xcLOf7W-Gc6QXUl6jsvMNtL5/exec',{
+        method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain'},
+        body:JSON.stringify({action:'tasmie_retry',student:'سيف تامر',title:'آليات السيطرة الاستعمارية البريطانية',mcqScore:mcqScore,mcqTotal:MCQ.length,wrong:wrongList,essays:essays})
+      });
+    }catch(e){}
+    lockedView({mcqScore:mcqScore,essayGrade:null});
+    window.scrollTo({top:0,behavior:'smooth'});
+  }
 });
+let saved=null;
+try{saved=JSON.parse(localStorage.getItem(LOCK_KEY)||'null');}catch(e){}
+if(saved&&saved.mcqScore!=null){stage='done';lockedView(saved);}else{renderMcq();}
 </script>
 </body>
 </html>
