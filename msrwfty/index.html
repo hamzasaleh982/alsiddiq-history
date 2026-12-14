@@ -171,8 +171,6 @@
   .toast.show{opacity:1;transform:none}
   @media (prefers-reduced-motion:reduce){.toast{transition:none}}
 
-  .calc-out{margin-top:14px;background:#fff7e0;border:2px solid #e8b93e;border-radius:14px;padding:14px;font-size:1.02rem;line-height:1.9}
-  .calc-out .big{font-size:1.7rem;font-weight:900;color:#8a6100}
 </style>
 </head>
 <body>
@@ -324,43 +322,10 @@
     <div id="recvList"></div>
   </section>
 
-  <!-- 6) حساب ولي الأمر: زر لوحده، بيظهر عند الضغط -->
-  <button type="button" class="report-toggle section-toggle" id="parentToggle" aria-expanded="false" aria-controls="parentCard"><span id="parentToggleLabel">حساب ولي الأمر</span><span class="toggle-total" id="parentToggleTotal"></span></button>
-  <section class="card" id="parentCard" aria-labelledby="parentTitle" hidden>
-    <h2 id="parentTitle">حساب ولي الأمر</h2>
-    <h3 class="sub-head">الحاسبة</h3>
-    <p class="hint">غيّر الأرقام، والحساب يطلع لوحده من غير لخبطة.</p>
-    <div class="row2">
-      <div class="field"><label for="calcDue">المفروض كل شهر</label><div class="amount-row"><input id="calcDue" type="text" inputmode="decimal" value="230" autocomplete="off" /><span class="cur">جنيه</span></div></div>
-      <div class="field"><label for="calcPaid">كان بيدفع كل شهر</label><div class="amount-row"><input id="calcPaid" type="text" inputmode="decimal" value="250" autocomplete="off" /><span class="cur">جنيه</span></div></div>
-    </div>
-    <div class="row2">
-      <div class="field"><label for="calcMonths">عدد الشهور اللي دفعها كده</label><input id="calcMonths" class="text-input" type="text" inputmode="numeric" value="3" autocomplete="off" /></div>
-      <div class="field"><label for="calcNow">دفع الشهر ده كام (الصافي بعد أي باقي رجعتهوله)</label><div class="amount-row"><input id="calcNow" type="text" inputmode="decimal" value="250" autocomplete="off" /><span class="cur">جنيه</span></div></div>
-    </div>
-    <div class="calc-out" id="calcOut"></div>
-
-    <h3 class="sub-head">تسجيل أولياء الأمور</h3>
-    <p class="hint">سجّل كل ولي أمر والمفروض عليه، وكل ما يدفع ضيف دفعته بتاريخها، والباقي أو الزيادة هيتحسب لوحده.</p>
-    <form id="parentForm" novalidate>
-      <div class="field">
-        <label for="parentName">اسم ولي الأمر / الطالب</label>
-        <input id="parentName" class="text-input" type="text" maxlength="120" placeholder="مثال: أبو أحمد — أحمد محمد" autocomplete="off" />
-      </div>
-      <div class="row2">
-        <div class="field"><label for="parentDue">المفروض كل شهر</label><div class="amount-row"><input id="parentDue" type="text" inputmode="decimal" placeholder="0" autocomplete="off" /><span class="cur">جنيه</span></div></div>
-        <div class="field"><label for="parentMonths">عدد الشهور المستحقة لحد دلوقتي</label><input id="parentMonths" class="text-input" type="text" inputmode="numeric" value="1" autocomplete="off" /></div>
-      </div>
-      <p class="error" id="parentError" role="alert"></p>
-      <button type="submit" class="submit">ضيف ولي الأمر</button>
-    </form>
-    <div id="parentList"></div>
-  </section>
-
-  <!-- 7) النسخة الاحتياطية -->
+  <!-- 6) النسخة الاحتياطية -->
   <section class="card" aria-labelledby="backupTitle">
     <h2 id="backupTitle">النسخة الاحتياطية</h2>
-    <p class="backup-note">بياناتك (الرصيد والمصروفات والديون وفلوس ليا وحساب أولياء الأمور) محفوظة على جهازك ده بس وبتشتغل من غير نت. نزّل نسخة احتياطية كل فترة، عشان لو غيّرت الموبايل أو مسحت بيانات المتصفح تقدر ترجّعها.</p>
+    <p class="backup-note">بياناتك (الرصيد والمصروفات والديون وفلوس ليا) محفوظة على جهازك ده بس وبتشتغل من غير نت. نزّل نسخة احتياطية كل فترة، عشان لو غيّرت الموبايل أو مسحت بيانات المتصفح تقدر ترجّعها.</p>
     <div class="backup-btns">
       <button type="button" class="backup-btn" id="exportBtn">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m6.5 10 5.5 5.5L17.5 10"/><path d="M4 20h16"/></svg>
@@ -431,7 +396,7 @@
 
   /* ---------- state ---------- */
   function emptyState(){
-    return { balances:{cash:0,wallet:0,piggy:0}, expenses:[], debts:[], receivables:[], parents:[] };
+    return { balances:{cash:0,wallet:0,piggy:0}, expenses:[], debts:[], receivables:[] };
   }
   function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,8); }
   function round2(n){ return Math.round(n*100)/100; }
@@ -542,33 +507,6 @@
           receivedSource: lastRec ? lastRec.source : "",
           receivedDate: lastRec ? lastRec.date : "",
           createdAt: typeof r.createdAt === "number" ? r.createdAt : Date.now()
-        });
-      });
-    }
-    if(Array.isArray(raw.parents)){
-      raw.parents.forEach(function(pr){
-        if(!pr || typeof pr !== "object") return;
-        if(typeof pr.dueMonthly !== "number" || !isFinite(pr.dueMonthly) || pr.dueMonthly <= 0) return;
-        var pays = [];
-        if(Array.isArray(pr.payments)){
-          pr.payments.forEach(function(pay){
-            if(!pay || typeof pay !== "object") return;
-            if(typeof pay.amount !== "number" || !isFinite(pay.amount) || pay.amount <= 0) return;
-            pays.push({
-              id: (typeof pay.id === "string" && pay.id) ? pay.id : uid(),
-              amount: round2(pay.amount),
-              date: (typeof pay.date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(pay.date)) ? pay.date : ""
-            });
-          });
-        }
-        var months = (typeof pr.monthsDue === "number" && isFinite(pr.monthsDue)) ? Math.max(0, Math.floor(pr.monthsDue)) : 1;
-        s.parents.push({
-          id: (typeof pr.id === "string" && pr.id) ? pr.id : uid(),
-          name: typeof pr.name === "string" ? pr.name.slice(0,120) : "",
-          dueMonthly: round2(pr.dueMonthly),
-          monthsDue: months,
-          payments: pays,
-          createdAt: typeof pr.createdAt === "number" ? pr.createdAt : Date.now()
         });
       });
     }
@@ -947,73 +885,7 @@
   }
 
 
-  function parentPaidOf(pr){ return round2((pr.payments||[]).reduce(function(t,x){ return t + x.amount; }, 0)); }
-  function parentDueTotal(pr){ return round2(pr.dueMonthly * pr.monthsDue); }
-  function parentDiff(pr){ return round2(parentPaidOf(pr) - parentDueTotal(pr)); }
-  function calcParent(due, paid, months, nowPaid){
-    var old = round2((paid - due) * months);
-    var thisMonth = round2(nowPaid - due);
-    return { old: old, thisMonth: thisMonth, total: round2(old + thisMonth) };
-  }
-  function renderCalc(){
-    var due = parseAmount($("calcDue").value) || 0;
-    var paid = parseAmount($("calcPaid").value) || 0;
-    var months = Math.max(0, Math.floor(parseAmount($("calcMonths").value) || 0));
-    var nowPaid = parseAmount($("calcNow").value) || 0;
-    var r = calcParent(due, paid, months, nowPaid);
-    var verdict = r.total > 0 ? 'ترجع له <span class="big">' + fmtMoney(r.total) + '</span> جنيه'
-      : r.total < 0 ? 'لسه عليه <span class="big">' + fmtMoney(-r.total) + '</span> جنيه'
-      : 'الحساب مظبوط، مفيش حاجة ترجع ولا عليه حاجة';
-    $("calcOut").innerHTML = 'زيادة الشهور اللي فاتت: <b>' + fmtMoney(r.old) + '</b> جنيه<br>' +
-      'فرق الشهر ده: <b>' + fmtMoney(r.thisMonth) + '</b> جنيه<br>' + verdict +
-      '<br>الشهر الجاي يدفع ' + fmtMoney(due) + ' عادي.';
-  }
-  function renderParents(){
-    renderCalc();
-    var box = $("parentList");
-    var owing = round2(state.parents.reduce(function(t,pr){ return t + Math.max(0, -parentDiff(pr)); }, 0));
-    $("parentToggleTotal").textContent = state.parents.length ? ("لسه عليهم: " + fmtMoney(owing) + " جنيه") : "";
-    if(!state.parents.length){
-      box.innerHTML = '<p class="empty">مفيش أولياء أمور متسجلين لسه.</p>';
-      return;
-    }
-    var trashSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16"/><path d="M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/><path d="M6 7l1 13a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1l1-13"/></svg>';
-    var html = "";
-    state.parents.slice().sort(function(a,b){ return (a.createdAt||0)-(b.createdAt||0); }).forEach(function(pr){
-      var diff = parentDiff(pr);
-      var status = diff > 0 ? ('زيادة ليه: ترجع له ' + fmtMoney(diff) + ' جنيه')
-        : diff < 0 ? ('لسه عليه: ' + fmtMoney(-diff) + ' جنيه')
-        : 'حسابه خالص، مفيش باقي ولا زيادة';
-      var sub = 'المفروض ' + fmtMoney(pr.dueMonthly) + ' جنيه كل شهر • ' + pr.monthsDue + ' شهر مستحق = ' +
-        fmtMoney(parentDueTotal(pr)) + ' جنيه • دفع ' + fmtMoney(parentPaidOf(pr)) + ' جنيه';
-      html += '<div class="item">' +
-        '<div class="item-main"><div class="item-title">' + escapeHtml(pr.name || "ولي أمر") + '</div>' +
-        '<div class="item-sub">' + escapeHtml(sub) + '</div>' +
-        '<div class="item-sub remaining">' + escapeHtml(status) + '</div></div>' +
-        '<button type="button" class="pay-btn" data-parent-pay="' + escapeHtml(pr.id) + '">دفع</button>' +
-        '<button type="button" class="pay-btn" data-parent-month="' + escapeHtml(pr.id) + '">+ شهر</button>' +
-        '<button type="button" class="icon-btn" data-parent-del="' + escapeHtml(pr.id) + '" aria-label="حذف ' + escapeHtml(pr.name || "") + '">' + trashSvg + '</button></div>';
-      if(pr.payments && pr.payments.length){
-        html += '<div class="pay-history">' + pr.payments.map(function(x){
-          return '<div>دفع ' + fmtMoney(x.amount) + ' جنيه' + (x.date ? ' • ' + fullDate(x.date) : '') + '</div>';
-        }).join("") + '</div>';
-      }
-    });
-    box.innerHTML = html;
-    var payBtns = box.querySelectorAll("[data-parent-pay]");
-    for(var i=0;i<payBtns.length;i++) payBtns[i].addEventListener("click", function(){ confirmParentPay(this.getAttribute("data-parent-pay")); });
-    var monthBtns = box.querySelectorAll("[data-parent-month]");
-    for(var j=0;j<monthBtns.length;j++) monthBtns[j].addEventListener("click", function(){
-      var id = this.getAttribute("data-parent-month");
-      state.parents.forEach(function(pr){ if(pr.id === id) pr.monthsDue += 1; });
-      save(); render();
-      toast("اتزود شهر مستحق");
-    });
-    var delBtns = box.querySelectorAll("[data-parent-del]");
-    for(var k=0;k<delBtns.length;k++) delBtns[k].addEventListener("click", function(){ confirmDeleteParent(this.getAttribute("data-parent-del")); });
-  }
-
-  function render(){ renderBalances(); renderReport(); renderDebts(); renderReceivables(); renderParents(); }
+  function render(){ renderBalances(); renderReport(); renderDebts(); renderReceivables(); }
 
   /* ---------- modal ---------- */
   var pendingConfirm = null;
@@ -1310,63 +1182,6 @@
   }
 
 
-  /* ---------- parents (حساب ولي الأمر) ---------- */
-  ["calcDue","calcPaid","calcMonths","calcNow"].forEach(function(id){
-    $(id).addEventListener("input", renderCalc);
-  });
-  $("parentForm").addEventListener("submit", function(e){
-    e.preventDefault();
-    var name = $("parentName").value.trim();
-    var due = parseAmount($("parentDue").value);
-    var months = Math.floor(parseAmount($("parentMonths").value));
-    var err = $("parentError");
-    if(!name){ err.textContent = "اكتب اسم ولي الأمر أو الطالب."; err.classList.add("show"); $("parentName").focus(); return; }
-    if(!isFinite(due) || due <= 0){ err.textContent = "اكتب المفروض كل شهر صح أكبر من صفر."; err.classList.add("show"); $("parentDue").focus(); return; }
-    if(!isFinite(months) || months < 0){ err.textContent = "اكتب عدد الشهور المستحقة صح."; err.classList.add("show"); $("parentMonths").focus(); return; }
-    err.classList.remove("show");
-    state.parents.push({ id: uid(), name: name, dueMonthly: round2(due), monthsDue: months, payments: [], createdAt: Date.now() });
-    save(); render();
-    $("parentName").value = ""; $("parentDue").value = ""; $("parentMonths").value = "1";
-    toast("اتسجّل ولي الأمر");
-  });
-  function confirmParentPay(id){
-    var pr = null;
-    state.parents.forEach(function(x){ if(x.id === id) pr = x; });
-    if(!pr) return;
-    var diff = parentDiff(pr);
-    var suggested = diff < 0 ? -diff : pr.dueMonthly;
-    openModal(
-      "دفع كام؟",
-      (pr.name || "ولي أمر") + " — المفروض " + fmtMoney(parentDueTotal(pr)) + " جنيه عن " + pr.monthsDue +
-        " شهر، ودفع لحد دلوقتي " + fmtMoney(parentPaidOf(pr)) + " جنيه. اكتب مبلغ الدفعة وهيتسجل بتاريخ النهاردة.",
-      "أيوه، سجّل الدفعة", true, false,
-      function(amount){
-        if(!pr.payments) pr.payments = [];
-        pr.payments.push({ id: uid(), amount: amount, date: todayStr() });
-        save(); render();
-        var d = parentDiff(pr);
-        toast(d > 0 ? "اتسجلت الدفعة، وليه زيادة " + fmtMoney(d) + " جنيه ترجع له"
-          : d < 0 ? "اتسجلت الدفعة، ولسه عليه " + fmtMoney(-d) + " جنيه"
-          : "اتسجلت الدفعة، وحسابه بقى خالص");
-      },
-      null,
-      { label: "مبلغ الدفعة", defaultValue: suggested, max: 100000000 }
-    );
-  }
-  function confirmDeleteParent(id){
-    var pr = null;
-    state.parents.forEach(function(x){ if(x.id === id) pr = x; });
-    if(!pr) return;
-    openModal("تحذف ولي الأمر ده؟",
-      (pr.name || "ولي أمر") + " — دفع " + fmtMoney(parentPaidOf(pr)) + " جنيه في " + (pr.payments||[]).length +
-        " دفعة. الحذف ده مش هيتراجع عنه.",
-      "أيوه، احذف", false, false, function(){
-        state.parents = state.parents.filter(function(x){ return x.id !== id; });
-        save(); render();
-        toast("اتحذف ولي الأمر");
-      });
-  }
-
   /* ---------- section toggles (الديون / فلوس ليا) ---------- */
   function wireSectionToggle(btnId, cardId, labelId, openLabel, closeLabel){
     $(btnId).addEventListener("click", function(){
@@ -1380,7 +1195,6 @@
   }
   wireSectionToggle("debtToggle", "debtCard", "debtToggleLabel", "الديون", "اقفل الديون");
   wireSectionToggle("recvToggle", "recvCard", "recvToggleLabel", "فلوس ليا", "اقفل فلوس ليا");
-  wireSectionToggle("parentToggle", "parentCard", "parentToggleLabel", "حساب ولي الأمر", "اقفل حساب ولي الأمر");
 
   /* ---------- report toggle ---------- */
   $("reportToggle").addEventListener("click", function(){
@@ -1403,8 +1217,8 @@
   /* ---------- backup ---------- */
   $("exportBtn").addEventListener("click", function(){
     var payload = {
-      app: "مصروفاتي", version: 5, exportedAt: new Date().toISOString(),
-      balances: state.balances, expenses: state.expenses, debts: state.debts, receivables: state.receivables, parents: state.parents
+      app: "مصروفاتي", version: 6, exportedAt: new Date().toISOString(),
+      balances: state.balances, expenses: state.expenses, debts: state.debts, receivables: state.receivables
     };
     var blob = new Blob([JSON.stringify(payload, null, 2)], { type:"application/json" });
     var url = URL.createObjectURL(blob);
@@ -1430,7 +1244,7 @@
 
       var imported = null;
       if(data && typeof data === "object" && !Array.isArray(data) &&
-         (data.balances || Array.isArray(data.expenses) || Array.isArray(data.debts) || Array.isArray(data.receivables) || Array.isArray(data.parents))){
+         (data.balances || Array.isArray(data.expenses) || Array.isArray(data.debts) || Array.isArray(data.receivables))){
         imported = cleanState(data);
       } else if(Array.isArray(data) || (data && Array.isArray(data.expenses))){
         // old v1 backup: expenses only, migrated like local v1 data
@@ -1453,7 +1267,7 @@
         "تسترجع النسخة دي؟",
         "النسخة فيها رصيد إجمالي " + fmtMoney(round2(imported.balances.cash + imported.balances.wallet + imported.balances.piggy)) +
           " جنيه و" + imported.expenses.length + " مصروفات و" + imported.debts.length +
-          " ديون و" + imported.receivables.length + " فلوس ليا و" + imported.parents.length + " أولياء أمور، وهتحل محل بياناتك الموجودة دلوقتي كلها.",
+          " ديون و" + imported.receivables.length + " فلوس ليا، وهتحل محل بياناتك الموجودة دلوقتي كلها.",
         "أيوه، استرجع", true, false,
         function(){
           state = imported;
