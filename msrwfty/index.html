@@ -199,7 +199,7 @@
     </div>
     <div class="total-money">
       <span class="lbl">فلوسي الإجمالي</span>
-      <span class="val"><span id="totalMoney">مفيش رصيد</span></span>
+      <span class="val"><span id="totalMoney">0 جنيه</span></span>
     </div>
     <button type="button" class="save-bal" id="saveBalances">احفظ الرصيد</button>
   </section>
@@ -412,7 +412,7 @@
     if(raw.balances && typeof raw.balances === "object"){
       SOURCES.forEach(function(src){
         var v = raw.balances[src.key];
-        if(typeof v === "number" && isFinite(v)) s.balances[src.key] = round2(v);
+        if(typeof v === "number" && isFinite(v)) s.balances[src.key] = Math.max(0, round2(v));
       });
     }
     var catKnown = {};
@@ -569,7 +569,7 @@
     try{ return r.toLocaleString("ar-EG-u-nu-latn", opts); }
     catch(e){ return r.toLocaleString("en-US", opts); }
   }
-  function fmtBalance(n){ return round2(n) > 0 ? fmtMoney(n) + " جنيه" : "مفيش رصيد"; }
+  function fmtBalance(n){ return fmtMoney(Math.max(0, round2(n))) + " جنيه"; }
   function parseAmount(str){
     if(str === null || str === undefined || str === "") return NaN;
     var s = String(str)
@@ -675,10 +675,10 @@
   function renderBalances(){
     SOURCES.forEach(function(s){
       if(document.activeElement !== balInputs[s.key]){
-        balInputs[s.key].value = state.balances[s.key] > 0 ? String(state.balances[s.key]) : "";
+        balInputs[s.key].value = String(Math.max(0, round2(state.balances[s.key])));
       }
     });
-    $("totalMoney").textContent = totalMoney() > 0 ? fmtMoney(totalMoney()) + " جنيه" : "مفيش رصيد";
+    $("totalMoney").textContent = fmtBalance(totalMoney());
     $("repTotalMoney").textContent = fmtBalance(totalMoney());
   }
 
@@ -888,12 +888,14 @@
   /* ---------- modal ---------- */
   var pendingConfirm = null;
   var pendingAmountMax = null;
-  function openModal(title, body, confirmLabel, isSafe, showSource, onConfirm, sourceLabel, amountCfg){
+  var pendingValidate = null;
+  function openModal(title, body, confirmLabel, isSafe, showSource, onConfirm, sourceLabel, amountCfg, validateFn){
     $("modalTitle").textContent = title;
     $("modalBody").textContent = body;
     $("modalAmountField").hidden = !amountCfg;
     $("modalError").classList.remove("show");
     pendingAmountMax = amountCfg ? amountCfg.max : null;
+    pendingValidate = validateFn || null;
     if(amountCfg){
       $("modalAmountLabel").textContent = amountCfg.label;
       $("modalAmount").value = String(amountCfg.defaultValue);
@@ -909,7 +911,7 @@
     $("overlay").classList.add("show");
     c.focus();
   }
-  function closeModal(){ $("overlay").classList.remove("show"); pendingConfirm = null; pendingAmountMax = null; }
+  function closeModal(){ $("overlay").classList.remove("show"); pendingConfirm = null; pendingAmountMax = null; pendingValidate = null; }
   $("modalCancel").addEventListener("click", closeModal);
   $("modalConfirm").addEventListener("click", function(){
     var amount = null;
@@ -924,6 +926,13 @@
       if(amount > pendingAmountMax){
         err.textContent = "المبلغ أكبر من المتبقي (" + fmtMoney(pendingAmountMax) + " جنيه).";
         err.classList.add("show"); $("modalAmount").focus(); return;
+      }
+      if(pendingValidate){
+        var validationError = pendingValidate(amount);
+        if(validationError){
+          err.textContent = validationError;
+          err.classList.add("show"); toast(validationError); return;
+        }
       }
     }
     var fn = pendingConfirm; closeModal(); if(fn) fn(amount);
@@ -941,7 +950,7 @@
       if(v === ""){ out[s.key] = 0; return; }
       var n = parseAmount(v);
       if(!isFinite(n)){ ok = false; return; }
-      out[s.key] = round2(n);
+      out[s.key] = Math.max(0, round2(n));
     });
     return ok ? out : null;
   }
@@ -950,13 +959,13 @@
     if(!vals){ toast("اكتب أرقام صح في خانات الرصيد"); return; }
     state.balances = vals;
     save(); render();
-    toast(totalMoney() > 0 ? "اتحفظ الرصيد، فلوسك الإجمالي " + fmtMoney(totalMoney()) + " جنيه" : "اتحفظ الرصيد، مفيش رصيد");
+    toast("اتحفظ الرصيد، فلوسك الإجمالي " + fmtBalance(totalMoney()));
   });
   SOURCES.forEach(function(s){
     balInputs[s.key].addEventListener("input", function(){
       var vals = readBalancesFromInputs();
       if(vals){
-        var t = round2(vals.cash + vals.wallet + vals.piggy); $("totalMoney").textContent = t > 0 ? fmtMoney(t) + " جنيه" : "مفيش رصيد";
+        var t = round2(vals.cash + vals.wallet + vals.piggy); $("totalMoney").textContent = fmtBalance(t);
       }
     });
   });
@@ -991,20 +1000,17 @@
       viewYear = d.getFullYear(); viewMonth = d.getMonth();
       render();
       $("expAmount").value = ""; $("expNote").value = ""; $("expDate").value = todayStr();
-      toast(state.balances[src] > 0 ? "اتسجّل واتخصم من " + sourceName(src) + "، باقي فيها " + fmtMoney(state.balances[src]) + " جنيه" : "اتسجّل واتخصم من " + sourceName(src) + "، مفيش رصيد");
+      toast("اتسجّل واتخصم من " + sourceName(src) + "، باقي فيها " + fmtBalance(state.balances[src]));
       $("expAmount").focus();
     }
 
-    if(amount > state.balances[src]){
-      openModal(
-        "المبلغ أكبر من رصيد " + sourceName(src),
-        (state.balances[src] > 0 ? "رصيد " + sourceName(src) + " دلوقتي " + fmtMoney(state.balances[src]) + " جنيه" : "مفيش رصيد في " + sourceName(src)) +
-          " والمصروف " + fmtMoney(amount) + " جنيه. تسجّله برضه؟",
-        "أيوه، سجّل", false, false, doAdd
-      );
-    } else {
-      doAdd();
+    if(amount > Math.max(0, state.balances[src])){
+      err.textContent = "مفيش رصيد في " + sourceName(src);
+      err.classList.add("show");
+      toast("مفيش رصيد في " + sourceName(src));
+      return;
     }
+    doAdd();
   });
 
   function confirmDeleteExpense(id){
@@ -1067,6 +1073,10 @@
       "أيوه، ادفع", true, true,
       function(amount){
         var src = modalSource;
+        if(amount > Math.max(0, state.balances[src])){
+          toast("مفيش رصيد في " + sourceName(src));
+          return;
+        }
         if(!d.payments) d.payments = [];
         d.payments.push({ id: uid(), amount: amount, source: src, date: todayStr() });
         state.balances[src] = round2(state.balances[src] - amount);
@@ -1077,7 +1087,11 @@
           : "اتدفعت دفعة " + fmtMoney(amount) + " جنيه من " + sourceName(src) + "، المتبقي " + fmtMoney(remainingOf(d)) + " جنيه");
       },
       "هتدفع منين؟",
-      { label: "مبلغ الدفعة", defaultValue: remaining, max: remaining }
+      { label: "مبلغ الدفعة", defaultValue: remaining, max: remaining },
+      function(amount){
+        return amount > Math.max(0, state.balances[modalSource])
+          ? "مفيش رصيد في " + sourceName(modalSource) : null;
+      }
     );
   }
 

@@ -1,4 +1,4 @@
-const CACHE = "msrwfty-v7";
+const CACHE = "msrwfty-v8";
 const ASSETS = [
   "./",
   "./index.html",
