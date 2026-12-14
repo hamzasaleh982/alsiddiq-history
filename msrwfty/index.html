@@ -199,7 +199,7 @@
     </div>
     <div class="total-money">
       <span class="lbl">فلوسي الإجمالي</span>
-      <span class="val"><span id="totalMoney">0</span> <span class="cur">جنيه</span></span>
+      <span class="val"><span id="totalMoney">مفيش رصيد</span></span>
     </div>
     <button type="button" class="save-bal" id="saveBalances">احفظ الرصيد</button>
   </section>
@@ -569,6 +569,7 @@
     try{ return r.toLocaleString("ar-EG-u-nu-latn", opts); }
     catch(e){ return r.toLocaleString("en-US", opts); }
   }
+  function fmtBalance(n){ return round2(n) > 0 ? fmtMoney(n) + " جنيه" : "مفيش رصيد"; }
   function parseAmount(str){
     if(str === null || str === undefined || str === "") return NaN;
     var s = String(str)
@@ -674,11 +675,11 @@
   function renderBalances(){
     SOURCES.forEach(function(s){
       if(document.activeElement !== balInputs[s.key]){
-        balInputs[s.key].value = state.balances[s.key] ? String(state.balances[s.key]) : "";
+        balInputs[s.key].value = state.balances[s.key] > 0 ? String(state.balances[s.key]) : "";
       }
     });
-    $("totalMoney").textContent = fmtMoney(totalMoney());
-    $("repTotalMoney").textContent = fmtMoney(totalMoney()) + " جنيه";
+    $("totalMoney").textContent = totalMoney() > 0 ? fmtMoney(totalMoney()) + " جنيه" : "مفيش رصيد";
+    $("repTotalMoney").textContent = fmtBalance(totalMoney());
   }
 
   function renderReport(){
@@ -949,13 +950,13 @@
     if(!vals){ toast("اكتب أرقام صح في خانات الرصيد"); return; }
     state.balances = vals;
     save(); render();
-    toast("اتحفظ الرصيد، فلوسك الإجمالي " + fmtMoney(totalMoney()) + " جنيه");
+    toast(totalMoney() > 0 ? "اتحفظ الرصيد، فلوسك الإجمالي " + fmtMoney(totalMoney()) + " جنيه" : "اتحفظ الرصيد، مفيش رصيد");
   });
   SOURCES.forEach(function(s){
     balInputs[s.key].addEventListener("input", function(){
       var vals = readBalancesFromInputs();
       if(vals){
-        $("totalMoney").textContent = fmtMoney(round2(vals.cash + vals.wallet + vals.piggy));
+        var t = round2(vals.cash + vals.wallet + vals.piggy); $("totalMoney").textContent = t > 0 ? fmtMoney(t) + " جنيه" : "مفيش رصيد";
       }
     });
   });
@@ -990,15 +991,15 @@
       viewYear = d.getFullYear(); viewMonth = d.getMonth();
       render();
       $("expAmount").value = ""; $("expNote").value = ""; $("expDate").value = todayStr();
-      toast("اتسجّل واتخصم من " + sourceName(src) + "، باقي فيها " + fmtMoney(state.balances[src]) + " جنيه");
+      toast(state.balances[src] > 0 ? "اتسجّل واتخصم من " + sourceName(src) + "، باقي فيها " + fmtMoney(state.balances[src]) + " جنيه" : "اتسجّل واتخصم من " + sourceName(src) + "، مفيش رصيد");
       $("expAmount").focus();
     }
 
     if(amount > state.balances[src]){
       openModal(
         "المبلغ أكبر من رصيد " + sourceName(src),
-        "رصيد " + sourceName(src) + " دلوقتي " + fmtMoney(state.balances[src]) +
-          " جنيه والمصروف " + fmtMoney(amount) + " جنيه، فالخانة هتبقى بالسالب. تسجّله برضه؟",
+        (state.balances[src] > 0 ? "رصيد " + sourceName(src) + " دلوقتي " + fmtMoney(state.balances[src]) + " جنيه" : "مفيش رصيد في " + sourceName(src)) +
+          " والمصروف " + fmtMoney(amount) + " جنيه. تسجّله برضه؟",
         "أيوه، سجّل", false, false, doAdd
       );
     } else {
