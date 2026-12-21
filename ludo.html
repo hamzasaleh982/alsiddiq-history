@@ -487,7 +487,93 @@ var initialSyncDone = false;
 var autoTimer = null;
 var autoKey = null;
 
-/* ================= sync ================= */
+/* ================= sync =================
+   Primary: MQTT over WebSocket (public broker, retained message) —
+   a move reaches the other phone in well under a second.
+   Backup: the old Apps Script endpoint, polled rarely; it takes
+   10-20s per request, which was the whole slowness. */
+var MQTT_URL = "wss://broker.emqx.io:8084/mqtt";
+var MQTT_TOPIC = "alsiddiq/ludo/" + ROOM + "-7f3k9x/state";
+var mqttWs = null, mqttReady = false, mqttBuf = [], mqttRetry = 1000;
+function mqttPacket(type, body){
+  var len = body.length, head = [type];
+  do { var b = len % 128; len = Math.floor(len / 128); if (len > 0) b |= 128; head.push(b); } while (len > 0);
+  var out = new Uint8Array(head.length + body.length);
+  out.set(head); out.set(body, head.length);
+  return out;
+}
+function mqttStr(s){
+  var e = new TextEncoder().encode(s);
+  var out = new Uint8Array(2 + e.length);
+  out[0] = e.length >> 8; out[1] = e.length & 255; out.set(e, 2);
+  return out;
+}
+function mqttSend(bytes){ if (mqttWs && mqttWs.readyState === 1) mqttWs.send(bytes); }
+function mqttPublishState(data){
+  if (LOCAL_MODE) return;
+  var topic = mqttStr(MQTT_TOPIC);
+  var payload = new TextEncoder().encode(JSON.stringify(data));
+  var body = new Uint8Array(topic.length + payload.length);
+  body.set(topic); body.set(payload, topic.length);
+  var pkt = mqttPacket(0x31, body); /* PUBLISH, QoS 0, retain */
+  if (mqttReady) mqttSend(pkt); else mqttBuf.push(pkt);
+}
+function mqttConnect(){
+  if (LOCAL_MODE) return;
+  try { mqttWs = new WebSocket(MQTT_URL, "mqtt"); } catch(e){ return; }
+  mqttWs.binaryType = "arraybuffer";
+  mqttWs.onopen = function(){
+    var cid = mqttStr("ludo-" + Math.random().toString(36).slice(2, 12));
+    var vh = [0, 4, 77, 81, 84, 84, 4, 2, 0, 60]; /* MQTT 3.1.1, clean, keepalive 60 */
+    var body = new Uint8Array(vh.length + cid.length);
+    body.set(vh); body.set(cid, vh.length);
+    mqttSend(mqttPacket(0x10, body));
+  };
+  mqttWs.onmessage = function(ev){
+    var d = new Uint8Array(ev.data), i = 0;
+    while (i < d.length){
+      var type = d[i] >> 4, mult = 1, len = 0, j = i + 1, b;
+      do { b = d[j++]; len += (b & 127) * mult; mult *= 128; } while (b & 128);
+      var body = d.slice(j, j + len);
+      if (type === 2){ /* CONNACK: subscribe, flush queued publishes */
+        mqttReady = true; mqttRetry = 1000;
+        var topic = mqttStr(MQTT_TOPIC);
+        var sb = new Uint8Array(2 + topic.length + 1);
+        sb[0] = 0; sb[1] = 1; sb.set(topic, 2); sb[2 + topic.length] = 0;
+        mqttSend(mqttPacket(0x82, sb));
+        mqttBuf.forEach(mqttSend); mqttBuf = [];
+        setSync("متصل — اللعب متزامن بين الجهازين.");
+      } else if (type === 3){ /* PUBLISH */
+        var tl = (body[0] << 8) | body[1];
+        try { onRemoteState(JSON.parse(new TextDecoder().decode(body.slice(2 + tl)))); } catch(e){}
+      }
+      i = j + len;
+    }
+  };
+  mqttWs.onclose = function(){
+    mqttReady = false;
+    setTimeout(mqttConnect, mqttRetry);
+    mqttRetry = Math.min(mqttRetry * 2, 15000);
+  };
+  mqttWs.onerror = function(){ try { mqttWs.close(); } catch(e){} };
+}
+setInterval(function(){ if (mqttReady) mqttSend(new Uint8Array([0xC0, 0])); }, 30000);
+function onRemoteState(raw){
+  if (!raw) return;
+  var incoming = normalize(raw);
+  if (incoming.v > highestV){
+    var snap = !initialSyncDone;
+    initialSyncDone = true;
+    highestV = incoming.v;
+    syncedOnce = true;
+    enqueueState(incoming, snap);
+    setSync("متصل — اللعب متزامن بين الجهازين.");
+  } else if (incoming.v < state.v){
+    mqttPublishState(state); /* retained copy is stale: refresh it */
+  } else {
+    initialSyncDone = true;
+  }
+}
 function endpointUrl(params){
   return ENDPOINT + (ENDPOINT.indexOf("?") >= 0 ? "&" : "?") + params;
 }
@@ -498,6 +584,7 @@ function setSync(text, warn){
 }
 function pushRemote(data, base){
   if (LOCAL_MODE) return;
+  mqttPublishState(data); /* instant path; Apps Script below is backup */
   var url = endpointUrl("action=set&room=" + encodeURIComponent(ROOM) +
     "&base=" + base + "&data=" + encodeURIComponent(JSON.stringify(data)));
   fetch(url, { cache: "no-store" })
@@ -556,6 +643,7 @@ function fetchRemote(force){
         initialSyncDone = true;
         highestV = incoming.v;
         enqueueState(incoming, snap);
+        mqttPublishState(incoming); /* seed the fast retained copy */
       } else {
         initialSyncDone = true;
         if (state.v > incoming.v && !pendingPush) pushRemote(state, incoming.v);
@@ -1237,8 +1325,9 @@ if (LOCAL_MODE){
   setSync("وضع محلي مؤقت — المزامنة بين الجهازين هتشتغل لما يتحط رابطها.", true);
 } else {
   setSync("جاري الاتصال بالمزامنة…");
+  mqttConnect();
   fetchRemote(false);
-  setInterval(function(){ fetchRemote(false); }, 2000);
+  setInterval(function(){ fetchRemote(false); }, 20000);
 }
 </script>
 </body>
