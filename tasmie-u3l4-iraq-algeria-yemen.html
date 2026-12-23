@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>تسميع: الدرس الرابع — الوحدة الثالثة (العراق والجزائر واليمن)</title>
+<style>
+body{font-family:'Segoe UI',Tahoma,Arial,sans-serif;background:#f7f3ea;color:#222;margin:0;padding:16px}
+.wrap{max-width:760px;margin:auto}
+header{background:#123524;color:#fff;border-radius:16px;padding:20px;text-align:center}
+header h1{font-size:22px;margin:0 0 8px}
+.badge{display:inline-block;background:#c9a227;color:#123524;font-weight:bold;border-radius:999px;padding:4px 14px;margin:4px}
+.card{background:#fff;border-radius:14px;padding:18px;margin:16px 0;box-shadow:0 2px 8px rgba(0,0,0,.08)}
+.q{font-weight:bold;margin-bottom:10px;line-height:1.9}
+.opt{display:block;padding:10px 12px;border:1px solid #ddd;border-radius:10px;margin:8px 0;cursor:pointer;line-height:1.8}
+.opt input{margin-left:8px}
+.opt.correct{background:#e2f4e5;border-color:#2e7d32}
+.opt.wrong{background:#fde4e4;border-color:#c62828}
+textarea{width:100%;min-height:90px;border:1px solid #ccc;border-radius:10px;padding:10px;font-family:inherit;font-size:15px;box-sizing:border-box}
+button{background:#123524;color:#fff;border:0;border-radius:12px;padding:14px 28px;font-size:17px;font-weight:bold;cursor:pointer;width:100%}
+#result{display:none;text-align:center}
+#result .score{font-size:34px;font-weight:bold;color:#123524}
+.note{color:#555;line-height:1.9}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+<h1>تسميع: الدرس الرابع — الوحدة الثالثة (العراق والجزائر واليمن)</h1>
+<div>الوحدة الثالثة — دور مصر في دعم حركات التحرر الوطني</div>
+<div>لسيف ومشتركي 2 بكالوريا</div>
+<div><span class="badge">الاختر 14 + المقالي 8 — الدرجة الكلية 20</span></div>
+</header>
+<form id="quiz"></form>
+<div class="card" id="result"></div>
+</div>
+<script>
+const MCQ=[{"q": "جاء في نص برقية دبلوماسية بريطانية موجهة لوزارة الخارجية عام 1955م إن انضمام العراق لحلفنا الجديد يمثل الركيزة الأولى لربط أمن الشرق الأوسط بالغرب، غير أن الحملات الموجهة من القاهرة قد تجهض هذا المسار وتدفع الرأي العام العربي لرفض أي ارتباط بأحلاف عسكرية مشتركة يستدل من تحليل مضمون الوثيقة السابقة العلاقة الارتباطية بين الموقف المصري و ............", "o": ["رفض سياسة القطب الواحد", "حماية الاستقلال القومي العربي", "استمرار أفضوية السياسة العراقية", "أهمية التعاون الدبلوماسي العربي"], "a": 1}, {"q": "انتقلت الثورة الجزائرية بفضل الدعم المصري من مجرد حراك داخلي إلى كيان سياسي مؤسسي معترف به دوليًا، وتحقق ذلك من خلال ................ .", "o": ["السماح بفتح مكاتب سياسية وإعلامية للثورة في القاهرة", "إدراج القضية ضمن مناهج التعليم في الأزهر الشريف", "توجيه جزء من إيرادات قناة السويس لتمويل الثورة", "إرسال قوات مصرية للقتال جنبًا إلى جنب مع جيش التحرير"], "a": 0}, {"q": "اختلف شكل الدعم المصري المقدم لثورة 26 سبتمبر 1962م في اليمن عن الدعم المقدم للجزائر في كونه ............ .", "o": ["اعتمد بشكل أساسي على الدعم الدبلوماسي في المحافل الدولية فقط", "تضمن تدخلًا عسكريًا مباشرًا بالقوات لحماية النظام الجمهوري", "اقتصر على الحملات الإعلامية وتوجيه الرأي العام", "اعتمد على تخصيص عائدات المشروعات القومية لتمويله"], "a": 1}, {"q": "يمكن الاستدلال من موقف مصر تجاه حلف بغداد على أن السياسة المصرية في عهد عبد الناصر كانت تهدف إلى:", "o": ["توسيع النفوذ المصري.", "الحفاظ على التوازن بين المعسكرين.", "مقاومة النفوذ الغربي وتعزيز الاستقلال العربي.", "تكوين تحالفات عسكرية مع الغرب."], "a": 2}, {"q": "جاء دعم مصر لقضية استقلال الجزائر كنتيجة مباشرة لـ ................", "o": ["مشاركة فرنسا في العدوان الثلاثي على مصر.", "موقف جبهة التحرير من ثورة 23 يوليو 1952م.", "تحقيق الأمن القومي العربي.", "إنشاء إذاعة صوت العرب."], "a": 2}, {"q": "رأى جمال عبد الناصر أن الدفاع عن الثورة اليمنية دفاع عن مستقبل الأمة العربية بسبب ................", "o": ["وفرة إنتاجها من الحبوب.", "دورها في تأمين قناة السويس.", "تأمين مصادر الطاقة العربية.", "امتلاكها حضارة قديمة عظيمة."], "a": 1}, {"q": "أثبت إصرار مصر على استمرار تزويد الجزائر بالسلاح رغم تعرضها للعدوان الثلاثي عام 1956م على ................", "o": ["أولوية الأمن القومي العربي", "قوة التحالفات الإقليمية", "السيطرة على مسارات الملاحة", "ضعف القدرات الحربية للاحتلال"], "a": 0}, {"q": "جاء في بيان صادر عن القيادة العامة للقوات المسلحة المصرية عام 1962م استجابة لطلب قيادة الثورة في اليمن، وتقديرًا للمسؤولية القومية في حماية إرادة الشعب اليمني وحق شعبه في إقامة نظامه الجمهوري، تقرر إرسال دعم وإمدادات عسكرية لمساندة استقلال البلاد يستنتج من فحوى الوثيقة أن المنطلق الجيوسياسي للتدخل العسكري بمصر كان من منطلق ............", "o": ["الالتزام بالقضايا القومية", "تأمين المجال الإقليمي", "توسيع نطاق النفوذ الإقليمي", "مواجهة التحولات السياسية الداخلية"], "a": 1}, {"q": "ارتبط الجانب المالي لدعم الثورة الجزائرية بأحد أهم القرارات السياسية والاقتصادية لمصر في عام 1956م، وهو: ................ .", "o": ["إصدار قانون الإصلاح الزراعي الأول", "عقد صفقة الأسلحة الشرقية", "تأميم قناة السويس", "توقيع اتفاقية الجلاء عن مصر"], "a": 2}, {"q": "جاء دعم مصر الشامل للثورة اليمنية (سياسيًا وعسكريًا وإعلاميًا وثقافيًا) في إطار أيديولوجي وسياسي يُعبر عن: ............ .", "o": ["سياسة جمال عبد الناصر القائمة على دعم حركات التحرر", "التزام مصر بقرارات حلف الأطلنطي في الشرق الأوسط", "رغبة مصر في التوسع الجغرافي وضم الأراضي اليمنية", "تطبيق مصر بنود معاهدة 1936م مع بريطانيا"], "a": 0}, {"q": "استهدفت الثورة الجزائرية من تدشين المكاتب السياسية والإعلامية لها بالقاهرة تحقيق بعد دبلوماسي يتمثل في ............", "o": ["قيادة العمليات القتالية", "كسب والاعتراف الدولي", "عقد معاهدات دفاعية", "تدريب الكوادر المغاربية"], "a": 1}, {"q": "تخلفت اليمن قبل ثورة 1962م عن الحضارة الحديثة بسبب ................", "o": ["السيطرة الاستعمارية الغربية.", "التدخل البريطاني في شئونها.", "سياسة نظام الحكم القائم.", "الصراعات والخلافات الداخلية."], "a": 2}, {"q": "«ساهم على مدى تاريخه في الحفاظ على الهوية الوطنية ثم ساهم في الحفاظ على الهوية الوطنية للجزائر». قام بهذا الدور المشار إليه ................", "o": ["إذاعة صوت العرب.", "المثقفين المصريين.", "الأزهر الشريف.", "المنصات الرقمية."], "a": 2}, {"q": "ارتبطت المساعدة المصرية للثورة اليمنية عام 1962م برؤية استراتيجية بعيدة المدى، اتضحت قيمتها العسكرية لمصر لاحقًا أثناء: ................ .", "o": ["حرب فلسطين 1948م", "حرب أكتوبر 1973م", "العدوان الثلاثي 1956م", "توقيع اتفاقية الجلاء 1954م"], "a": 1}];
+const ESSAY=["«الاحتلال لا يُهزم بالسلاح وحده، بل بهدم شرعيته في الوجدان القومي وبناء كوادر وطنية قادرة على استعادة الدولة». حلّل العبارة مُطبقًا على الدعم المصري للجزائر في ضوء: توظيف الإذاعة لتدويل القضايا ونزع الشرعية عن الاستعمار. التبادل الثقافي وصناعة النخب الوطنية لبناء الدولة الحديثة. دور المؤسسات الدينية في حماية الهوية المستهدفة.", "ناقش العبارة مؤيداً ومعارضاً ثم قدم رأياً نهائياً مدعماً بالشواهد التاريخية: «كان الهدف الحقيقي وراء إنشاء حلف بغداد عام ١٩٥٥م هو حماية وتنمية استقلال الدول العربية المشتركة فيه.»", "ناقش الآثار المترتبة على: «إسناد مصر لثورة ٢٦ سبتمبر باليمن عسكرياً وسياسياً على تغيير نظام الحكم الداخلي، وتأمين المداخل الجنوبية للبحر الأحمر، وانعكاس ذلك على التضامن العربي في مواجهة الصراع مع إسرائيل لاحقاً.»", "قارن بين دور مصر السياسي في دعم الثورة الجزائرية ودورها السياسي في دعم الثورة اليمنية داخل المحافل الدولية.", "حلل سياسات مصر لدعم العراق من حيث: 1- المستوى السياسي 2- المستوى الدبلوماسي 3- المستوى الثقافي.", "حدد مع التبرير: أكثر وسائل الدعم المصري تأثيرًا في نجاح الثورة الجزائرية.", "استنتج: «القاسم المشترك بين أهداف ثورة ٢٦ سبتمبر باليمن وثورة ١٤ يوليو بالعراق في طبيعة التغيير السياسي والاجتماعي.»", "ماذا كان يحدث اذا لم تساعد مصر الثورة الجزائرية في انشاء مكاتب سياسية واعلامية."];
+const L=["أ","ب","ج","د"];
+const form=document.getElementById('quiz');
+const result=document.getElementById('result');
+const LOCK_KEY='alsiddiq-tasmie-lock-tasmie-u3l4-iraq-algeria-yemen';
+let mcqScore=null, wrongList=[];
+function lockedView(state){
+  form.innerHTML='';
+  result.style.display='block';
+  result.innerHTML='<div class="score">'+state.mcqScore+' من '+MCQ.length+'</div>'
+    +'<p class="note">دي درجة الجزء الاختياري.</p>'
+    +(state.essayGrade!=null
+      ? '<div class="score">درجة المقالي: '+state.essayGrade+'</div>'
+      : '<p class="note">الجزء المقالي اتسلم ومقفول لحد ما الأستاذ يصححه، وبعد التصحيح هتظهر درجته هنا وفي درجات الطالب على المنصة.</p>')
+    +'<p class="note">التسميع ده اتحل مرة واحدة، ومش مسموح يتعاد.</p>';
+}
+function renderMcq(){
+  let html='<div class="card"><div class="q">الجزء الأول: الاختياري — اختر الإجابة الصحيحة:</div></div>';
+  MCQ.forEach((m,i)=>{
+    html+='<div class="card"><div class="q">'+(i+1)+'- '+m.q+'</div>';
+    m.o.forEach((o,j)=>{html+='<label class="opt"><input type="radio" name="q'+i+'" value="'+j+'">'+L[j]+') '+o+'</label>';});
+    html+='</div>';
+  });
+  html+='<button type="submit" id="submitBtn">تسليم الاختياري</button>';
+  form.innerHTML=html;
+}
+function renderEssay(){
+  let html='<div class="card"><div class="score">'+mcqScore+' من '+MCQ.length+'</div><p class="note">دي درجة الجزء الاختياري.</p></div>';
+  html+='<div class="card"><div class="q">الجزء الثاني: المقالي:</div></div>';
+  ESSAY.forEach((e,i)=>{html+='<div class="card"><div class="q">'+(i+1)+'- '+e+'</div><textarea id="essay'+i+'" placeholder="اكتب إجابتك هنا"></textarea></div>';});
+  html+='<button type="submit" id="submitBtn">تسليم المقالي</button>';
+  form.innerHTML=html;
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+let stage='mcq';
+form.addEventListener('submit',function(ev){
+  ev.preventDefault();
+  if(stage==='mcq'){
+    mcqScore=0; wrongList=[];
+    MCQ.forEach((m,i)=>{
+      const sel=document.querySelector('input[name=q'+i+']:checked');
+      const v=sel?parseInt(sel.value):-1;
+      if(v===m.a)mcqScore++;else wrongList.push('س'+(i+1));
+    });
+    stage='essay'; renderEssay(); return;
+  }
+  if(stage==='essay'){
+    const essays=ESSAY.map((e,i)=>document.getElementById('essay'+i).value.trim());
+    stage='done';
+    try{localStorage.setItem(LOCK_KEY,JSON.stringify({mcqScore:mcqScore,essayGrade:null,at:Date.now()}));}catch(e){}
+    try{
+      fetch('https://script.google.com/macros/s/AKfycbwnBwpGsBVUxeFmLCsQ4wZ6CUxtrIw08gDIjwMr25Q4xcLOf7W-Gc6QXUl6jsvMNtL5/exec',{
+        method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain'},
+        body:JSON.stringify({action:'tasmie_retry',student:((JSON.parse(localStorage.getItem('alsiddiq-student')||'{}').name)||'سيف تامر'),title:"تسميع: الدرس الرابع — الوحدة الثالثة (العراق والجزائر واليمن)",mcqScore:mcqScore,mcqTotal:MCQ.length,wrong:wrongList,essays:essays})
+      });
+    }catch(e){}
+    lockedView({mcqScore:mcqScore,essayGrade:null});
+    window.scrollTo({top:0,behavior:'smooth'});
+  }
+});
+let saved=null;
+try{saved=JSON.parse(localStorage.getItem(LOCK_KEY)||'null');}catch(e){}
+if(saved&&saved.mcqScore!=null){stage='done';lockedView(saved);}else{renderMcq();}
+</script>
+</body>
+</html>
