@@ -32,7 +32,7 @@ button{background:#123524;color:#fff;border:0;border-radius:12px;padding:14px 28
 <div>لسيف ومشتركي 2 بكالوريا</div>
 <div><span class="badge">الاختر 14 + المقالي 8 — الدرجة الكلية 20</span></div>
 </header>
-<div id="timer">الوقت: 00:00</div>
+<div id="timer">الوقت المتبقي: 30:00</div>
 <form id="quiz"></form>
 <div class="card" id="result"></div>
 </div>
@@ -76,7 +76,7 @@ let stage='mcq';
 const timerEl=document.getElementById('timer');
 const startAt=Date.now(); let timerId=null, elapsedSec=0;
 function fmt(sec){const m=String(Math.floor(sec/60)).padStart(2,'0'),x=String(sec%60).padStart(2,'0');return m+':'+x;}
-function startTimer(){timerEl.textContent='الوقت: 00:00';timerId=setInterval(()=>{elapsedSec=Math.floor((Date.now()-startAt)/1000);timerEl.textContent='الوقت: '+fmt(elapsedSec);},1000);}
+const TOTAL_SEC=30*60;function autoSubmit(){if(stage==='done')return;if(stage==='mcq')form.requestSubmit();if(stage==='essay')form.requestSubmit();}function startTimer(){timerEl.textContent='الوقت المتبقي: '+fmt(TOTAL_SEC);timerId=setInterval(()=>{elapsedSec=Math.floor((Date.now()-startAt)/1000);const remaining=Math.max(0,TOTAL_SEC-elapsedSec);timerEl.textContent='الوقت المتبقي: '+fmt(remaining);if(remaining<=0){clearInterval(timerId);timerId=null;autoSubmit();}},250);}
 function stopTimer(){if(timerId)clearInterval(timerId);timerId=null;elapsedSec=Math.floor((Date.now()-startAt)/1000);timerEl.textContent='الوقت المستغرق: '+fmt(elapsedSec);}
 form.addEventListener('submit',function(ev){
   ev.preventDefault();
