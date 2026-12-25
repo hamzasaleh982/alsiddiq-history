@@ -225,6 +225,18 @@
     background:transparent; color:var(--ink); border:2px solid var(--line);
     border-radius:14px; font-weight:600; padding:8px;
   }
+  .top-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+  .top-actions .new-btn{background:var(--card);box-shadow:var(--shadow)}
+  .toss{display:none;background:var(--card);border:2px solid var(--gold);border-radius:16px;padding:12px 14px;box-shadow:var(--shadow);margin-bottom:10px;text-align:center}
+  .toss.show{display:block}
+  .toss .coin{width:72px;height:72px;margin:4px auto 8px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 35% 30%,#ffe9a8,#e6c65c 55%,#b8860b);border:3px solid #8a6408;color:#5c4400;font-weight:700;font-size:1.05rem}
+  .toss .coin.flipping{animation:coinflip .18s linear infinite}
+  @keyframes coinflip{0%{transform:rotateY(0) scale(1)}50%{transform:rotateY(90deg) scale(1.08)}100%{transform:rotateY(180deg) scale(1)}}
+  .toss .choices{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+  .toss .choices button{border:2px solid var(--teal);background:var(--teal);color:#fff;border-radius:14px;font-weight:700;padding:10px}
+  .confirm-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
+  .confirm-actions button{border-radius:14px;font-weight:700;padding:11px;border:2px solid var(--line);background:var(--card);color:var(--ink)}
+  .confirm-actions .danger{background:var(--danger);border-color:var(--danger);color:#fff}
   .me-row{display:flex; align-items:center; justify-content:center; gap:10px; margin-top:16px; color:var(--muted); font-size:.92rem; flex-wrap:wrap}
   .me-row button{
     background:transparent; border:2px solid var(--line); color:var(--ink);
@@ -262,6 +274,20 @@
 </head>
 <body>
 <div class="wrap">
+
+  <div class="top-actions">
+    <button class="new-btn" id="newLudo">دور لودو جديد</button>
+    <button class="new-btn" id="newSnakes">دور سلم وثعبان جديد</button>
+  </div>
+
+  <div class="toss" id="tossPanel" role="status" aria-live="polite">
+    <div class="coin" id="tossCoin">؟</div>
+    <div id="tossText"></div>
+    <div class="choices" id="tossChoices">
+      <button id="tossKing">ملك</button>
+      <button id="tossWriting">كتابة</button>
+    </div>
+  </div>
 
   <div class="players">
     <div class="pcard hamza" id="cardHamza">
@@ -311,7 +337,6 @@
       <div class="dice" id="diceLudo" aria-label="النرد"></div>
       <div class="btns">
         <button class="roll-btn" id="rollLudo">ارمِ النرد</button>
-        <button class="new-btn" id="newLudo">لعبة لودو جديدة</button>
       </div>
     </div>
   </section>
@@ -344,7 +369,6 @@
       <div class="dice" id="diceSnakes" aria-label="النرد"></div>
       <div class="btns">
         <button class="roll-btn" id="rollSnakes">ارمِ النرد</button>
-        <button class="new-btn" id="newSnakes">لعبة سلم وثعبان جديدة</button>
       </div>
     </div>
   </section>
@@ -368,6 +392,17 @@
       <span>أنا أمنية<small>اللون البني</small></span>
     </button>
     <button class="cancel" id="pickerCancel" style="display:none">إلغاء</button>
+  </div>
+</div>
+
+<div class="overlay" id="confirmOverlay" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+  <div class="picker">
+    <h2 id="confirmTitle">متأكد؟</h2>
+    <p id="confirmText">متأكد إنك هتقفل الدور الحالي وتبدأ دور جديد؟</p>
+    <div class="confirm-actions">
+      <button class="danger" id="confirmYes">أيوه، اقفل وابدأ</button>
+      <button id="confirmNo">لا، ارجع</button>
+    </div>
   </div>
 </div>
 
@@ -444,8 +479,9 @@ function freshState(){
     snakes: { hamza: 0, omnia: 0 },
     snakesMap: 1,
     wins: { ludo: {hamza:0, omnia:0}, snakes: {hamza:0, omnia:0} },
-    msg: "اللعبة جاهزة. حمزة يبدأ.",
-    winner: { ludo: null, snakes: null }
+    msg: "اللعبة جاهزة. اعملوا قرعة ملك وكتابة عشان نعرف مين يبدأ.",
+    winner: { ludo: null, snakes: null },
+    toss: null
   };
 }
 function normalize(s){
@@ -454,7 +490,17 @@ function normalize(s){
   d.v = typeof s.v === "number" ? s.v : 0;
   if (s.turn === "hamza" || s.turn === "omnia") d.turn = s.turn;
   d.dice = (typeof s.dice === "number" && s.dice >= 1 && s.dice <= 6) ? s.dice : null;
-  if (["roll-any","roll-ludo","roll-snakes","move-ludo"].indexOf(s.phase) >= 0) d.phase = s.phase;
+  if (["roll-any","roll-ludo","roll-snakes","move-ludo","toss-ludo","toss-snakes"].indexOf(s.phase) >= 0) d.phase = s.phase;
+  if (s.toss && (s.toss.game === "ludo" || s.toss.game === "snakes")){
+    d.toss = {
+      game: s.toss.game,
+      by: (s.toss.by === "hamza" || s.toss.by === "omnia") ? s.toss.by : "hamza",
+      choice: (s.toss.choice === "king" || s.toss.choice === "writing") ? s.toss.choice : null,
+      result: (s.toss.result === "king" || s.toss.result === "writing") ? s.toss.result : null,
+      winner: (s.toss.winner === "hamza" || s.toss.winner === "omnia") ? s.toss.winner : null,
+      at: typeof s.toss.at === "number" ? s.toss.at : 0
+    };
+  }
   ["hamza","omnia"].forEach(function(p){
     if (s.ludo && Array.isArray(s.ludo[p]) && s.ludo[p].length === 4)
       d.ludo[p] = s.ludo[p].map(function(x){ return typeof x === "number" ? x : -1; });
@@ -866,6 +912,7 @@ function movablePieces(player, dice){
 }
 function myTurn(){ return me && state.turn === me; }
 function canRoll(game){
+  if (Date.now() < tossAnimUntil) return false;
   if (!me || rolling || animating || !myTurn()) return false;
   if (state.winner[game]) return false;
   if (state.phase === "roll-any") return true;
@@ -873,6 +920,32 @@ function canRoll(game){
 }
 function snakesInProgress(){
   return !state.winner.snakes && (state.snakes.hamza > 0 || state.snakes.omnia > 0);
+}
+function ludoInProgress(){
+  if (state.winner.ludo) return false;
+  if (state.phase === "move-ludo" || state.phase === "toss-ludo") return true;
+  return state.ludo.hamza.concat(state.ludo.omnia).some(function(x){ return x !== -1; });
+}
+function snakesStarted(){
+  return state.phase === "toss-snakes" || snakesInProgress();
+}
+var tossAnimUntil = 0, tossSeenAt = 0;
+function chooseToss(choice){
+  if (!state.toss || state.toss.result || me !== state.toss.by) return;
+  if (state.phase !== "toss-" + state.toss.game) return;
+  var result = Math.random() < 0.5 ? "king" : "writing";
+  var winner = result === choice ? state.toss.by : OTHER[state.toss.by];
+  var game = state.toss.game;
+  commit(function(s){
+    s.toss.choice = choice;
+    s.toss.result = result;
+    s.toss.winner = winner;
+    s.toss.at = Date.now();
+    s.turn = winner;
+    s.phase = "roll-" + game;
+    s.dice = null;
+    s.msg = "القرعة طلعت " + (result === "king" ? "ملك" : "كتابة") + ". " + NAMES[winner] + " يبدأ الأول.";
+  }, { snap: true });
 }
 
 /* ================= moves ================= */
@@ -991,21 +1064,22 @@ function applySnakesRoll(dice){
 }
 
 function newGame(game){
-  if (rolling || animating) return;
+  if (rolling || animating || !me) return;
+  if (game === "ludo" && ludoInProgress()) return;
+  if (game === "snakes" && snakesStarted()) return;
   commit(function(s){
     if (game === "ludo"){
       s.ludo = { hamza: [-1,-1,-1,-1], omnia: [-1,-1,-1,-1] };
       s.winner.ludo = null;
-      s.phase = "roll-ludo";
-      s.msg = "بدأت لعبة لودو جديدة. حمزة يبدأ.";
     } else {
       s.snakes = { hamza: 0, omnia: 0 };
       s.winner.snakes = null;
-      s.phase = "roll-snakes";
-      s.msg = "بدأت جولة سلم وثعبان جديدة على خريطة " + s.snakesMap + ". حمزة يبدأ.";
     }
-    s.turn = "hamza";
+    s.turn = me;
+    s.phase = "toss-" + game;
     s.dice = null;
+    s.toss = { game: game, by: me, choice: null, result: null, winner: null, at: 0 };
+    s.msg = "قرعة ملك وكتابة: " + NAMES[me] + " يختار، واللي يكسب القرعة يبدأ الأول.";
   }, { snap: true });
 }
 
@@ -1015,10 +1089,11 @@ function switchMap(n){
     s.snakesMap = n;
     s.snakes = { hamza: 0, omnia: 0 };
     s.winner.snakes = null;
-    s.turn = "hamza";
-    s.phase = "roll-snakes";
+    s.turn = me || "hamza";
+    s.phase = "toss-snakes";
     s.dice = null;
-    s.msg = "اتبدلت الخريطة لخريطة " + n + " وبدأت جولة جديدة. حمزة يبدأ.";
+    s.toss = { game: "snakes", by: me || "hamza", choice: null, result: null, winner: null, at: 0 };
+    s.msg = "اتبدلت الخريطة لخريطة " + n + ". قرعة ملك وكتابة عشان نعرف مين يبدأ.";
   }, { snap: true });
 }
 
@@ -1239,6 +1314,41 @@ function renderSnakes(){
     : "اختار خريطة وتبدأ جولة جديدة على الجهازين.";
 }
 
+function renderToss(){
+  var panel = document.getElementById("tossPanel");
+  var t = state.toss;
+  var show = !!t && (state.phase === "toss-" + t.game || (t.result && Date.now() - t.at < 6000));
+  panel.className = "toss" + (show ? " show" : "");
+  if (!show) return;
+  var coin = document.getElementById("tossCoin");
+  var text = document.getElementById("tossText");
+  var choices = document.getElementById("tossChoices");
+  if (!t.result){
+    coin.textContent = "؟";
+    coin.className = "coin";
+    choices.style.display = "";
+    var mine = me === t.by;
+    document.getElementById("tossKing").disabled = !mine;
+    document.getElementById("tossWriting").disabled = !mine;
+    text.textContent = mine
+      ? "قرعة ملك وكتابة — اختار يا " + NAMES[me] + "، ولو طلع اختيارك تبدأ أنت الأول."
+      : "قرعة ملك وكتابة — مستني " + NAMES[t.by] + " يختار ملك ولا كتابة.";
+  } else {
+    choices.style.display = "none";
+    if (tossSeenAt !== t.at){
+      tossSeenAt = t.at;
+      tossAnimUntil = Date.now() + 1400;
+      setTimeout(render, 1450);
+      setTimeout(render, 6100);
+    }
+    var flipping = Date.now() < tossAnimUntil;
+    coin.className = "coin" + (flipping ? " flipping" : "");
+    coin.textContent = flipping ? "؟" : (t.result === "king" ? "ملك" : "كتابة");
+    text.textContent = flipping
+      ? "العملة بتتقلب…"
+      : "طلعت " + (t.result === "king" ? "ملك" : "كتابة") + " — " + NAMES[t.winner] + " يبدأ الأول.";
+  }
+}
 function render(){
   document.getElementById("cardHamza").className = "pcard hamza" + (state.turn === "hamza" ? " active" : "");
   document.getElementById("cardOmnia").className = "pcard omnia" + (state.turn === "omnia" ? " active" : "");
@@ -1250,6 +1360,8 @@ function render(){
   var turnLine = document.getElementById("turnLine");
   if (!me){
     turnLine.textContent = "اختار أنت مين عشان تلعب";
+  } else if (state.phase === "toss-ludo" || state.phase === "toss-snakes"){
+    turnLine.textContent = "قرعة ملك وكتابة — مين يبدأ الأول؟";
   } else if (state.phase === "move-ludo"){
     turnLine.textContent = myTurn()
       ? "دورك يا " + NAMES[me]
@@ -1268,8 +1380,11 @@ function render(){
   }
   document.getElementById("rollLudo").disabled = !canRoll("ludo");
   document.getElementById("rollSnakes").disabled = !canRoll("snakes");
-  document.getElementById("newLudo").disabled = rolling || animating;
-  document.getElementById("newSnakes").disabled = rolling || animating;
+  document.getElementById("newLudo").disabled = rolling || animating || !me || ludoInProgress();
+  document.getElementById("newSnakes").disabled = rolling || animating || !me || snakesStarted();
+  document.getElementById("newLudo").textContent = ludoInProgress() ? "الدور شغال — مقفول" : "دور لودو جديد";
+  document.getElementById("newSnakes").textContent = snakesStarted() ? "الدور شغال — مقفول" : "دور سلم وثعبان جديد";
+  renderToss();
   document.getElementById("rollLudo").textContent =
     state.winner.ludo ? "اللودو خلصت" : "ارمِ النرد";
   document.getElementById("rollSnakes").textContent =
@@ -1302,8 +1417,30 @@ document.getElementById("tabLudo").addEventListener("click", function(){ setView
 document.getElementById("tabSnakes").addEventListener("click", function(){ setView("snakes"); });
 document.getElementById("rollLudo").addEventListener("click", function(){ rollDice("ludo"); });
 document.getElementById("rollSnakes").addEventListener("click", function(){ rollDice("snakes"); });
-document.getElementById("newLudo").addEventListener("click", function(){ newGame("ludo"); });
-document.getElementById("newSnakes").addEventListener("click", function(){ newGame("snakes"); });
+var pendingNewGame = null;
+function askNewGame(game){
+  if (rolling || animating || !me) return;
+  if (game === "ludo" && ludoInProgress()) return;
+  if (game === "snakes" && snakesStarted()) return;
+  pendingNewGame = game;
+  document.getElementById("confirmText").textContent =
+    "متأكد إنك هتقفل الدور الحالي وتبدأ دور " + (game === "ludo" ? "لودو" : "سلم وثعبان") + " جديد؟ بعدها هنعمل قرعة ملك وكتابة.";
+  document.getElementById("confirmOverlay").className = "overlay show";
+}
+document.getElementById("newLudo").addEventListener("click", function(){ askNewGame("ludo"); });
+document.getElementById("newSnakes").addEventListener("click", function(){ askNewGame("snakes"); });
+document.getElementById("confirmNo").addEventListener("click", function(){
+  pendingNewGame = null;
+  document.getElementById("confirmOverlay").className = "overlay";
+});
+document.getElementById("confirmYes").addEventListener("click", function(){
+  var game = pendingNewGame;
+  pendingNewGame = null;
+  document.getElementById("confirmOverlay").className = "overlay";
+  if (game) newGame(game);
+});
+document.getElementById("tossKing").addEventListener("click", function(){ chooseToss("king"); });
+document.getElementById("tossWriting").addEventListener("click", function(){ chooseToss("writing"); });
 Array.prototype.forEach.call(document.querySelectorAll("#mapRow button[data-map]"), function(btn){
   btn.addEventListener("click", function(){ switchMap(+btn.getAttribute("data-map")); });
 });
