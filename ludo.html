@@ -1076,32 +1076,38 @@ function drawSnakesOverlay(){
   var svg = document.getElementById("snakesSvg");
   var out = "";
   function pt(n){ var p = snakeCellXY(n); return { x: p.x * 10, y: p.y * 10 }; }
-  Object.keys(map.ladders).forEach(function(from){
+  var ladderColors = ["#8a5a24","#b07a35","#96622e","#c08a45","#7c4f1e","#a9743a","#8f6530","#bb843f","#83551f","#9c6b32"];
+  var snakeColors = ["#1f7a4d","#2e9e68","#177245","#35b57a","#23855a","#2a9464","#1b6b43","#31a871","#207a52","#27915f"];
+  Object.keys(map.snakes).forEach(function(from, idx){
+    var a = pt(+from), b = pt(map.snakes[from]);
+    var dx = b.x - a.x, dy = b.y - a.y;
+    var len = Math.sqrt(dx*dx + dy*dy) || 1;
+    var bend = Math.min(62, len * 0.2) * (idx % 2 ? -1 : 1);
+    var c1x = a.x + dx * 0.3 + (-dy / len) * bend, c1y = a.y + dy * 0.3 + (dx / len) * bend;
+    var c2x = a.x + dx * 0.7 - (-dy / len) * bend, c2y = a.y + dy * 0.7 - (dx / len) * bend;
+    var color = snakeColors[idx % snakeColors.length];
+    out += '<path d="M ' + a.x + ' ' + a.y + ' C ' + c1x + ' ' + c1y + ', ' + c2x + ' ' + c2y + ', ' + b.x + ' ' + b.y +
+      '" fill="none" stroke="' + color + '" stroke-width="13" stroke-linecap="round" opacity="0.9"/>';
+    out += '<circle cx="' + b.x + '" cy="' + b.y + '" r="10" fill="' + color + '" stroke="#fff" stroke-width="3"/>';
+    out += '<circle cx="' + a.x + '" cy="' + a.y + '" r="20" fill="' + color + '" stroke="#fff" stroke-width="3"/>';
+    out += '<circle cx="' + (a.x-7) + '" cy="' + (a.y-5) + '" r="4" fill="#fff"/>';
+    out += '<circle cx="' + (a.x+7) + '" cy="' + (a.y-5) + '" r="4" fill="#fff"/>';
+  });
+  Object.keys(map.ladders).forEach(function(from, idx){
     var a = pt(+from), b = pt(map.ladders[from]);
     var dx = b.x - a.x, dy = b.y - a.y;
     var len = Math.sqrt(dx*dx + dy*dy) || 1;
-    var px = -dy / len * 15, py = dx / len * 15;
-    out += '<line x1="' + (a.x+px) + '" y1="' + (a.y+py) + '" x2="' + (b.x+px) + '" y2="' + (b.y+py) + '" stroke="#a06a2c" stroke-width="11" stroke-linecap="round"/>';
-    out += '<line x1="' + (a.x-px) + '" y1="' + (a.y-py) + '" x2="' + (b.x-px) + '" y2="' + (b.y-py) + '" stroke="#a06a2c" stroke-width="11" stroke-linecap="round"/>';
+    var px = -dy / len * 13, py = dx / len * 13;
+    var color = ladderColors[idx % ladderColors.length];
+    out += '<line x1="' + (a.x+px) + '" y1="' + (a.y+py) + '" x2="' + (b.x+px) + '" y2="' + (b.y+py) + '" stroke="' + color + '" stroke-width="9" stroke-linecap="round"/>';
+    out += '<line x1="' + (a.x-px) + '" y1="' + (a.y-py) + '" x2="' + (b.x-px) + '" y2="' + (b.y-py) + '" stroke="' + color + '" stroke-width="9" stroke-linecap="round"/>';
     var rungs = Math.max(2, Math.floor(len / 85));
     for (var i = 1; i < rungs; i++){
       var t = i / rungs, cx = a.x + dx * t, cy = a.y + dy * t;
-      out += '<line x1="' + (cx+px) + '" y1="' + (cy+py) + '" x2="' + (cx-px) + '" y2="' + (cy-py) + '" stroke="#c08a45" stroke-width="9" stroke-linecap="round"/>';
+      out += '<line x1="' + (cx+px) + '" y1="' + (cy+py) + '" x2="' + (cx-px) + '" y2="' + (cy-py) + '" stroke="' + color + '" stroke-width="7" stroke-linecap="round" opacity="0.85"/>';
     }
-  });
-  Object.keys(map.snakes).forEach(function(from){
-    var a = pt(+from), b = pt(map.snakes[from]);
-    var mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
-    var dx = b.x - a.x, dy = b.y - a.y;
-    var len = Math.sqrt(dx*dx + dy*dy) || 1;
-    var bend = Math.min(150, len * 0.38);
-    var c1x = a.x + dx * 0.3 + (-dy / len) * bend, c1y = a.y + dy * 0.3 + (dx / len) * bend;
-    var c2x = a.x + dx * 0.7 - (-dy / len) * bend, c2y = a.y + dy * 0.7 - (dx / len) * bend;
-    out += '<path d="M ' + a.x + ' ' + a.y + ' C ' + c1x + ' ' + c1y + ', ' + c2x + ' ' + c2y + ', ' + b.x + ' ' + b.y +
-      '" fill="none" stroke="#2e7d5b" stroke-width="17" stroke-linecap="round" opacity="0.88"/>';
-    out += '<circle cx="' + a.x + '" cy="' + a.y + '" r="24" fill="#256b4d"/>';
-    out += '<circle cx="' + (a.x-8) + '" cy="' + (a.y-6) + '" r="4.5" fill="#fff"/>';
-    out += '<circle cx="' + (a.x+8) + '" cy="' + (a.y-6) + '" r="4.5" fill="#fff"/>';
+    out += '<circle cx="' + a.x + '" cy="' + a.y + '" r="9" fill="' + color + '" stroke="#fff" stroke-width="3"/>';
+    out += '<circle cx="' + b.x + '" cy="' + b.y + '" r="9" fill="#fff" stroke="' + color + '" stroke-width="4"/>';
   });
   svg.innerHTML = out;
 }
