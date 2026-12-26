@@ -100,5 +100,33 @@ let saved=null;
 try{saved=JSON.parse(localStorage.getItem(LOCK_KEY)||'null');}catch(e){}
 if(saved&&saved.mcqScore!=null){stage='done';lockedView(saved);}else{renderMcq();}
 </script>
+
+<div id="alsiddiq-timer" style="position:sticky;top:8px;z-index:10;background:#c9a227;color:#123524;font-weight:bold;text-align:center;border-radius:999px;padding:10px 16px;margin:12px auto;max-width:320px;box-shadow:0 2px 8px rgba(0,0,0,.15)"></div>
+<script>
+(function(){
+  var el=document.getElementById('alsiddiq-timer');
+  var total=(typeof MCQ!=='undefined'?MCQ.length:10)*60+(typeof ESSAY!=='undefined'?ESSAY.length:5)*120;
+  var start=Date.now(), done=false;
+  function fmt(s){s=Math.max(0,s);var m=Math.floor(s/60),r=s%60;return (m<10?'0':'')+m+':'+(r<10?'0':'')+r;}
+  function locked(){try{return typeof LOCK_KEY!=='undefined'&&!!localStorage.getItem(LOCK_KEY);}catch(e){return false;}}
+  if(locked()){el.style.display='none';return;}
+  el.textContent='الوقت المتبقي: '+fmt(total);
+  var iv=setInterval(function(){
+    if(done)return;
+    if(locked()){done=true;clearInterval(iv);el.style.display='none';return;}
+    var left=total-Math.floor((Date.now()-start)/1000);
+    el.textContent='الوقت المتبقي: '+fmt(left);
+    if(left<=0){
+      done=true;clearInterval(iv);
+      el.textContent='انتهى الوقت — جارٍ التسليم تلقائياً';
+      var f=document.getElementById('quiz');
+      if(f){
+        f.dispatchEvent(new Event('submit',{cancelable:true}));
+        setTimeout(function(){f.dispatchEvent(new Event('submit',{cancelable:true}));},300);
+      }
+    }
+  },250);
+})();
+</script>
 </body>
 </html>
