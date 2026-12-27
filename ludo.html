@@ -221,6 +221,9 @@
   }
   @media (prefers-color-scheme: dark){ .roll-btn{color:#06231f} }
   .roll-btn:not(:disabled):active{background:var(--teal-dark)}
+  .cheat{display:none;align-items:center;gap:8px;font-size:.9rem;color:var(--muted)}
+  .cheat.show{display:flex}
+  .cheat select{flex:1;padding:8px;border:2px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:inherit}
   .new-btn{
     background:transparent; color:var(--ink); border:2px solid var(--line);
     border-radius:14px; font-weight:600; padding:8px;
@@ -337,6 +340,11 @@
       <div class="dice" id="diceLudo" aria-label="النرد"></div>
       <div class="btns">
         <button class="roll-btn" id="rollLudo">ارمِ النرد</button>
+        <label class="cheat" id="cheatLudo">الرقم اللي يظهر:
+          <select id="cheatValueLudo">
+            <option value="">عشوائي</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option>
+          </select>
+        </label>
       </div>
     </div>
   </section>
@@ -369,6 +377,11 @@
       <div class="dice" id="diceSnakes" aria-label="النرد"></div>
       <div class="btns">
         <button class="roll-btn" id="rollSnakes">ارمِ النرد</button>
+        <label class="cheat" id="cheatSnakes">الرقم اللي يظهر:
+          <select id="cheatValueSnakes">
+            <option value="">عشوائي</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option>
+          </select>
+        </label>
       </div>
     </div>
   </section>
@@ -957,7 +970,10 @@ function rollDice(game){
   rolling = true;
   var startV = state.v;
   render();
-  var value = 1 + Math.floor(Math.random() * 6);
+  var cheatEl = document.getElementById(game === "ludo" ? "cheatValueLudo" : "cheatValueSnakes");
+  var cheat = (me === "hamza" && cheatEl) ? parseInt(cheatEl.value, 10) : NaN;
+  var value = (cheat >= 1 && cheat <= 6) ? cheat : 1 + Math.floor(Math.random() * 6);
+  if (cheatEl) cheatEl.value = "";
   var diceEl = document.getElementById(game === "ludo" ? "diceLudo" : "diceSnakes");
   diceEl.classList.add("shaking");
   var shuffler = setInterval(function(){
@@ -1390,6 +1406,8 @@ function render(){
   }
   document.getElementById("rollLudo").disabled = !canRoll("ludo");
   document.getElementById("rollSnakes").disabled = !canRoll("snakes");
+  document.getElementById("cheatLudo").className = "cheat" + (me === "hamza" ? " show" : "");
+  document.getElementById("cheatSnakes").className = "cheat" + (me === "hamza" ? " show" : "");
   document.getElementById("newLudo").disabled = rolling || animating || !me || ludoInProgress();
   document.getElementById("newSnakes").disabled = rolling || animating || !me || snakesStarted();
   document.getElementById("newLudo").textContent = ludoInProgress() ? "الدور شغال — مقفول" : "دور لودو جديد";
