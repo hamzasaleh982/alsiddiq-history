@@ -1369,13 +1369,6 @@ function renderToss(){
     coin.className = "coin";
     choices.style.display = "";
     var mine = me === t.by;
-    ["cheatOmniaValueLudo","cheatOmniaValueSnakes"].forEach(function(id){
-  document.getElementById(id).addEventListener("change", function(ev){
-    if (me !== "hamza") return;
-    var v = parseInt(ev.currentTarget.value, 10);
-    commit(function(s){ s.cheatOmnia = (v >= 1 && v <= 6) ? v : null; }, { snap: true });
-  });
-});
 document.getElementById("tossKing").disabled = !mine;
     document.getElementById("tossWriting").disabled = !mine;
     text.textContent = mine
