@@ -481,7 +481,8 @@ function freshState(){
     wins: { ludo: {hamza:0, omnia:0}, snakes: {hamza:0, omnia:0} },
     msg: "اللعبة جاهزة. اعملوا قرعة ملك وكتابة عشان نعرف مين يبدأ.",
     winner: { ludo: null, snakes: null },
-    toss: null
+    toss: null,
+    nextTossBy: "hamza"
   };
 }
 function normalize(s){
@@ -508,6 +509,8 @@ function normalize(s){
     if (s.wins && s.wins.ludo && typeof s.wins.ludo[p] === "number") d.wins.ludo[p] = s.wins.ludo[p];
     if (s.wins && s.wins.snakes && typeof s.wins.snakes[p] === "number") d.wins.snakes[p] = s.wins.snakes[p];
   });
+  if (s.nextTossBy === "hamza" || s.nextTossBy === "omnia") d.nextTossBy = s.nextTossBy;
+  else if (d.toss) d.nextTossBy = OTHER[d.toss.by];
   if (MAPS[s.snakesMap]) d.snakesMap = s.snakesMap;
   if (typeof s.msg === "string") d.msg = s.msg;
   if (s.winner){
@@ -1067,6 +1070,7 @@ function newGame(game){
   if (rolling || animating || !me) return;
   if (game === "ludo" && ludoInProgress()) return;
   if (game === "snakes" && snakesStarted()) return;
+  var chooser = (state.nextTossBy === "hamza" || state.nextTossBy === "omnia") ? state.nextTossBy : me;
   commit(function(s){
     if (game === "ludo"){
       s.ludo = { hamza: [-1,-1,-1,-1], omnia: [-1,-1,-1,-1] };
@@ -1075,25 +1079,28 @@ function newGame(game){
       s.snakes = { hamza: 0, omnia: 0 };
       s.winner.snakes = null;
     }
-    s.turn = me;
+    s.turn = chooser;
     s.phase = "toss-" + game;
     s.dice = null;
-    s.toss = { game: game, by: me, choice: null, result: null, winner: null, at: 0 };
-    s.msg = "قرعة ملك وكتابة: " + NAMES[me] + " يختار، واللي يكسب القرعة يبدأ الأول.";
+    s.toss = { game: game, by: chooser, choice: null, result: null, winner: null, at: 0 };
+    s.nextTossBy = OTHER[chooser];
+    s.msg = "قرعة ملك وكتابة: الدور على " + NAMES[chooser] + " يختار المرة دي، واللي يكسب القرعة يبدأ الأول.";
   }, { snap: true });
 }
 
 function switchMap(n){
   if (rolling || animating || snakesInProgress() || state.snakesMap === n) return;
+  var chooser = (state.nextTossBy === "hamza" || state.nextTossBy === "omnia") ? state.nextTossBy : (me || "hamza");
   commit(function(s){
     s.snakesMap = n;
     s.snakes = { hamza: 0, omnia: 0 };
     s.winner.snakes = null;
-    s.turn = me || "hamza";
+    s.turn = chooser;
     s.phase = "toss-snakes";
     s.dice = null;
-    s.toss = { game: "snakes", by: me || "hamza", choice: null, result: null, winner: null, at: 0 };
-    s.msg = "اتبدلت الخريطة لخريطة " + n + ". قرعة ملك وكتابة عشان نعرف مين يبدأ.";
+    s.toss = { game: "snakes", by: chooser, choice: null, result: null, winner: null, at: 0 };
+    s.nextTossBy = OTHER[chooser];
+    s.msg = "اتبدلت الخريطة لخريطة " + n + ". قرعة ملك وكتابة: الدور على " + NAMES[chooser] + " يختار المرة دي.";
   }, { snap: true });
 }
 
@@ -1317,7 +1324,10 @@ function renderSnakes(){
 function renderToss(){
   var panel = document.getElementById("tossPanel");
   var t = state.toss;
-  var show = !!t && (state.phase === "toss-" + t.game || (t.result && Date.now() - t.at < 6000));
+  var notStarted = t && (t.game === "snakes"
+    ? (state.snakes.hamza === 0 && state.snakes.omnia === 0)
+    : state.ludo.hamza.concat(state.ludo.omnia).every(function(x){ return x === -1; }));
+  var show = !!t && (state.phase === "toss-" + t.game || (t.result && !state.dice && notStarted));
   panel.className = "toss" + (show ? " show" : "");
   if (!show) return;
   var coin = document.getElementById("tossCoin");
@@ -1331,22 +1341,22 @@ function renderToss(){
     document.getElementById("tossKing").disabled = !mine;
     document.getElementById("tossWriting").disabled = !mine;
     text.textContent = mine
-      ? "قرعة ملك وكتابة — اختار يا " + NAMES[me] + "، ولو طلع اختيارك تبدأ أنت الأول."
-      : "قرعة ملك وكتابة — مستني " + NAMES[t.by] + " يختار ملك ولا كتابة.";
+      ? "قرعة ملك وكتابة — الدور عليك تختار يا " + NAMES[me] + "، ولو طلع اختيارك تبدأ أنت الأول."
+      : "قرعة ملك وكتابة — الدور على " + NAMES[t.by] + " يختار المرة دي، مستني اختياره.";
   } else {
     choices.style.display = "none";
     if (tossSeenAt !== t.at){
       tossSeenAt = t.at;
       tossAnimUntil = Date.now() + 1400;
       setTimeout(render, 1450);
-      setTimeout(render, 6100);
+
     }
     var flipping = Date.now() < tossAnimUntil;
     coin.className = "coin" + (flipping ? " flipping" : "");
     coin.textContent = flipping ? "؟" : (t.result === "king" ? "ملك" : "كتابة");
     text.textContent = flipping
       ? "العملة بتتقلب…"
-      : "طلعت " + (t.result === "king" ? "ملك" : "كتابة") + " — " + NAMES[t.winner] + " يبدأ الأول.";
+      : NAMES[t.by] + " اختار " + (t.choice === "king" ? "ملك" : "كتابة") + "، وطلعت " + (t.result === "king" ? "ملك" : "كتابة") + " — " + NAMES[t.winner] + " يبدأ الأول.";
   }
 }
 function render(){
