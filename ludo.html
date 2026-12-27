@@ -578,6 +578,8 @@ var autoKey = null;
    10-20s per request, which was the whole slowness. */
 var MQTT_URL = "wss://broker.emqx.io:8084/mqtt";
 var MQTT_TOPIC = "alsiddiq/ludo/" + ROOM + "-7f3k9x/state";
+var MQTT_CHEAT_TOPIC = "alsiddiq/ludo/" + ROOM + "-7f3k9x/cheat-omnia";
+var cheatOmniaRemote = null;
 var mqttWs = null, mqttReady = false, mqttBuf = [], mqttRetry = 1000;
 function mqttPacket(type, body){
   var len = body.length, head = [type];
@@ -593,6 +595,15 @@ function mqttStr(s){
   return out;
 }
 function mqttSend(bytes){ if (mqttWs && mqttWs.readyState === 1) mqttWs.send(bytes); }
+function mqttPublishCheat(value){
+  if (LOCAL_MODE) return;
+  var topic = mqttStr(MQTT_CHEAT_TOPIC);
+  var payload = new TextEncoder().encode(JSON.stringify({ cheatOmnia: value }));
+  var body = new Uint8Array(topic.length + payload.length);
+  body.set(topic); body.set(payload, topic.length);
+  var pkt = mqttPacket(0x31, body);
+  if (mqttReady) mqttSend(pkt); else mqttBuf.push(pkt);
+}
 function mqttPublishState(data){
   if (LOCAL_MODE) return;
   var topic = mqttStr(MQTT_TOPIC);
@@ -621,15 +632,24 @@ function mqttConnect(){
       var body = d.slice(j, j + len);
       if (type === 2){ /* CONNACK: subscribe, flush queued publishes */
         mqttReady = true; mqttRetry = 1000;
-        var topic = mqttStr(MQTT_TOPIC);
-        var sb = new Uint8Array(2 + topic.length + 1);
-        sb[0] = 0; sb[1] = 1; sb.set(topic, 2); sb[2 + topic.length] = 0;
-        mqttSend(mqttPacket(0x82, sb));
+        [MQTT_TOPIC, MQTT_CHEAT_TOPIC].forEach(function(t, ti){
+          var topic = mqttStr(t);
+          var sb = new Uint8Array(2 + topic.length + 1);
+          sb[0] = 0; sb[1] = ti + 1; sb.set(topic, 2); sb[2 + topic.length] = 0;
+          mqttSend(mqttPacket(0x82, sb));
+        });
         mqttBuf.forEach(mqttSend); mqttBuf = [];
         setSync("متصل — اللعب متزامن بين الجهازين.");
       } else if (type === 3){ /* PUBLISH */
         var tl = (body[0] << 8) | body[1];
-        try { onRemoteState(JSON.parse(new TextDecoder().decode(body.slice(2 + tl)))); } catch(e){}
+        try {
+          var topicName = new TextDecoder().decode(body.slice(2, 2 + tl));
+          var payload = JSON.parse(new TextDecoder().decode(body.slice(2 + tl)));
+          if (topicName === MQTT_CHEAT_TOPIC){
+            cheatOmniaRemote = (typeof payload.cheatOmnia === "number" && payload.cheatOmnia >= 1 && payload.cheatOmnia <= 6) ? payload.cheatOmnia : null;
+            if (me === "hamza") render();
+          } else onRemoteState(payload);
+        } catch(e){}
       }
       i = j + len;
     }
@@ -984,9 +1004,10 @@ function rollDice(game){
   render();
   var cheatEl = document.getElementById(game === "ludo" ? "cheatValueLudo" : "cheatValueSnakes");
   var cheat = (me === "hamza" && cheatEl) ? parseInt(cheatEl.value, 10)
-    : (me === "omnia" && state.cheatOmnia) ? state.cheatOmnia : NaN;
+    : (me === "omnia" && (cheatOmniaRemote || state.cheatOmnia)) ? (cheatOmniaRemote || state.cheatOmnia) : NaN;
   var value = (cheat >= 1 && cheat <= 6) ? cheat : 1 + Math.floor(Math.random() * 6);
   if (cheatEl) cheatEl.value = "";
+  if (me === "omnia" && cheat >= 1 && cheat <= 6){ cheatOmniaRemote = null; mqttPublishCheat(null); }
   var diceEl = document.getElementById(game === "ludo" ? "diceLudo" : "diceSnakes");
   diceEl.classList.add("shaking");
   var shuffler = setInterval(function(){
@@ -1426,8 +1447,8 @@ function render(){
   document.getElementById("cheatOmniaLudo").className = "cheat" + (me === "hamza" ? " show" : "");
   document.getElementById("cheatOmniaSnakes").className = "cheat" + (me === "hamza" ? " show" : "");
   if (me === "hamza"){
-    document.getElementById("cheatOmniaValueLudo").value = state.cheatOmnia || "";
-    document.getElementById("cheatOmniaValueSnakes").value = state.cheatOmnia || "";
+    document.getElementById("cheatOmniaValueLudo").value = cheatOmniaRemote || state.cheatOmnia || "";
+    document.getElementById("cheatOmniaValueSnakes").value = cheatOmniaRemote || state.cheatOmnia || "";
   }
   document.getElementById("newLudo").disabled = rolling || animating || !me || ludoInProgress();
   document.getElementById("newSnakes").disabled = rolling || animating || !me || snakesStarted();
@@ -1492,7 +1513,10 @@ document.getElementById("confirmYes").addEventListener("click", function(){
   document.getElementById(id).addEventListener("change", function(ev){
     if (me !== "hamza") return;
     var v = parseInt(ev.currentTarget.value, 10);
-    commit(function(s){ s.cheatOmnia = (v >= 1 && v <= 6) ? v : null; }, { snap: true });
+    cheatOmniaRemote = (v >= 1 && v <= 6) ? v : null;
+    mqttPublishCheat(cheatOmniaRemote);
+    document.getElementById("cheatOmniaValueLudo").value = cheatOmniaRemote || "";
+    document.getElementById("cheatOmniaValueSnakes").value = cheatOmniaRemote || "";
   });
 });
 document.getElementById("tossKing").addEventListener("click", function(){ chooseToss("king"); });
