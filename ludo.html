@@ -345,6 +345,11 @@
             <option value="">عشوائي</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option>
           </select>
         </label>
+        <label class="cheat" id="cheatOmniaLudo">رقم أمنية اللي يظهر:
+          <select id="cheatOmniaValueLudo">
+            <option value="">عشوائي</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option>
+          </select>
+        </label>
       </div>
     </div>
   </section>
@@ -379,6 +384,11 @@
         <button class="roll-btn" id="rollSnakes">ارمِ النرد</button>
         <label class="cheat" id="cheatSnakes">الرقم اللي يظهر:
           <select id="cheatValueSnakes">
+            <option value="">عشوائي</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option>
+          </select>
+        </label>
+        <label class="cheat" id="cheatOmniaSnakes">رقم أمنية اللي يظهر:
+          <select id="cheatOmniaValueSnakes">
             <option value="">عشوائي</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option>
           </select>
         </label>
@@ -495,7 +505,8 @@ function freshState(){
     msg: "اللعبة جاهزة. اعملوا قرعة ملك وكتابة عشان نعرف مين يبدأ.",
     winner: { ludo: null, snakes: null },
     toss: null,
-    nextTossBy: "hamza"
+    nextTossBy: "hamza",
+    cheatOmnia: null
   };
 }
 function normalize(s){
@@ -525,6 +536,7 @@ function normalize(s){
   if (s.nextTossBy === "hamza" || s.nextTossBy === "omnia") d.nextTossBy = s.nextTossBy;
   else if (d.toss) d.nextTossBy = OTHER[d.toss.by];
   if (MAPS[s.snakesMap]) d.snakesMap = s.snakesMap;
+  d.cheatOmnia = (typeof s.cheatOmnia === "number" && s.cheatOmnia >= 1 && s.cheatOmnia <= 6) ? s.cheatOmnia : null;
   if (typeof s.msg === "string") d.msg = s.msg;
   if (s.winner){
     if (s.winner.ludo === "hamza" || s.winner.ludo === "omnia") d.winner.ludo = s.winner.ludo;
@@ -971,7 +983,8 @@ function rollDice(game){
   var startV = state.v;
   render();
   var cheatEl = document.getElementById(game === "ludo" ? "cheatValueLudo" : "cheatValueSnakes");
-  var cheat = (me === "hamza" && cheatEl) ? parseInt(cheatEl.value, 10) : NaN;
+  var cheat = (me === "hamza" && cheatEl) ? parseInt(cheatEl.value, 10)
+    : (me === "omnia" && state.cheatOmnia) ? state.cheatOmnia : NaN;
   var value = (cheat >= 1 && cheat <= 6) ? cheat : 1 + Math.floor(Math.random() * 6);
   if (cheatEl) cheatEl.value = "";
   var diceEl = document.getElementById(game === "ludo" ? "diceLudo" : "diceSnakes");
@@ -993,6 +1006,7 @@ function applyLudoRoll(dice){
   var movable = movablePieces(player, dice);
   commit(function(s){
     s.dice = dice;
+    if (player === "omnia") s.cheatOmnia = null;
     if (movable.length === 0){
       if (dice === 6){
         s.phase = "roll-ludo";
@@ -1056,6 +1070,7 @@ function applySnakesRoll(dice){
   var map = MAPS[state.snakesMap];
   commit(function(s){
     s.dice = dice;
+    if (player === "omnia") s.cheatOmnia = null;
     var from = s.snakes[player];
     var to = from + dice;
     if (to > 100){
@@ -1354,7 +1369,14 @@ function renderToss(){
     coin.className = "coin";
     choices.style.display = "";
     var mine = me === t.by;
-    document.getElementById("tossKing").disabled = !mine;
+    ["cheatOmniaValueLudo","cheatOmniaValueSnakes"].forEach(function(id){
+  document.getElementById(id).addEventListener("change", function(ev){
+    if (me !== "hamza") return;
+    var v = parseInt(ev.currentTarget.value, 10);
+    commit(function(s){ s.cheatOmnia = (v >= 1 && v <= 6) ? v : null; }, { snap: true });
+  });
+});
+document.getElementById("tossKing").disabled = !mine;
     document.getElementById("tossWriting").disabled = !mine;
     text.textContent = mine
       ? "قرعة ملك وكتابة — الدور عليك تختار يا " + NAMES[me] + "، ولو طلع اختيارك تبدأ أنت الأول."
@@ -1408,6 +1430,12 @@ function render(){
   document.getElementById("rollSnakes").disabled = !canRoll("snakes");
   document.getElementById("cheatLudo").className = "cheat" + (me === "hamza" ? " show" : "");
   document.getElementById("cheatSnakes").className = "cheat" + (me === "hamza" ? " show" : "");
+  document.getElementById("cheatOmniaLudo").className = "cheat" + (me === "hamza" ? " show" : "");
+  document.getElementById("cheatOmniaSnakes").className = "cheat" + (me === "hamza" ? " show" : "");
+  if (me === "hamza"){
+    document.getElementById("cheatOmniaValueLudo").value = state.cheatOmnia || "";
+    document.getElementById("cheatOmniaValueSnakes").value = state.cheatOmnia || "";
+  }
   document.getElementById("newLudo").disabled = rolling || animating || !me || ludoInProgress();
   document.getElementById("newSnakes").disabled = rolling || animating || !me || snakesStarted();
   document.getElementById("newLudo").textContent = ludoInProgress() ? "الدور شغال — مقفول" : "دور لودو جديد";
@@ -1466,6 +1494,13 @@ document.getElementById("confirmYes").addEventListener("click", function(){
   pendingNewGame = null;
   document.getElementById("confirmOverlay").className = "overlay";
   if (game) newGame(game);
+});
+["cheatOmniaValueLudo","cheatOmniaValueSnakes"].forEach(function(id){
+  document.getElementById(id).addEventListener("change", function(ev){
+    if (me !== "hamza") return;
+    var v = parseInt(ev.currentTarget.value, 10);
+    commit(function(s){ s.cheatOmnia = (v >= 1 && v <= 6) ? v : null; }, { snap: true });
+  });
 });
 document.getElementById("tossKing").addEventListener("click", function(){ chooseToss("king"); });
 document.getElementById("tossWriting").addEventListener("click", function(){ chooseToss("writing"); });
