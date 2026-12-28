@@ -223,6 +223,7 @@
   .roll-btn:not(:disabled):active{background:var(--teal-dark)}
   .cheat{display:none;align-items:center;gap:8px;font-size:.9rem;color:var(--muted)}
   .cheat.show{display:flex}
+  .golden{display:none;align-items:center;gap:8px;font-size:.9rem;color:#8a6d00}.golden.show{display:flex}.golden select{flex:1;padding:8px;border:2px solid #c9a227;border-radius:10px;background:#fff8dc;color:var(--ink);font:inherit}.golden button{padding:8px 10px;border:2px solid #c9a227;border-radius:10px;background:#f6d365;color:#4a3800;font:inherit;cursor:pointer}.golden button:disabled{opacity:.5;cursor:default}
   .cheat select{flex:1;padding:8px;border:2px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:inherit}
   .new-btn{
     background:transparent; color:var(--ink); border:2px solid var(--line);
@@ -350,6 +351,10 @@
             <option value="">عشوائي</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option>
           </select>
         </label>
+        <div class="golden" id="goldenLudo">الكارت الذهبي:
+          <select id="goldenValueLudo"><option value="">اختر الرقم</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select>
+          <button id="goldenBtnLudo">استخدم الكارت</button>
+        </div>
       </div>
     </div>
   </section>
@@ -392,6 +397,10 @@
             <option value="">عشوائي</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option>
           </select>
         </label>
+        <div class="golden" id="goldenSnakes">الكارت الذهبي:
+          <select id="goldenValueSnakes"><option value="">اختر الرقم</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select>
+          <button id="goldenBtnSnakes">استخدم الكارت</button>
+        </div>
       </div>
     </div>
   </section>
@@ -506,7 +515,9 @@ function freshState(){
     winner: { ludo: null, snakes: null },
     toss: null,
     nextTossBy: "hamza",
-    cheatOmnia: null
+    cheatOmnia: null,
+    goldenUsed: { hamza: false, omnia: false },
+    goldenChoice: { hamza: null, omnia: null }
   };
 }
 function normalize(s){
@@ -537,6 +548,10 @@ function normalize(s){
   else if (d.toss) d.nextTossBy = OTHER[d.toss.by];
   if (MAPS[s.snakesMap]) d.snakesMap = s.snakesMap;
   d.cheatOmnia = (typeof s.cheatOmnia === "number" && s.cheatOmnia >= 1 && s.cheatOmnia <= 6) ? s.cheatOmnia : null;
+  ["hamza","omnia"].forEach(function(p){
+    if (s.goldenUsed && s.goldenUsed[p] === true) d.goldenUsed[p] = true;
+    if (s.goldenChoice && typeof s.goldenChoice[p] === "number" && s.goldenChoice[p] >= 1 && s.goldenChoice[p] <= 6 && !d.goldenUsed[p]) d.goldenChoice[p] = s.goldenChoice[p];
+  });
   if (typeof s.msg === "string") d.msg = s.msg;
   if (s.winner){
     if (s.winner.ludo === "hamza" || s.winner.ludo === "omnia") d.winner.ludo = s.winner.ludo;
@@ -1008,7 +1023,8 @@ function rollDice(game){
   var cheat = (me === "hamza" && state.turn === "hamza" && cheatEl) ? parseInt(cheatEl.value, 10)
     : (me === "hamza" && state.turn === "omnia" && cheatOmniaEl) ? parseInt(cheatOmniaEl.value, 10)
     : (me === "omnia" && (cheatOmniaRemote || state.cheatOmnia)) ? (cheatOmniaRemote || state.cheatOmnia) : NaN;
-  var value = (cheat >= 1 && cheat <= 6) ? cheat : 1 + Math.floor(Math.random() * 6);
+  var golden = (state.turn === me && state.goldenChoice && state.goldenChoice[me]) ? state.goldenChoice[me] : NaN;
+  var value = (golden >= 1 && golden <= 6) ? golden : (cheat >= 1 && cheat <= 6) ? cheat : 1 + Math.floor(Math.random() * 6);
   if (cheatEl) cheatEl.value = "";
   if (me === "hamza" && state.turn === "omnia"){ cheatOmniaRemote = null; mqttPublishCheat(null); if (cheatOmniaEl) cheatOmniaEl.value = ""; }
   if (me === "omnia" && cheat >= 1 && cheat <= 6){ cheatOmniaRemote = null; mqttPublishCheat(null); }
@@ -1032,6 +1048,7 @@ function applyLudoRoll(dice){
   commit(function(s){
     s.dice = dice;
     if (player === "omnia") s.cheatOmnia = null;
+    if (s.goldenChoice && s.goldenChoice[player]){ s.goldenChoice[player] = null; s.goldenUsed[player] = true; }
     if (movable.length === 0){
       if (dice === 6){
         s.phase = "roll-ludo";
@@ -1096,6 +1113,7 @@ function applySnakesRoll(dice){
   commit(function(s){
     s.dice = dice;
     if (player === "omnia") s.cheatOmnia = null;
+    if (s.goldenChoice && s.goldenChoice[player]){ s.goldenChoice[player] = null; s.goldenUsed[player] = true; }
     var from = s.snakes[player];
     var to = from + dice;
     if (to > 100){
@@ -1129,10 +1147,10 @@ function newGame(game){
   commit(function(s){
     if (game === "ludo"){
       s.ludo = { hamza: [-1,-1,-1,-1], omnia: [-1,-1,-1,-1] };
-      s.winner.ludo = null;
+      s.winner.ludo = null; s.goldenUsed = { hamza:false, omnia:false }; s.goldenChoice = { hamza:null, omnia:null };
     } else {
       s.snakes = { hamza: 0, omnia: 0 };
-      s.winner.snakes = null;
+      s.winner.snakes = null; s.goldenUsed = { hamza:false, omnia:false }; s.goldenChoice = { hamza:null, omnia:null };
     }
     s.turn = chooser;
     s.phase = "toss-" + game;
@@ -1149,7 +1167,7 @@ function switchMap(n){
   commit(function(s){
     s.snakesMap = n;
     s.snakes = { hamza: 0, omnia: 0 };
-    s.winner.snakes = null;
+    s.winner.snakes = null; s.goldenUsed = { hamza:false, omnia:false }; s.goldenChoice = { hamza:null, omnia:null };
     s.turn = chooser;
     s.phase = "toss-snakes";
     s.dice = null;
@@ -1449,6 +1467,15 @@ function render(){
   document.getElementById("cheatSnakes").className = "cheat" + (me === "hamza" ? " show" : "");
   document.getElementById("cheatOmniaLudo").className = "cheat" + (me === "hamza" ? " show" : "");
   document.getElementById("cheatOmniaSnakes").className = "cheat" + (me === "hamza" ? " show" : "");
+  ["Ludo","Snakes"].forEach(function(g){
+    var box = document.getElementById("golden" + g);
+    if (!box) return;
+    box.className = "golden" + (me ? " show" : "");
+    var sel = document.getElementById("goldenValue" + g), btn = document.getElementById("goldenBtn" + g);
+    if (me && state.goldenUsed && state.goldenUsed[me]){ sel.disabled = true; btn.disabled = true; btn.textContent = "الكارت اتستخدم"; }
+    else if (me && state.goldenChoice && state.goldenChoice[me]){ sel.value = state.goldenChoice[me]; sel.disabled = true; btn.disabled = true; btn.textContent = "هيظهر " + state.goldenChoice[me]; }
+    else { sel.disabled = false; btn.disabled = false; btn.textContent = "استخدم الكارت"; }
+  });
   if (me === "hamza"){
     document.getElementById("cheatOmniaValueLudo").value = cheatOmniaRemote || state.cheatOmnia || "";
     document.getElementById("cheatOmniaValueSnakes").value = cheatOmniaRemote || state.cheatOmnia || "";
@@ -1510,6 +1537,14 @@ document.getElementById("confirmYes").addEventListener("click", function(){
   pendingNewGame = null;
   document.getElementById("confirmOverlay").className = "overlay";
   if (game) newGame(game);
+});
+["Ludo","Snakes"].forEach(function(g){
+  document.getElementById("goldenBtn" + g).addEventListener("click", function(){
+    if (!me || (state.goldenUsed && state.goldenUsed[me]) || (state.goldenChoice && state.goldenChoice[me])) return;
+    var v = parseInt(document.getElementById("goldenValue" + g).value, 10);
+    if (!(v >= 1 && v <= 6)) return;
+    commit(function(s){ s.goldenChoice[me] = v; s.msg = NAMES[me] + " استخدم الكارت الذهبي."; });
+  });
 });
 ["cheatOmniaValueLudo","cheatOmniaValueSnakes"].forEach(function(id){
   document.getElementById(id).addEventListener("change", function(ev){
