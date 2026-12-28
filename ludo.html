@@ -961,7 +961,7 @@ function movablePieces(player, dice){
 function myTurn(){ return me && state.turn === me; }
 function canRoll(game){
   if (Date.now() < tossAnimUntil) return false;
-  if (!me || rolling || animating || (!myTurn() && me !== "hamza")) return false;
+  if (!me || rolling || animating || !myTurn()) return false;
   if (state.winner[game]) return false;
   if (state.phase === "roll-any") return true;
   return state.phase === "roll-" + game;
@@ -1048,7 +1048,7 @@ function applyLudoRoll(dice){
 }
 
 function movePiece(index){
-  if ((!myTurn() && me !== "hamza") || state.phase !== "move-ludo" || rolling || animating) return;
+  if (!myTurn() || state.phase !== "move-ludo" || rolling || animating) return;
   var player = state.turn, foe = OTHER[player], dice = state.dice;
   if (movablePieces(player, dice).indexOf(index) < 0) return;
   commit(function(s){
@@ -1301,8 +1301,8 @@ function displaySnakes(){ return visual ? visual.snakes : state.snakes; }
 
 function renderLudo(){
   var positions = displayLudo();
-  var movable = (!animating && state.phase === "move-ludo" && (myTurn() || me === "hamza"))
-    ? movablePieces(state.turn, state.dice) : [];
+  var movable = (!animating && state.phase === "move-ludo" && myTurn())
+    ? movablePieces(me, state.dice) : [];
   /* group pieces sharing a cell so they offset instead of hiding each other */
   var cells = {};
   ["hamza","omnia"].forEach(function(p){
@@ -1331,7 +1331,7 @@ function renderLudo(){
           x += off[0]; y += off[1];
         }
       }
-      var isMovable = p === state.turn && (myTurn() || me === "hamza") && movable.indexOf(i) >= 0;
+      var isMovable = p === me && movable.indexOf(i) >= 0;
       var el = pieceEls[p][i];
       if (!el) return;
       el.className = "piece " + p +
