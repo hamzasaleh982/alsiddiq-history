@@ -963,8 +963,9 @@ function canRoll(game){
   if (Date.now() < tossAnimUntil) return false;
   if (!me || rolling || animating || !myTurn()) return false;
   if (state.winner[game]) return false;
-  if (state.phase === "roll-any") return true;
-  return state.phase === "roll-" + game;
+  if (state.phase === "move-ludo") return false;
+  if (state.phase === "toss-" + game) return false;
+  return true;
 }
 function snakesInProgress(){
   return !state.winner.snakes && (state.snakes.hamza > 0 || state.snakes.omnia > 0);
