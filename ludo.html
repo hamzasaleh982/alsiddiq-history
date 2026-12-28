@@ -1125,7 +1125,6 @@ function applySnakesRoll(dice){
 function newGame(game){
   if (rolling || animating || !me) return;
   if (game === "ludo" && ludoInProgress()) return;
-  if (game === "snakes" && snakesStarted()) return;
   var chooser = (state.nextTossBy === "hamza" || state.nextTossBy === "omnia") ? state.nextTossBy : me;
   commit(function(s){
     if (game === "ludo"){
@@ -1455,9 +1454,9 @@ function render(){
     document.getElementById("cheatOmniaValueSnakes").value = cheatOmniaRemote || state.cheatOmnia || "";
   }
   document.getElementById("newLudo").disabled = rolling || animating || !me || ludoInProgress();
-  document.getElementById("newSnakes").disabled = rolling || animating || !me || snakesStarted();
+  document.getElementById("newSnakes").disabled = rolling || animating || !me;
   document.getElementById("newLudo").textContent = ludoInProgress() ? "الدور شغال — مقفول" : "دور لودو جديد";
-  document.getElementById("newSnakes").textContent = snakesStarted() ? "الدور شغال — مقفول" : "دور سلم وثعبان جديد";
+  document.getElementById("newSnakes").textContent = "دور سلم وثعبان جديد";
   renderToss();
   document.getElementById("rollLudo").textContent =
     state.winner.ludo ? "اللودو خلصت" : "ارمِ النرد";
@@ -1495,7 +1494,6 @@ var pendingNewGame = null;
 function askNewGame(game){
   if (rolling || animating || !me) return;
   if (game === "ludo" && ludoInProgress()) return;
-  if (game === "snakes" && snakesStarted()) return;
   pendingNewGame = game;
   document.getElementById("confirmText").textContent =
     "متأكد إنك هتقفل الدور الحالي وتبدأ دور " + (game === "ludo" ? "لودو" : "سلم وثعبان") + " جديد؟ بعدها هنعمل قرعة ملك وكتابة.";
