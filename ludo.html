@@ -1600,5 +1600,192 @@ if (LOCAL_MODE){
   setInterval(function(){ fetchRemote(false); }, 20000);
 }
 </script>
+<style>
+#extraGames{max-width:740px;margin:0 auto;padding:0 8px 40px}
+#extraGames h2{text-align:center}
+.gtabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.gtabs button{border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;font-weight:700;padding:8px 2px}
+.gtabs button.on{background:var(--teal);color:#fff}
+.gpanel{display:none;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px;margin-top:10px;box-shadow:var(--shadow)}
+.gpanel.show{display:block}
+.gmsg{text-align:center;font-weight:700;margin:8px 0}
+.gbtn{background:var(--teal);color:#fff;border:0;border-radius:10px;padding:8px 16px;font-weight:700}
+.ggrid{display:grid;gap:4px;direction:ltr}
+.gcell{aspect-ratio:1;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font-size:clamp(16px,5vw,28px);display:grid;place-items:center;padding:0;min-height:0}
+.c4 .gcell{border-radius:50%}
+.c4 .hamza{background:#fff;border:3px solid #888}.c4 .omnia{background:var(--brown)}
+.bs .hit{background:#e05252!important;color:#fff}.bs .miss{background:#bcd6f5!important}.bs .ship{background:#8fb8a8}
+.mem .open{background:#fff7d6}
+.chess .dark{background:#b58863}.chess .light{background:#f0d9b5}.chess .sel{outline:3px solid var(--teal)}
+.domchain{display:flex;flex-wrap:wrap;gap:4px;direction:ltr;justify-content:center;margin:8px 0}
+.domtile{border:2px solid var(--ink);border-radius:8px;padding:6px 10px;font-weight:700;background:var(--card);color:var(--ink)}
+.domtile.sel{outline:3px solid var(--teal)}
+.hand{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.letters{display:flex;flex-wrap:wrap;gap:5px;justify-content:center}
+.letters button{width:42px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-weight:700}
+.wordshow{text-align:center;font-size:34px;letter-spacing:6px;font-weight:700}
+.choices{display:grid;gap:8px}.choices button{border:2px solid var(--line);background:var(--bg);color:var(--ink);border-radius:12px;padding:12px;font-weight:700}
+.choices button.picked{border-color:var(--teal);background:#d9f2ec}
+.rps{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.rps button{font-size:34px;border-radius:14px;border:2px solid var(--line);background:var(--bg);padding:14px}
+.center{text-align:center}
+input.gin{width:100%;padding:12px;font-size:18px;border:2px solid var(--line);border-radius:12px;text-align:center}
+</style>
+<section id="extraGames">
+<h2>ألعاب تانية بين حمزة وأمنية</h2>
+<div class="gtabs" id="gtabs"></div>
+<div id="gpanels"></div>
+</section>
+<script>
+(function(){
+"use strict";
+var TOPIC="alsiddiq/ludo/"+ROOM+"-7f3k9x/games";
+var QUESTIONS=[
+["ما عاصمة مصر؟",["القاهرة","الإسكندرية","الجيزة","أسوان"],0],
+["كم عدد أيام السنة الكبيسة؟",["365","366","364","367"],1],
+["من بنى الهرم الأكبر؟",["رمسيس الثاني","تحتمس الثالث","خوفو","أمنحتب"],2],
+["ما أكبر كوكب في المجموعة الشمسية؟",["زحل","المريخ","الأرض","المشتري"],3],
+["كم لاعباً في فريق كرة القدم داخل الملعب؟",["9","10","11","12"],2],
+["ما أطول نهر في العالم؟",["الأمازون","النيل","الفرات","الدانوب"],1],
+["في أي قارة تقع مصر؟",["آسيا","أوروبا","أفريقيا","أمريكا"],2],
+["كم عدد ألوان قوس قزح؟",["5","6","7","8"],2],
+["ما عملة اليابان؟",["اليوان","الين","الوون","الروبية"],1],
+["من أول رئيس لجمهورية مصر؟",["جمال عبد الناصر","محمد نجيب","أنور السادات","حسني مبارك"],1],
+["ما أسرع حيوان بري؟",["الأسد","الحصان","الفهد","الغزال"],2],
+["كم ضلعاً للمثلث؟",["3","4","5","6"],0],
+["ما أكبر محيط في العالم؟",["الأطلسي","الهندي","الهادي","المتجمد"],2],
+["في أي عام قامت ثورة 23 يوليو؟",["1948","1952","1956","1967"],1],
+["ما الغاز الذي نتنفسه؟",["ثاني أكسيد الكربون","الهيدروجين","الأكسجين","النيتروجين"],2],
+["كم دقيقة في الساعة؟",["60","90","100","120"],0],
+["ما عاصمة فرنسا؟",["لندن","روما","باريس","مدريد"],2],
+["من كتب مسرحية هاملت؟",["شكسبير","ديكنز","هيجو","تولستوي"],0],
+["كم عدد شهور السنة؟",["10","11","12","13"],2],
+["ما أقرب كوكب إلى الشمس؟",["الزهرة","عطارد","المريخ","الأرض"],1]
+];
+function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}return a}
+function ships(){var occ={},out=[];[3,2,2].forEach(function(len){while(true){var horiz=Math.random()<.5,r=Math.floor(Math.random()*6),c=Math.floor(Math.random()*6),cells=[],ok=true;for(var k=0;k<len;k++){var rr=horiz?r:r+k,cc=horiz?c+k:c;if(rr>5||cc>5||occ[rr*6+cc]){ok=false;break}cells.push(rr*6+cc)}if(ok){cells.forEach(function(x){occ[x]=1});out=out.concat(cells);break}}});return out}
+function dominoes(){var t=[];for(var a=0;a<=6;a++)for(var b=a;b<=6;b++)t.push([a,b]);t=shuffle(t);return{hamza:t.slice(0,7),omnia:t.slice(7,14),bone:t.slice(14),chain:[],turn:"hamza",passes:0,winner:null}}
+function chessBoard(){var back=["R","N","B","Q","K","B","N","R"],bd=[];for(var i=0;i<64;i++)bd.push("");for(var c=0;c<8;c++){bd[c]="b"+back[c];bd[8+c]="bP";bd[48+c]="wP";bd[56+c]="w"+back[c]}return{bd:bd,turn:"hamza",winner:null,last:""}}
+function fresh(){return{v:0,
+c4:{bd:Array(42).fill(""),turn:"hamza",winner:null,score:{hamza:0,omnia:0}},
+bs:{ships:{hamza:ships(),omnia:ships()},shots:{hamza:[],omnia:[]},turn:"hamza",winner:null},
+mem:{cards:shuffle(["🍎","🍌","🍇","🍓","🍊","🍉","🍎","🍌","🍇","🍓","🍊","🍉"]),open:[],matched:[],turn:"hamza",score:{hamza:0,omnia:0}},
+chess:chessBoard(),
+dom:dominoes(),
+word:{setter:"hamza",word:"",guessed:[],winner:null},
+quiz:{i:0,choice:{hamza:null,omnia:null},score:{hamza:0,omnia:0},done:false},
+rps:{choice:{hamza:null,omnia:null},score:{hamza:0,omnia:0},round:1}
+}}
+var G=fresh();
+try{var saved=JSON.parse(localStorage.getItem("games:"+ROOM)||"null");if(saved&&saved.c4)G=saved}catch(e){}
+var ws=null,ready=false,queue=[],retry=1000,selChess=-1,selDom=-1,activeGame="c4";
+function publish(){var topic=mqttStr(TOPIC),payload=new TextEncoder().encode(JSON.stringify(G)),body=new Uint8Array(topic.length+payload.length);body.set(topic);body.set(payload,topic.length);var pkt=mqttPacket(0x31,body);if(ready&&ws&&ws.readyState===1)ws.send(pkt);else queue.push(pkt)}
+function commit(fn){fn(G);G.v++;try{localStorage.setItem("games:"+ROOM,JSON.stringify(G))}catch(e){}publish();render()}
+function connect(){try{ws=new WebSocket(MQTT_URL,"mqtt")}catch(e){return}ws.binaryType="arraybuffer";
+ws.onopen=function(){var cid=mqttStr("games-"+Math.random().toString(36).slice(2,12)),vh=[0,4,77,81,84,84,4,2,0,60],body=new Uint8Array(vh.length+cid.length);body.set(vh);body.set(cid,vh.length);ws.send(mqttPacket(0x10,body))};
+ws.onmessage=function(ev){var d=new Uint8Array(ev.data),i=0;while(i<d.length){var type=d[i]>>4,mult=1,len=0,j=i+1,b;do{b=d[j++];len+=(b&127)*mult;mult*=128}while(b&128);var body=d.slice(j,j+len);
+if(type===2){ready=true;retry=1000;var topic=mqttStr(TOPIC),sb=new Uint8Array(2+topic.length+1);sb[0]=0;sb[1]=1;sb.set(topic,2);ws.send(mqttPacket(0x82,sb));queue.forEach(function(p){ws.send(p)});queue=[]}
+else if(type===3){var tl=(body[0]<<8)|body[1];try{var inc=JSON.parse(new TextDecoder().decode(body.slice(2+tl)));if(inc&&inc.c4){if(inc.v>G.v){G=inc;try{localStorage.setItem("games:"+ROOM,JSON.stringify(G))}catch(e){}render()}else if(inc.v<G.v)publish()}}catch(e){}}
+i=j+len}};
+ws.onclose=function(){ready=false;setTimeout(connect,retry);retry=Math.min(retry*2,15000)};
+ws.onerror=function(){try{ws.close()}catch(e){}}}
+setInterval(function(){if(ready&&ws&&ws.readyState===1)ws.send(new Uint8Array([0xC0,0]))},30000);
+function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e}
+function newBtn(label,fn){var b=el("button","gbtn",label);b.onclick=fn;var d=el("div","center");d.appendChild(b);return d}
+function turnMsg(turn,winner){return winner?NAMES[winner]+" كسب!":(me===turn?"دورك يا "+NAMES[me]:"الدور على "+NAMES[turn])}
+var GAMES=[["c4","أربعة في صف"],["bs","حرب السفن"],["mem","الذاكرة"],["chess","شطرنج"],["dom","دومينو"],["word","خمن الكلمة"],["quiz","سؤال وجواب"],["rps","حجرة ورقة مقص"]];
+var tabs=document.getElementById("gtabs"),panels=document.getElementById("gpanels"),panelEls={};
+GAMES.forEach(function(g){var b=el("button","",g[1]);b.onclick=function(){activeGame=g[0];render()};b.dataset.g=g[0];tabs.appendChild(b);var p=el("div","gpanel");panels.appendChild(p);panelEls[g[0]]=p});
+function render(){Array.prototype.forEach.call(tabs.children,function(b){b.className=b.dataset.g===activeGame?"on":""});GAMES.forEach(function(g){panelEls[g[0]].className="gpanel"+(g[0]===activeGame?" show":"")});
+renderC4();renderBS();renderMem();renderChess();renderDom();renderWord();renderQuiz();renderRPS()}
+function renderC4(){var p=panelEls.c4,s=G.c4;p.innerHTML="";p.appendChild(el("div","gmsg",turnMsg(s.turn,s.winner)+" | حمزة "+s.score.hamza+" - أمنية "+s.score.omnia));
+var grid=el("div","ggrid c4");grid.style.gridTemplateColumns="repeat(7,1fr)";
+s.bd.forEach(function(v,i){var c=el("button","gcell "+v,"");c.onclick=function(){if(!me||s.winner||s.turn!==me)return;var col=i%7;commit(function(g){var st=g.c4;for(var r=5;r>=0;r--){if(!st.bd[r*7+col]){st.bd[r*7+col]=me;break}}if(c4Win(st.bd,me)){st.winner=me;st.score[me]++}else if(st.bd.every(function(x){return x}))st.winner="draw";else st.turn=OTHER[me]})};grid.appendChild(c)});
+p.appendChild(grid);if(s.winner==="draw")p.appendChild(el("div","gmsg","تعادل!"));
+p.appendChild(newBtn("دور جديد",function(){commit(function(g){var sc=g.c4.score;g.c4={bd:Array(42).fill(""),turn:OTHER[g.c4.turn]||"hamza",winner:null,score:sc}})}))}
+function c4Win(bd,p){var dirs=[[0,1],[1,0],[1,1],[1,-1]];for(var r=0;r<6;r++)for(var c=0;c<7;c++){if(bd[r*7+c]!==p)continue;for(var d=0;d<4;d++){var ok=true;for(var k=1;k<4;k++){var rr=r+dirs[d][0]*k,cc=c+dirs[d][1]*k;if(rr<0||rr>5||cc<0||cc>6||bd[rr*7+cc]!==p){ok=false;break}}if(ok)return true}}return false}
+function renderBS(){var p=panelEls.bs,s=G.bs;p.innerHTML="";if(!me){p.appendChild(el("div","gmsg","اختار أنت مين الأول"));return}
+p.appendChild(el("div","gmsg",s.winner?NAMES[s.winner]+" كسب حرب السفن!":(s.turn===me?"دورك: اضرب في لوحة "+NAMES[OTHER[me]]:"الدور على "+NAMES[s.turn])+" | إصاباتك "+hits(me)+" من 7"));
+p.appendChild(el("div","center","لوحة "+NAMES[OTHER[me]]+" (اضرب هنا)"));
+var grid=el("div","ggrid bs");grid.style.gridTemplateColumns="repeat(6,1fr)";
+for(var i=0;i<36;i++){(function(i){var shot=s.shots[me].indexOf(i)>=0,hit=shot&&s.ships[OTHER[me]].indexOf(i)>=0;var c=el("button","gcell "+(shot?(hit?"hit":"miss"):""),shot?(hit?"✕":"•"):"");c.onclick=function(){if(s.winner||s.turn!==me||shot)return;commit(function(g){var st=g.bs;st.shots[me].push(i);var isHit=st.ships[OTHER[me]].indexOf(i)>=0;if(st.shots[me].filter(function(x){return st.ships[OTHER[me]].indexOf(x)>=0}).length>=7)st.winner=me;else if(!isHit)st.turn=OTHER[me]})};grid.appendChild(c)})(i)}
+p.appendChild(grid);p.appendChild(el("div","center","سفنك أنت"));
+var mine=el("div","ggrid bs");mine.style.gridTemplateColumns="repeat(6,1fr)";
+for(var j=0;j<36;j++){var isShip=s.ships[me].indexOf(j)>=0,foeShot=s.shots[OTHER[me]].indexOf(j)>=0;mine.appendChild(el("div","gcell "+(foeShot&&isShip?"hit":foeShot?"miss":isShip?"ship":""),foeShot?(isShip?"✕":"•"):""))}
+p.appendChild(mine);
+p.appendChild(newBtn("دور جديد بسفن جديدة",function(){commit(function(g){g.bs={ships:{hamza:ships(),omnia:ships()},shots:{hamza:[],omnia:[]},turn:"hamza",winner:null}})}));
+function hits(p){return s.shots[p].filter(function(x){return s.ships[OTHER[p]].indexOf(x)>=0}).length}}
+function renderMem(){var p=panelEls.mem,s=G.mem;p.innerHTML="";var done=s.matched.length>=12;
+p.appendChild(el("div","gmsg",(done?(s.score.hamza===s.score.omnia?"تعادل!":NAMES[s.score.hamza>s.score.omnia?"hamza":"omnia"]+" كسب!"):turnMsg(s.turn,null))+" | حمزة "+s.score.hamza+" - أمنية "+s.score.omnia));
+var grid=el("div","ggrid mem");grid.style.gridTemplateColumns="repeat(4,1fr)";
+s.cards.forEach(function(v,i){var open=s.open.indexOf(i)>=0||s.matched.indexOf(i)>=0;var c=el("button","gcell"+(open?" open":""),open?v:"؟");c.onclick=function(){if(!me||done||s.turn!==me||open||s.open.length>=2)return;commit(function(g){var st=g.mem;st.open.push(i);if(st.open.length===2&&st.cards[st.open[0]]===st.cards[st.open[1]]){st.matched=st.matched.concat(st.open);st.open=[];st.score[me]++}})};grid.appendChild(c)});
+p.appendChild(grid);
+if(s.open.length===2){var snap=G.v;setTimeout(function(){if(G.v===snap&&G.mem.open.length===2)commit(function(g){g.mem.open=[];g.mem.turn=OTHER[g.mem.turn]})},1400)}
+p.appendChild(newBtn("دور جديد",function(){commit(function(g){g.mem={cards:shuffle(g.mem.cards),open:[],matched:[],turn:OTHER[g.mem.turn],score:g.mem.score}})}))}
+var GLYPH={K:"♚",Q:"♛",R:"♜",B:"♝",N:"♞",P:"♟"};
+function renderChess(){var p=panelEls.chess,s=G.chess;p.innerHTML="";var myColor=me==="hamza"?"w":"b";
+p.appendChild(el("div","gmsg",s.winner?NAMES[s.winner]+" كسب الشطرنج!":turnMsg(s.turn,null)+(me?" | أنت "+(me==="hamza"?"الأبيض":"الأسود"):"")+(s.last?" | آخر حركة: "+s.last:"")));
+var grid=el("div","ggrid chess");grid.style.gridTemplateColumns="repeat(8,1fr)";
+s.bd.forEach(function(v,i){var r=Math.floor(i/8),c=i%8;var cell=el("button","gcell "+(((r+c)%2)?"dark":"light")+(selChess===i?" sel":""),v?GLYPH[v[1]]:"");if(v)cell.style.color=v[0]==="w"?"#fff":"#111";if(v&&v[0]==="w")cell.style.textShadow="0 0 3px #000";
+cell.onclick=function(){if(!me||s.winner||s.turn!==me)return;
+if(selChess>=0&&selChess!==i){var from=selChess;if(v&&v[0]===myColor){selChess=i;render();return}
+commit(function(g){var st=g.chess,piece=st.bd[from];if(!piece)return;var captured=st.bd[i];st.bd[i]=(piece[1]==="P"&&(i<8||i>55))?myColor+"Q":piece;st.bd[from]="";st.last=NAMES[me]+" حرّك "+GLYPH[piece[1]];if(captured&&captured[1]==="K")st.winner=me;else st.turn=OTHER[me]});selChess=-1;return}
+if(v&&v[0]===myColor){selChess=i;render()}};grid.appendChild(cell)});
+p.appendChild(grid);p.appendChild(el("div","center","اختار قطعتك وبعدين الخانة اللي هتروحها (حركة حرة، وأكل الملك يكسب)"));
+p.appendChild(newBtn("دور جديد",function(){selChess=-1;commit(function(g){g.chess=chessBoard()})}))}
+function renderDom(){var p=panelEls.dom,s=G.dom;p.innerHTML="";if(!me){p.appendChild(el("div","gmsg","اختار أنت مين الأول"));return}
+p.appendChild(el("div","gmsg",s.winner?(s.winner==="draw"?"تعادل!":NAMES[s.winner]+" كسب الدومينو!"):turnMsg(s.turn,null)+" | قطعك "+s[me].length+" | قطع "+NAMES[OTHER[me]]+" "+s[OTHER[me]].length+" | الكومة "+s.bone.length));
+var chain=el("div","domchain");if(!s.chain.length)chain.appendChild(el("span","","لسه مفيش قطع على الأرض"));s.chain.forEach(function(t){chain.appendChild(el("span","domtile",t[0]+" | "+t[1]))});p.appendChild(chain);
+p.appendChild(el("div","center","قطعك:"));var hand=el("div","hand");
+s[me].forEach(function(t,i){var b=el("button","domtile"+(selDom===i?" sel":""),t[0]+" | "+t[1]);b.onclick=function(){selDom=i;render()};hand.appendChild(b)});p.appendChild(hand);
+var row=el("div","center");
+[["العب شمال","L"],["العب يمين","R"],["اسحب من الكومة","draw"],["عدّي الدور","pass"]].forEach(function(x){var b=el("button","gbtn",x[0]);b.style.margin="4px";b.disabled=!!s.winner||s.turn!==me;b.onclick=function(){domAction(x[1])};row.appendChild(b)});
+p.appendChild(row);
+p.appendChild(newBtn("دور جديد",function(){selDom=-1;commit(function(g){g.dom=dominoes()})}))}
+function domAction(act){commit(function(g){var s=g.dom;if(s.winner||s.turn!==me)return;
+if(act==="draw"){if(s.bone.length)s[me].push(s.bone.pop());return}
+if(act==="pass"){s.passes++;if(s.passes>=2){var ph=s.hamza.reduce(function(a,t){return a+t[0]+t[1]},0),po=s.omnia.reduce(function(a,t){return a+t[0]+t[1]},0);s.winner=ph===po?"draw":(ph<po?"hamza":"omnia")}else s.turn=OTHER[me];return}
+if(selDom<0||selDom>=s[me].length)return;var t=s[me][selDom].slice();
+if(!s.chain.length){s.chain.push(t)}
+else if(act==="L"){var left=s.chain[0][0];if(t[1]===left)s.chain.unshift(t);else if(t[0]===left)s.chain.unshift([t[1],t[0]]);else return}
+else{var right=s.chain[s.chain.length-1][1];if(t[0]===right)s.chain.push(t);else if(t[1]===right)s.chain.push([t[1],t[0]]);else return}
+s[me].splice(selDom,1);selDom=-1;s.passes=0;if(!s[me].length)s.winner=me;else s.turn=OTHER[me]})}
+function renderWord(){var p=panelEls.word,s=G.word;p.innerHTML="";if(!me){p.appendChild(el("div","gmsg","اختار أنت مين الأول"));return}
+var guesser=OTHER[s.setter];
+if(!s.word){if(me===s.setter){p.appendChild(el("div","gmsg","اكتب كلمة و"+NAMES[guesser]+" هيخمن حروفها"));var inp=el("input","gin");inp.placeholder="الكلمة";p.appendChild(inp);
+p.appendChild(newBtn("ابدأ",function(){var w=inp.value.trim().replace(/\s+/g,"");if(w.length<2)return;commit(function(g){g.word.word=w;g.word.guessed=[];g.word.winner=null})}))}
+else p.appendChild(el("div","gmsg","مستني "+NAMES[s.setter]+" يختار كلمة"));return}
+var wrong=s.guessed.filter(function(ch){return s.word.indexOf(ch)<0}).length;
+var shown=s.word.split("").map(function(ch){return s.guessed.indexOf(ch)>=0||s.winner?ch:"_"}).join(" ");
+p.appendChild(el("div","wordshow",shown));
+p.appendChild(el("div","gmsg",s.winner?(s.winner===guesser?NAMES[guesser]+" عرف الكلمة وكسب!":NAMES[s.setter]+" كسب! الكلمة كانت: "+s.word):NAMES[guesser]+" بيخمن | غلطات "+wrong+" من 6"));
+if(me===guesser&&!s.winner){var letters=el("div","letters");
+"ابتثجحخدذرزسشصضطظعغفقكلمنهويةؤئءآأإ".split("").forEach(function(ch){var b=el("button","",ch);b.disabled=s.guessed.indexOf(ch)>=0;b.onclick=function(){commit(function(g){var st=g.word;if(st.guessed.indexOf(ch)>=0)return;st.guessed.push(ch);var w=st.guessed.filter(function(x){return st.word.indexOf(x)<0}).length;if(st.word.split("").every(function(x){return st.guessed.indexOf(x)>=0}))st.winner=guesser;else if(w>=6)st.winner=st.setter})};letters.appendChild(b)});
+p.appendChild(letters)}
+p.appendChild(newBtn("دور جديد وتبديل الأدوار",function(){commit(function(g){g.word={setter:OTHER[g.word.setter],word:"",guessed:[],winner:null}})}))}
+function renderQuiz(){var p=panelEls.quiz,s=G.quiz;p.innerHTML="";var q=QUESTIONS[s.i%QUESTIONS.length];
+p.appendChild(el("div","gmsg","سؤال "+((s.i%QUESTIONS.length)+1)+" | حمزة "+s.score.hamza+" - أمنية "+s.score.omnia));
+p.appendChild(el("div","gmsg",q[0]));
+var both=s.choice.hamza!=null&&s.choice.omnia!=null;
+var box=el("div","choices");
+q[1].forEach(function(opt,i){var label=opt;if(both){if(i===q[2])label+=" ✓";var who=[];if(s.choice.hamza===i)who.push("حمزة");if(s.choice.omnia===i)who.push("أمنية");if(who.length)label+=" ("+who.join(" و")+")"}
+var b=el("button",me&&s.choice[me]===i?"picked":"",label);b.disabled=!me||both||s.choice[me]!=null;
+b.onclick=function(){commit(function(g){var st=g.quiz;st.choice[me]=i;if(st.choice.hamza!=null&&st.choice.omnia!=null){if(st.choice.hamza===q[2])st.score.hamza++;if(st.choice.omnia===q[2])st.score.omnia++}})};box.appendChild(b)});
+p.appendChild(box);
+if(!both)p.appendChild(el("div","center",me&&s.choice[me]!=null?"اخترت، مستني "+NAMES[OTHER[me]]:"اختار إجابتك، ومحدش هيشوف اختيار التاني لحد ما الاتنين يختاروا"));
+else p.appendChild(newBtn("السؤال اللي بعده",function(){commit(function(g){g.quiz.i++;g.quiz.choice={hamza:null,omnia:null}})}))}
+function renderRPS(){var p=panelEls.rps,s=G.rps;p.innerHTML="";var names={rock:"حجرة 🪨",paper:"ورقة 📄",scissors:"مقص ✂️"};
+var both=s.choice.hamza&&s.choice.omnia;
+p.appendChild(el("div","gmsg","جولة "+s.round+" | حمزة "+s.score.hamza+" - أمنية "+s.score.omnia));
+if(both){var h=s.choice.hamza,o=s.choice.omnia,w=h===o?null:((h==="rock"&&o==="scissors")||(h==="paper"&&o==="rock")||(h==="scissors"&&o==="paper")?"hamza":"omnia");
+p.appendChild(el("div","gmsg","حمزة: "+names[h]+" | أمنية: "+names[o]+" | "+(w?NAMES[w]+" كسب الجولة!":"تعادل!")))}
+else p.appendChild(el("div","center",me&&s.choice[me]?"اخترت، مستني "+NAMES[OTHER[me]]:"اختار، واختيارك مخفي لحد ما الاتنين يختاروا"));
+var row=el("div","rps");
+[["rock","🪨"],["paper","📄"],["scissors","✂️"]].forEach(function(x){var b=el("button","",x[1]);b.disabled=!me||both||!!s.choice[me];b.onclick=function(){commit(function(g){var st=g.rps;st.choice[me]=x[0];if(st.choice.hamza&&st.choice.omnia){var hh=st.choice.hamza,oo=st.choice.omnia;if(hh!==oo){var win=(hh==="rock"&&oo==="scissors")||(hh==="paper"&&oo==="rock")||(hh==="scissors"&&oo==="paper")?"hamza":"omnia";st.score[win]++}}})};row.appendChild(b)});
+p.appendChild(row);
+if(both)p.appendChild(newBtn("جولة جديدة",function(){commit(function(g){g.rps.choice={hamza:null,omnia:null};g.rps.round++})}))}
+render();connect();setInterval(render,3000);
+})();
+</script>
+
 </body>
 </html>
