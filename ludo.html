@@ -1628,6 +1628,13 @@ if (LOCAL_MODE){
 .choices button.picked{border-color:var(--teal);background:#d9f2ec}
 .rps{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.rps button{font-size:34px;border-radius:14px;border:2px solid var(--line);background:var(--bg);padding:14px}
 .center{text-align:center}
+.mono-board{display:grid;grid-template-columns:repeat(10,1fr);gap:2px;direction:ltr}
+.msq{border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);font-size:10px;line-height:1.25;padding:2px;min-height:52px;text-align:center;overflow:hidden}
+.msq b{display:block;font-size:10px}.msq .pr{opacity:.75}.msq .own{font-weight:800}
+.mcenter{grid-area:2/2/10/10;display:grid;place-items:center;text-align:center;font-weight:800;font-size:20px;background:var(--card);border-radius:12px;padding:8px}
+.mcard{background:#fff7d6;color:#333;border:2px dashed #c9a227;border-radius:12px;padding:10px;text-align:center;font-weight:700;margin:8px 0}
+.mprops{display:grid;grid-template-columns:1fr 1fr;gap:8px}.mprops div{background:var(--bg);border-radius:10px;padding:8px;font-size:13px}
+.mrow{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:8px 0}
 input.gin{width:100%;padding:12px;font-size:18px;border:2px solid var(--line);border-radius:12px;text-align:center}
 </style>
 <section id="extraGames">
@@ -1665,6 +1672,29 @@ function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(M
 function ships(){var occ={},out=[];[3,2,2].forEach(function(len){while(true){var horiz=Math.random()<.5,r=Math.floor(Math.random()*6),c=Math.floor(Math.random()*6),cells=[],ok=true;for(var k=0;k<len;k++){var rr=horiz?r:r+k,cc=horiz?c+k:c;if(rr>5||cc>5||occ[rr*6+cc]){ok=false;break}cells.push(rr*6+cc)}if(ok){cells.forEach(function(x){occ[x]=1});out=out.concat(cells);break}}});return out}
 function dominoes(){var t=[];for(var a=0;a<=6;a++)for(var b=a;b<=6;b++)t.push([a,b]);t=shuffle(t);return{hamza:t.slice(0,7),omnia:t.slice(7,14),bone:t.slice(14),chain:[],turn:"hamza",passes:0,winner:null}}
 function chessBoard(){var back=["R","N","B","Q","K","B","N","R"],bd=[];for(var i=0;i<64;i++)bd.push("");for(var c=0;c<8;c++){bd[c]="b"+back[c];bd[8+c]="bP";bd[48+c]="wP";bd[56+c]="w"+back[c]}return{bd:bd,turn:"hamza",winner:null,draw:false,check:false,last:"",castle:{wK:true,wQ:true,bK:true,bQ:true},ep:-1}}
+
+var MONO=[
+["ابدأ 🏁","start",0],["دمنهور","brown",60],["حظ 🍀","chance",0],["طنطا","brown",60],["ضريبة دخل","tax",100],["محطة مصر 🚉","station",200],["المنصورة","lightblue",100],["فرصة ⭐","chance",0],["الزقازيق","lightblue",100],["السجن 🔒","jail",0],
+["بنها","lightblue",120],["الإسماعيلية","pink",140],["شركة الكهرباء 💡","utility",150],["بورسعيد","pink",140],["السويس","pink",160],["محطة الجيزة 🚉","station",200],["الفيوم","orange",180],["أسيوط","orange",180],["استراحة ☕","rest",0],
+["المنيا","orange",200],["الأقصر","red",220],["فرصة ⭐","chance",0],["أسوان","red",220],["الغردقة","red",240],["محطة إسكندرية 🚉","station",200],["شرم الشيخ","yellow",260],["الساحل الشمالي","yellow",260],["روح السجن 🚔","gotojail",0],
+["العلمين","yellow",280],["الجيزة","green",300],["شركة المياه 💧","utility",150],["المهندسين","green",300],["الدقي","green",320],["حظ 🍀","chance",0],["الزمالك","darkblue",350],["جاردن سيتي","darkblue",400]];
+var MONO_COLORS={brown:"#8b5a2b",lightblue:"#7ec8e3",pink:"#e58bb1",orange:"#f39c3c",red:"#e05252",yellow:"#f2d13c",green:"#3d9970",darkblue:"#274690",station:"#555",utility:"#9b8ec4"};
+var MONO_CARDS=[
+["كسبت جايزة مسابقة معلومات عامة! خد 100",100,0],["لقيت فلوس في جيب بنطلون قديم، خد 50",50,0],["عيد ميلادك النهارده، البنك بيديك 100 هدية 🎂",100,0],
+["عربيتك عطلت، ادفع 80 تصليح",-80,0],["فاتورة الكهرباء جت عالية، ادفع 60",-60,0],["خالفت المرور، ادفع غرامة 50",-50,0],
+["بعت حاجة قديمة أونلاين، خد 70",70,0],["استثمارك نجح، خد 150",150,0],["دفعت مصاريف مدارس، ادفع 100",-100,0],
+["روح لخانة ابدأ وخد المرتب",0,"start"],["روح السجن على طول 🚔",0,"jail"],["اتحرك 3 خطوات لقدام",0,3],["ارجع خطوتين لورا",0,-2],
+["كل لاعب يديلك 30 هدية",30,"each"],["ادفع لكل لاعب 30",-30,"eachpay"],["خد 200 مكافأة من البنك",200,0],["تصليحات في بيوتك، ادفع 40 عن كل بيت",0,"houses"]];
+function freshMono(){return{pos:{hamza:0,omnia:0},money:{hamza:1500,omnia:1500},owners:Array(36).fill(null),houses:Array(36).fill(0),jail:{hamza:0,omnia:0},turn:"hamza",phase:"roll",dice:null,doubles:0,pending:-1,debt:null,msg:"حمزة يبدأ، ارمي النردين 🎲",card:"",winner:null}}
+function monoGroup(i){var c=MONO[i][1],out=[];MONO.forEach(function(q,j){if(q[1]===c)out.push(j)});return out}
+function monoOwnsGroup(st,pl,i){return monoGroup(i).every(function(j){return st.owners[j]===pl})}
+function monoRent(st,i,diceSum){var q=MONO[i],base=Math.round(q[2]/10);
+ if(q[1]==="station"){var n=monoGroup(i).filter(function(j){return st.owners[j]===st.owners[i]}).length;return 25*Math.pow(2,n-1)}
+ if(q[1]==="utility"){var m=monoGroup(i).filter(function(j){return st.owners[j]===st.owners[i]}).length;return diceSum*(m>=2?10:4)}
+ var h=st.houses[i];if(h>0)return base*[0,5,15,45,80,125][h];
+ return monoOwnsGroup(st,st.owners[i],i)?base*2:base}
+function monoHouseCost(i){return Math.max(50,Math.round(MONO[i][2]/2/10)*10)}
+function monoAssets(st,pl){var v=st.money[pl];MONO.forEach(function(q,i){if(st.owners[i]===pl)v+=Math.floor(q[2]/2)+st.houses[i]*Math.floor(monoHouseCost(i)/2)});return v}
 function fresh(){return{v:0,
 c4:{bd:Array(42).fill(""),turn:"hamza",winner:null,score:{hamza:0,omnia:0}},
 bs:{ships:{hamza:ships(),omnia:ships()},shots:{hamza:[],omnia:[]},turn:"hamza",winner:null},
@@ -1673,7 +1703,8 @@ chess:chessBoard(),
 dom:dominoes(),
 word:{setter:"hamza",word:"",guessed:[],winner:null},
 quiz:{i:0,choice:{hamza:null,omnia:null},score:{hamza:0,omnia:0},done:false},
-rps:{choice:{hamza:null,omnia:null},score:{hamza:0,omnia:0},round:1}
+rps:{choice:{hamza:null,omnia:null},score:{hamza:0,omnia:0},round:1},
+mono:freshMono()
 }}
 var G=fresh();
 try{var saved=JSON.parse(localStorage.getItem("games:"+ROOM)||"null");if(saved&&saved.c4)G=saved}catch(e){}
@@ -1692,11 +1723,11 @@ setInterval(function(){if(ready&&ws&&ws.readyState===1)ws.send(new Uint8Array([0
 function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e}
 function newBtn(label,fn){var b=el("button","gbtn",label);b.onclick=fn;var d=el("div","center");d.appendChild(b);return d}
 function turnMsg(turn,winner){return winner?NAMES[winner]+" كسب!":(me===turn?"دورك يا "+NAMES[me]:"الدور على "+NAMES[turn])}
-var GAMES=[["c4","أربعة في صف"],["bs","حرب السفن"],["mem","الذاكرة"],["chess","شطرنج"],["dom","دومينو"],["word","خمن الكلمة"],["quiz","سؤال وجواب"],["rps","حجرة ورقة مقص"]];
+var GAMES=[["c4","أربعة في صف"],["bs","حرب السفن"],["mem","الذاكرة"],["chess","شطرنج"],["dom","دومينو"],["word","خمن الكلمة"],["quiz","سؤال وجواب"],["rps","حجرة ورقة مقص"],["mono","بنك الحظ"]];
 var tabs=document.getElementById("gtabs"),panels=document.getElementById("gpanels"),panelEls={};
 GAMES.forEach(function(g){var b=el("button","",g[1]);b.onclick=function(){activeGame=g[0];render()};b.dataset.g=g[0];tabs.appendChild(b);var p=el("div","gpanel");panels.appendChild(p);panelEls[g[0]]=p});
 function render(){Array.prototype.forEach.call(tabs.children,function(b){b.className=b.dataset.g===activeGame?"on":""});GAMES.forEach(function(g){panelEls[g[0]].className="gpanel"+(g[0]===activeGame?" show":"")});
-renderC4();renderBS();renderMem();renderChess();renderDom();renderWord();renderQuiz();renderRPS()}
+renderC4();renderBS();renderMem();renderChess();renderDom();renderWord();renderQuiz();renderRPS();renderMono()}
 function renderC4(){var p=panelEls.c4,s=G.c4;p.innerHTML="";p.appendChild(el("div","gmsg",turnMsg(s.turn,s.winner)+" | حمزة "+s.score.hamza+" - أمنية "+s.score.omnia));
 var grid=el("div","ggrid c4");grid.style.gridTemplateColumns="repeat(7,1fr)";
 s.bd.forEach(function(v,i){var c=el("button","gcell "+v,"");c.onclick=function(){if(!me||s.winner||s.turn!==me)return;var col=i%7;commit(function(g){var st=g.c4;for(var r=5;r>=0;r--){if(!st.bd[r*7+col]){st.bd[r*7+col]=me;break}}if(c4Win(st.bd,me)){st.winner=me;st.score[me]++}else if(st.bd.every(function(x){return x}))st.winner="draw";else st.turn=OTHER[me]})};grid.appendChild(c)});
@@ -1847,6 +1878,74 @@ var row=el("div","rps");
 [["rock","🪨"],["paper","📄"],["scissors","✂️"]].forEach(function(x){var b=el("button","",x[1]);b.disabled=!me||both||!!s.choice[me];b.onclick=function(){commit(function(g){var st=g.rps;st.choice[me]=x[0];if(st.choice.hamza&&st.choice.omnia){var hh=st.choice.hamza,oo=st.choice.omnia;if(hh!==oo){var win=(hh==="rock"&&oo==="scissors")||(hh==="paper"&&oo==="rock")||(hh==="scissors"&&oo==="paper")?"hamza":"omnia";st.score[win]++}}})};row.appendChild(b)});
 p.appendChild(row);
 if(both)p.appendChild(newBtn("جولة جديدة",function(){commit(function(g){g.rps.choice={hamza:null,omnia:null};g.rps.round++})}))}
+function renderMono(){var p=panelEls.mono;if(!G.mono)G.mono=freshMono();var s=G.mono;p.innerHTML="";
+ if(!me){p.appendChild(el("div","gmsg","اختار أنت مين الأول"));return}
+ p.appendChild(el("div","gmsg",s.winner?NAMES[s.winner]+" كسب بنك الحظ! 🏆":turnMsg(s.turn,null)));
+ var info=el("div","mprops");
+ ["hamza","omnia"].forEach(function(pl){var props=[];MONO.forEach(function(q,i){if(s.owners[i]===pl)props.push(q[0]+(s.houses[i]===5?" 🏨":s.houses[i]>0?" 🏠×"+s.houses[i]:""))});
+  var d=el("div","",NAMES[pl]+" "+(pl==="hamza"?"⚪":"🟤")+" — 💰 "+s.money[pl]+(s.jail[pl]>0?" — في السجن 🔒":"")+"\n"+(props.length?props.join("، "):"لسه معندوش شوارع"));d.style.whiteSpace="pre-line";info.appendChild(d)});
+ p.appendChild(info);
+ if(s.dice)p.appendChild(el("div","gmsg","🎲 "+s.dice[0]+" + "+s.dice[1]+" = "+(s.dice[0]+s.dice[1])+(s.dice[0]===s.dice[1]?" (دوبل!)":"")));
+ if(s.msg)p.appendChild(el("div","gmsg",s.msg));
+ if(s.card)p.appendChild(el("div","mcard",s.card));
+ var board=el("div","mono-board");
+ var coords=[];for(var i=0;i<36;i++){var r,c;if(i<10){r=10;c=10-i}else if(i<18){r=10-(i-9);c=1}else if(i<28){r=1;c=i-17}else{r=i-26;c=10}coords.push([r,c])}
+ var center=el("div","mcenter","🏦 بنك الحظ");board.appendChild(center);
+ MONO.forEach(function(q,i){var cell=el("div","msq");cell.style.gridRow=coords[i][0];cell.style.gridColumn=coords[i][1];
+  if(MONO_COLORS[q[1]])cell.style.borderTop="8px solid "+MONO_COLORS[q[1]];
+  var own=s.owners[i]?"<span class='own'>"+(s.owners[i]==="hamza"?"⚪ حمزة":"🟤 أمنية")+"</span>":"";
+  var hs=s.houses[i]===5?"🏨":s.houses[i]>0?"🏠×"+s.houses[i]:"";
+  var toks=(s.pos.hamza===i?"⚪":"")+(s.pos.omnia===i?"🟤":"");
+  cell.innerHTML="<b>"+q[0]+"</b>"+(q[2]?"<span class='pr'>"+q[2]+"</span><br>":"")+(own?own+"<br>":"")+(hs?hs+"<br>":"")+"<span style='font-size:15px'>"+toks+"</span>";
+  board.appendChild(cell)});
+ p.appendChild(board);
+ var row=el("div","mrow");p.appendChild(row);
+ function mb(label,fn,dis){var b=el("button","gbtn",label);b.disabled=!!dis;b.onclick=function(){commit(fn)};row.appendChild(b);return b}
+ function endTurn(st){if(st.dice&&st.dice[0]===st.dice[1]&&st.jail[st.turn]===0&&st.doubles<3){st.phase="roll";st.msg=NAMES[st.turn]+" جاب دوبل، يرمي تاني!"}
+  else{st.turn=OTHER[st.turn];st.doubles=0;st.phase="roll";st.msg="الدور على "+NAMES[st.turn]}st.pending=-1;st.card=""}
+ function charge(st,pl,amount,to,why){if(st.money[pl]>=amount){st.money[pl]-=amount;if(to)st.money[to]+=amount;st.msg=why+" ("+amount+")";return true}
+  st.debt={amount:amount,to:to,why:why};st.phase="debt";st.msg=NAMES[pl]+" عليه "+amount+" "+why+" ومش معاه كفاية! يبيع بيوت أو شوارع للبنك بنص التمن";return false}
+ function land(st,pl){var i=st.pos[pl],q=MONO[i],sum=st.dice[0]+st.dice[1];
+  if(q[1]==="start"){st.msg=NAMES[pl]+" وقف على ابدأ وخد المرتب";st.phase="end"}
+  else if(q[1]==="jail"||q[1]==="rest"){st.msg=q[1]==="jail"?NAMES[pl]+" زيارة للسجن بس، مفيش حاجة":NAMES[pl]+" بيستريح ☕";st.phase="end"}
+  else if(q[1]==="gotojail"){st.pos[pl]=9;st.jail[pl]=1;st.msg=NAMES[pl]+" راح السجن 🚔";st.phase="end"}
+  else if(q[1]==="tax"){if(charge(st,pl,q[2],null,"ضريبة"))st.phase="end"}
+  else if(q[1]==="chance"){var card=MONO_CARDS[Math.floor(Math.random()*MONO_CARDS.length)];st.card="🍀 "+card[0];
+   if(card[2]==="start"){st.pos[pl]=0;st.money[pl]+=200;st.msg=NAMES[pl]+" راح ابدأ وخد 200";st.phase="end"}
+   else if(card[2]==="jail"){st.pos[pl]=9;st.jail[pl]=1;st.msg=NAMES[pl]+" راح السجن";st.phase="end"}
+   else if(card[2]==="each"){st.money[OTHER[pl]]-=30;st.money[pl]+=30;st.phase="end"}
+   else if(card[2]==="eachpay"){if(charge(st,pl,30,OTHER[pl],"للاعب التاني"))st.phase="end"}
+   else if(card[2]==="houses"){var nh=0;st.houses.forEach(function(h,j){if(st.owners[j]===pl)nh+=h});if(nh===0){st.msg="معندوش بيوت، مفيش دفع";st.phase="end"}else if(charge(st,pl,nh*40,null,"تصليح بيوت"))st.phase="end"}
+   else if(typeof card[2]==="number"&&card[2]!==0){var np=(st.pos[pl]+card[2]+36)%36;if(card[2]>0&&np<st.pos[pl])st.money[pl]+=200;st.pos[pl]=np;land(st,pl)}
+   else if(card[1]>0){st.money[pl]+=card[1];st.msg=NAMES[pl]+" كسب "+card[1];st.phase="end"}
+   else if(charge(st,pl,-card[1],null,"كارت حظ"))st.phase="end"}
+  else if(!st.owners[i]){st.pending=i;st.phase="buy";st.msg=q[0]+" فاضي بـ"+q[2]+"، تشتريه يا "+NAMES[pl]+"؟"}
+  else if(st.owners[i]===pl){st.msg=NAMES[pl]+" وقف على شارعه "+q[0];st.phase="end"}
+  else{var rent=monoRent(st,i,sum);if(charge(st,pl,rent,st.owners[i],"إيجار "+q[0]+" لـ"+NAMES[st.owners[i]]))st.phase="end"}}
+ function move(st,pl,sum){var np=st.pos[pl]+sum;if(np>=36){st.money[pl]+=200;st.msg=NAMES[pl]+" عدى ابدأ وخد مرتب 200"}st.pos[pl]=np%36;land(st,pl)}
+ var myTurn=s.turn===me&&!s.winner;
+ if(s.phase==="roll"&&myTurn){
+  if(s.jail[me]>0){mb("ادفع 50 واخرج من السجن",function(g){var st=g.mono;if(st.money[me]>=50){st.money[me]-=50;st.jail[me]=0;st.msg=NAMES[me]+" دفع 50 وخرج من السجن، ارمي"}else st.msg="مش معاك 50!"});
+   mb("ارمي وحاول تجيب دوبل 🎲",function(g){var st=g.mono;var d1=1+Math.floor(Math.random()*6),d2=1+Math.floor(Math.random()*6);st.dice=[d1,d2];
+    if(d1===d2){st.jail[me]=0;st.msg=NAMES[me]+" جاب دوبل وخرج من السجن!";move(st,me,d1+d2)}
+    else{st.jail[me]++;if(st.jail[me]>3){if(charge(st,me,50,null,"خروج من السجن")){st.jail[me]=0;move(st,me,d1+d2)}}else{st.msg=NAMES[me]+" لسه في السجن (محاولة "+(st.jail[me]-1)+" من 3)";st.phase="end"}}})}
+  else mb("ارمي النردين 🎲🎲",function(g){var st=g.mono;var d1=1+Math.floor(Math.random()*6),d2=1+Math.floor(Math.random()*6);st.dice=[d1,d2];st.card="";
+   if(d1===d2){st.doubles++;if(st.doubles>=3){st.pos[me]=9;st.jail[me]=1;st.msg="3 دوبل ورا بعض! "+NAMES[me]+" راح السجن 🚔";st.phase="end";return}}
+   move(st,me,d1+d2)})}
+ if(s.phase==="buy"&&myTurn&&s.pending>=0){var q=MONO[s.pending];
+  mb("اشتري "+q[0]+" بـ"+q[2],function(g){var st=g.mono;if(st.money[me]>=q[2]){st.money[me]-=q[2];st.owners[s.pending]=me;st.msg=NAMES[me]+" اشترى "+q[0]+" 🎉"}else st.msg="مش معاك تمنه!";st.phase="end";st.pending=-1},s.money[me]<q[2]);
+  mb("سيبه",function(g){var st=g.mono;st.msg=NAMES[me]+" ساب "+q[0];st.phase="end";st.pending=-1})}
+ if(s.phase==="debt"&&myTurn&&s.debt){
+  MONO.forEach(function(q,i){if(s.owners[i]===me&&s.houses[i]>0)mb("بيع بيت في "+q[0]+" بـ"+Math.floor(monoHouseCost(i)/2),function(g){var st=g.mono;st.houses[i]--;st.money[me]+=Math.floor(monoHouseCost(i)/2);st.msg=NAMES[me]+" باع بيت في "+q[0]})});
+  MONO.forEach(function(q,i){if(s.owners[i]===me&&s.houses[i]===0)mb("بيع "+q[0]+" بـ"+Math.floor(q[2]/2),function(g){var st=g.mono;st.owners[i]=null;st.money[me]+=Math.floor(q[2]/2);st.msg=NAMES[me]+" باع "+q[0]+" للبنك"})});
+  mb("ادفع الدين "+s.debt.amount,function(g){var st=g.mono;st.money[me]-=st.debt.amount;if(st.debt.to)st.money[st.debt.to]+=st.debt.amount;st.msg=NAMES[me]+" دفع الدين";st.debt=null;st.phase="end"},s.money[me]<s.debt.amount);
+  if(monoAssets(s,me)<s.debt.amount)mb("أعلن الإفلاس 🏳️",function(g){var st=g.mono;st.winner=OTHER[me];st.msg=NAMES[me]+" أفلس! "+NAMES[OTHER[me]]+" كسب بنك الحظ 🏆"})}
+ if((s.phase==="end"||s.phase==="roll")&&myTurn){
+  MONO.forEach(function(q,i){if(s.owners[i]===me&&["station","utility"].indexOf(q[1])<0&&monoOwnsGroup(s,me,i)&&s.houses[i]<5)
+   mb((s.houses[i]===4?"ابني فندق 🏨 في ":"ابني بيت 🏠 في ")+q[0]+" بـ"+monoHouseCost(i),function(g){var st=g.mono;if(st.money[me]>=monoHouseCost(i)){st.money[me]-=monoHouseCost(i);st.houses[i]++;st.msg=NAMES[me]+" بنى في "+q[0]+(st.houses[i]===5?" فندق 🏨":" بيت 🏠")}else st.msg="مش معاك تمن البناء!"},s.money[me]<monoHouseCost(i))})}
+ if(s.phase==="end"&&myTurn)mb("خلصت دوري",function(g){endTurn(g.mono)});
+ p.appendChild(newBtn("دور بنك حظ جديد",function(){commit(function(g){g.mono=freshMono()})}))}
+
 render();connect();setInterval(render,3000);
 })();
 </script>
