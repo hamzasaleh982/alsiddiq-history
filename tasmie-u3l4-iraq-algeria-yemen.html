@@ -66,6 +66,7 @@ function renderMcq(){
 }
 function renderEssay(){
   let html='<div class="card"><div class="score">'+mcqScore+' من '+MCQ.length+'</div><p class="note">دي درجة الجزء الاختياري.</p></div>';
+  if(window.__wrongDetails&&window.__wrongDetails.length){html+='<div class="card"><div class="q">أسئلتك الخاطئة في الاختياري:</div>';window.__wrongDetails.forEach(function(w){html+='<p><strong>س'+w.n+'- '+w.q+'</strong><br>إجابتك: '+w.chosen+'<br>الإجابة الصحيحة: '+w.correct+'</p>';});html+='</div>';}else{html+='<div class="card"><p class="note">مفيش أخطاء في الاختياري، أحسنت.</p></div>';}
   html+='<div class="card"><div class="q">الجزء الثاني: المقالي:</div></div>';
   ESSAY.forEach((e,i)=>{html+='<div class="card"><div class="q">'+(i+1)+'- '+e+'</div><textarea id="essay'+i+'" placeholder="اكتب إجابتك هنا"></textarea></div>';});
   html+='<button type="submit" id="submitBtn">تسليم المقالي</button>';
@@ -85,7 +86,7 @@ form.addEventListener('submit',function(ev){
     MCQ.forEach((m,i)=>{
       const sel=document.querySelector('input[name=q'+i+']:checked');
       const v=sel?parseInt(sel.value):-1;
-      if(v===m.a)mcqScore++;else wrongList.push('س'+(i+1));
+      if(v===m.a)mcqScore++;else{wrongList.push('س'+(i+1));(window.__wrongDetails=window.__wrongDetails||[]).push({n:i+1,q:m.q,chosen:(v>=0?m.o[v]:'لم يجب'),correct:m.o[m.a]});}
     });
     stage='essay'; renderEssay(); return;
   }
