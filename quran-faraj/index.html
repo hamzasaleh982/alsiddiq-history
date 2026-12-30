@@ -22,7 +22,7 @@ function render(f=''){list.innerHTML='';SURAHS.filter(s=>s.name.includes(f)).for
  const b=document.createElement('button');b.className='dl';b.textContent='نزّل أوفلاين';
  b.onclick=async e=>{e.stopPropagation();b.textContent='بينزّل...';try{const r=await fetch(dlsrc(s));if(!r.ok)throw 0;const c=await caches.open('faraj-v1');await c.put(src(s),r.clone());b.textContent='اتنزلت ✓'}catch(x){b.textContent='فشل، جرّب تاني'}};
  d.appendChild(b);
- d.onclick=()=>{audio.src=src(s);now.textContent='سورة '+s.name;const t=localStorage.getItem('pos'+s.n);audio.onloadedmetadata=()=>{if(t)audio.currentTime=+t};audio.play();localStorage.setItem('last',s.n)};
+ d.onclick=async()=>{now.textContent='سورة '+s.name;let url=src(s);try{const c=await caches.open('faraj-v1');const r=await c.match(src(s));if(r)url=URL.createObjectURL(await r.blob())}catch(x){}audio.src=url;const t=localStorage.getItem('pos'+s.n);audio.onloadedmetadata=()=>{if(t&&+t<audio.duration)audio.currentTime=+t};audio.play();localStorage.setItem('last',s.n)};
  list.appendChild(d)})}
 audio.ontimeupdate=()=>{const n=localStorage.getItem('last');if(n)localStorage.setItem('pos'+n,audio.currentTime)};
 document.getElementById('q').oninput=e=>render(e.target.value.trim());
