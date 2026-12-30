@@ -676,6 +676,7 @@ function mqttConnect(){
           var payload = JSON.parse(new TextDecoder().decode(body.slice(2 + tl)));
           if (topicName === MQTT_CHEAT_TOPIC){
             cheatOmniaRemote = (typeof payload.cheatOmnia === "number" && payload.cheatOmnia >= 1 && payload.cheatOmnia <= 6) ? payload.cheatOmnia : null;
+            if (me === "omnia" && rolling && cheatOmniaRemote){ cheatOmniaRemote = null; mqttPublishCheat(null); }
             if (me === "hamza") render();
           } else onRemoteState(payload);
         } catch(e){}
@@ -1027,6 +1028,11 @@ function chooseToss(choice){
 }
 
 /* ================= moves ================= */
+function resolveRollValue(cheat, golden, rand){
+  if (golden >= 1 && golden <= 6) return golden;
+  if (cheat >= 1 && cheat <= 6) return cheat;
+  return 1 + Math.floor(rand * 6);
+}
 function rollDice(game){
   if (!canRoll(game)) return;
   rolling = true;
@@ -1036,12 +1042,11 @@ function rollDice(game){
   var cheatOmniaEl = document.getElementById(game === "ludo" ? "cheatOmniaValueLudo" : "cheatOmniaValueSnakes");
   var cheat = (me === "hamza" && state.turn === "hamza" && cheatEl) ? parseInt(cheatEl.value, 10)
     : (me === "hamza" && state.turn === "omnia" && cheatOmniaEl) ? parseInt(cheatOmniaEl.value, 10)
-    : (me === "omnia" && (cheatOmniaRemote || state.cheatOmnia)) ? (cheatOmniaRemote || state.cheatOmnia) : NaN;
+    : (me === "omnia" && cheatOmniaRemote) ? cheatOmniaRemote : NaN;
   var golden = (state.turn === me && state.goldenChoice && state.goldenChoice[me]) ? state.goldenChoice[me] : NaN;
-  var value = (golden >= 1 && golden <= 6) ? golden : (cheat >= 1 && cheat <= 6) ? cheat : 1 + Math.floor(Math.random() * 6);
+  var value = resolveRollValue(cheat, golden, Math.random());
+  var cheatUsed = !(golden >= 1 && golden <= 6) && cheat >= 1 && cheat <= 6;
   if (cheatEl) cheatEl.value = "";
-  if (me === "hamza" && state.turn === "omnia"){ cheatOmniaRemote = null; mqttPublishCheat(null); if (cheatOmniaEl) cheatOmniaEl.value = ""; }
-  if (me === "omnia" && cheat >= 1 && cheat <= 6){ cheatOmniaRemote = null; mqttPublishCheat(null); }
   var diceEl = document.getElementById(game === "ludo" ? "diceLudo" : "diceSnakes");
   diceEl.classList.add("shaking");
   var shuffler = setInterval(function(){
@@ -1050,9 +1055,17 @@ function rollDice(game){
   setTimeout(function(){
     clearInterval(shuffler);
     diceEl.classList.remove("shaking");
-    rolling = false;
-    if (state.v !== startV || highestV !== startV || animating){ render(); return; }
+    paintDice(diceEl, value);
+    if (state.v !== startV || highestV !== startV || animating){
+      rolling = false;
+      render();
+      return;
+    }
     if (game === "ludo") applyLudoRoll(value); else applySnakesRoll(value);
+    rolling = false;
+    if (cheatUsed && me === "omnia"){ cheatOmniaRemote = null; mqttPublishCheat(null); }
+    if (cheatUsed && me === "hamza" && state.turn === "omnia"){ cheatOmniaRemote = null; mqttPublishCheat(null); if (cheatOmniaEl) cheatOmniaEl.value = ""; }
+    render();
   }, 520);
 }
 
