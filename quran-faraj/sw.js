@@ -1,3 +1,3 @@
-self.addEventListener('install',e=>{e.waitUntil(caches.open('faraj-v9').then(c=>c.addAll(['./','index.html','manifest.json','icon192.png','icon512.png'])));self.skipWaiting()});
-self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!=='faraj-v9'&&k!=='faraj-v1').map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
+self.addEventListener('install',e=>{e.waitUntil(caches.open('faraj-v10').then(c=>c.addAll(['./','index.html','manifest.json','icon192.png','icon512.png'])));self.skipWaiting()});
+self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!=='faraj-v10'&&k!=='faraj-v1').map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(u.hostname.includes('drive.usercontent'))return;if(e.request.mode==='navigate'||u.pathname.endsWith('index.html')||u.pathname.endsWith('manifest.json')){e.respondWith(fetch(e.request).catch(()=>caches.match(e.request)));return}e.respondWith(caches.match(e.request).then(r=>r||fetch(e.request)))});
