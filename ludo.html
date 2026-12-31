@@ -1652,7 +1652,7 @@ if (LOCAL_MODE){
 .letters button{width:42px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-weight:700}
 .wordshow{text-align:center;font-size:34px;letter-spacing:6px;font-weight:700}
 .choices{display:grid;gap:8px}.choices button{border:2px solid var(--line);background:var(--bg);color:var(--ink);border-radius:12px;padding:12px;font-weight:700}
-.choices button.picked{border-color:var(--teal);background:#d9f2ec}
+.choices button.picked{border-color:var(--teal);background:#d9f2ec}.choices button.correct{border-color:#22c55e;background:#14532d;color:#fff}.choices button.wrong{border-color:#ef4444;background:#7f1d1d;color:#fff}
 .rps{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.rps button{font-size:34px;border-radius:14px;border:2px solid var(--line);background:var(--bg);padding:14px}
 .center{text-align:center}
 .mono-board{display:grid;grid-template-columns:repeat(10,1fr);gap:2px;direction:ltr}
@@ -1944,10 +1944,11 @@ p.appendChild(el("div","gmsg",q[0]));
 var both=s.choice.hamza!=null&&s.choice.omnia!=null;
 var box=el("div","choices");
 q[1].forEach(function(opt,i){var label=opt;if(both){if(i===q[2])label+=" ✓";var who=[];if(s.choice.hamza===i)who.push("حمزة");if(s.choice.omnia===i)who.push("أمنية");if(who.length)label+=" ("+who.join(" و")+")"}
-var b=el("button",me&&s.choice[me]===i?"picked":"",label);b.disabled=!me||both||s.choice[me]!=null;
+var cls="";if(both&&i===q[2])cls="correct";else if(both&&me&&s.choice[me]===i)cls="wrong";else if(me&&s.choice[me]===i)cls="picked";var b=el("button",cls,label);b.disabled=!me||both||s.choice[me]!=null;
 b.onclick=function(){commit(function(g){var st=g.quiz;st.choice[me]=i;if(st.choice.hamza!=null&&st.choice.omnia!=null){if(st.choice.hamza===q[2])st.score.hamza++;if(st.choice.omnia===q[2])st.score.omnia++}})};box.appendChild(b)});
 p.appendChild(box);
-if(!both)p.appendChild(el("div","center",me&&s.choice[me]!=null?"اخترت، مستني "+NAMES[OTHER[me]]:"اختار إجابتك، ومحدش هيشوف اختيار التاني لحد ما الاتنين يختاروا"));
+if(!both){p.appendChild(el("div","center",me&&s.choice[me]!=null?"اخترت، مستني "+NAMES[OTHER[me]]:"اختار إجابتك، ومحدش هيشوف اختيار التاني لحد ما الاتنين يختاروا"));
+if(me&&s.choice[me]!=null&&s.i<9)p.appendChild(newBtn("السؤال اللي بعده",function(){commit(function(g){g.quiz.i++;g.quiz.choice={hamza:null,omnia:null}})}))}
 else if(s.i>=9)p.appendChild(newBtn("شوف النتيجة",function(){commit(function(g){g.quiz.done=true})}));
 else p.appendChild(newBtn("السؤال اللي بعده",function(){commit(function(g){g.quiz.i++;g.quiz.choice={hamza:null,omnia:null}})}))}
 function renderRPS(){var p=panelEls.rps,s=G.rps;p.innerHTML="";var names={rock:"حجرة 🪨",paper:"ورقة 📄",scissors:"مقص ✂️"};
