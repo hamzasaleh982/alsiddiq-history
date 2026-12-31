@@ -1770,7 +1770,7 @@ chess:chessBoard(),
 dom:dominoes(),
 word:{setter:"hamza",word:"",hint:"",guessed:[],winner:null},
 quiz:{i:0,order:null,choice:{hamza:null,omnia:null},score:{hamza:0,omnia:0},done:false},
-rps:{choice:{hamza:null,omnia:null},score:{hamza:0,omnia:0},round:1},
+rps:{choice:{hamza:null,omnia:null},wins:{hamza:0,omnia:0},points:{hamza:0,omnia:0},round:1},
 mono:freshMono()
 }}
 var G=fresh();
@@ -1951,16 +1951,21 @@ if(!both){p.appendChild(el("div","center",me&&s.choice[me]!=null?"اخترت، �
 if(me&&s.choice[me]!=null&&s.i<9)p.appendChild(newBtn("السؤال اللي بعده",function(){commit(function(g){g.quiz.i++;g.quiz.choice={hamza:null,omnia:null}})}))}
 else if(s.i>=9)p.appendChild(newBtn("شوف النتيجة",function(){commit(function(g){g.quiz.done=true})}));
 else p.appendChild(newBtn("السؤال اللي بعده",function(){commit(function(g){g.quiz.i++;g.quiz.choice={hamza:null,omnia:null}})}))}
-function renderRPS(){var p=panelEls.rps,s=G.rps;p.innerHTML="";var names={rock:"حجرة 🪨",paper:"ورقة 📄",scissors:"مقص ✂️"};
+function renderRPS(){var p=panelEls.rps,s=G.rps;if(!s.wins){s.wins={hamza:0,omnia:0};s.points=s.score||{hamza:0,omnia:0}}
+p.innerHTML="";var names={rock:"حجرة 🪨",paper:"ورقة 📄",scissors:"مقص ✂️"};
 var both=s.choice.hamza&&s.choice.omnia;
-p.appendChild(el("div","gmsg","جولة "+s.round+" | حمزة "+s.score.hamza+" - أمنية "+s.score.omnia));
-if(both){var h=s.choice.hamza,o=s.choice.omnia,w=h===o?null:((h==="rock"&&o==="scissors")||(h==="paper"&&o==="rock")||(h==="scissors"&&o==="paper")?"hamza":"omnia");
-p.appendChild(el("div","gmsg","حمزة: "+names[h]+" | أمنية: "+names[o]+" | "+(w?NAMES[w]+" كسب الجولة!":"تعادل!")))}
+var matchWinner=s.wins.hamza>=3?"hamza":(s.wins.omnia>=3?"omnia":null);
+p.appendChild(el("div","gmsg","النقط: حمزة "+s.points.hamza+" - أمنية "+s.points.omnia));
+p.appendChild(el("div","gmsg","الدور ده: حمزة كسب "+s.wins.hamza+" من 3 | أمنية كسبت "+s.wins.omnia+" من 3"));
+if(matchWinner)p.appendChild(el("div","gmsg",NAMES[matchWinner]+" كسب 3 مرات وخد نقطة!"));
+else if(both){var h=s.choice.hamza,o=s.choice.omnia,w=h===o?null:((h==="rock"&&o==="scissors")||(h==="paper"&&o==="rock")||(h==="scissors"&&o==="paper")?"hamza":"omnia");
+p.appendChild(el("div","gmsg","حمزة: "+names[h]+" | أمنية: "+names[o]+" | "+(w?NAMES[w]+" كسب المرة دي!":"تعادل!")))}
 else p.appendChild(el("div","center",me&&s.choice[me]?"اخترت، مستني "+NAMES[OTHER[me]]:"اختار، واختيارك مخفي لحد ما الاتنين يختاروا"));
 var row=el("div","rps");
-[["rock","🪨"],["paper","📄"],["scissors","✂️"]].forEach(function(x){var b=el("button","",x[1]);b.disabled=!me||both||!!s.choice[me];b.onclick=function(){commit(function(g){var st=g.rps;st.choice[me]=x[0];if(st.choice.hamza&&st.choice.omnia){var hh=st.choice.hamza,oo=st.choice.omnia;if(hh!==oo){var win=(hh==="rock"&&oo==="scissors")||(hh==="paper"&&oo==="rock")||(hh==="scissors"&&oo==="paper")?"hamza":"omnia";st.score[win]++}}})};row.appendChild(b)});
+[["rock","🪨"],["paper","📄"],["scissors","✂️"]].forEach(function(x){var b=el("button","",x[1]);b.disabled=!me||both||!!s.choice[me]||!!matchWinner;b.onclick=function(){commit(function(g){var st=g.rps;if(!st.wins){st.wins={hamza:0,omnia:0};st.points=st.score||{hamza:0,omnia:0}}st.choice[me]=x[0];if(st.choice.hamza&&st.choice.omnia){var hh=st.choice.hamza,oo=st.choice.omnia;if(hh!==oo){var win=(hh==="rock"&&oo==="scissors")||(hh==="paper"&&oo==="rock")||(hh==="scissors"&&oo==="paper")?"hamza":"omnia";st.wins[win]++;if(st.wins[win]>=3)st.points[win]++}}})};row.appendChild(b)});
 p.appendChild(row);
-if(both)p.appendChild(newBtn("جولة جديدة",function(){commit(function(g){g.rps.choice={hamza:null,omnia:null};g.rps.round++})}))}
+if(matchWinner)p.appendChild(newBtn("دور جديد",function(){commit(function(g){g.rps.choice={hamza:null,omnia:null};g.rps.wins={hamza:0,omnia:0};g.rps.round++})}));
+else if(both)p.appendChild(newBtn("المرة اللي بعدها",function(){commit(function(g){g.rps.choice={hamza:null,omnia:null};g.rps.round++})}))}
 function renderMono(){var p=panelEls.mono;if(!G.mono)G.mono=freshMono();var s=G.mono;p.innerHTML="";
  if(!me){p.appendChild(el("div","gmsg","اختار أنت مين الأول"));return}
  p.appendChild(el("div","gmsg",s.winner?NAMES[s.winner]+" كسب بنك الحظ! 🏆":turnMsg(s.turn,null)));
