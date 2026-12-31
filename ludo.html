@@ -1768,7 +1768,7 @@ bs:{ships:{hamza:ships(),omnia:ships()},shots:{hamza:[],omnia:[]},turn:"hamza",w
 mem:{cards:shuffle(["🍎","🍌","🍇","🍓","🍊","🍉","🍎","🍌","🍇","🍓","🍊","🍉"]),open:[],matched:[],turn:"hamza",score:{hamza:0,omnia:0}},
 chess:chessBoard(),
 dom:dominoes(),
-word:{setter:"hamza",word:"",guessed:[],winner:null},
+word:{setter:"hamza",word:"",hint:"",guessed:[],winner:null},
 quiz:{i:0,order:null,choice:{hamza:null,omnia:null},score:{hamza:0,omnia:0},done:false},
 rps:{choice:{hamza:null,omnia:null},score:{hamza:0,omnia:0},round:1},
 mono:freshMono()
@@ -1916,21 +1916,21 @@ if(!s.chain.length){s.chain.push(t)}
 else if(act==="L"){var left=s.chain[0][0];if(t[1]===left)s.chain.unshift(t);else if(t[0]===left)s.chain.unshift([t[1],t[0]]);else return}
 else{var right=s.chain[s.chain.length-1][1];if(t[0]===right)s.chain.push(t);else if(t[1]===right)s.chain.push([t[1],t[0]]);else return}
 s[me].splice(selDom,1);selDom=-1;s.passes=0;if(!s[me].length)s.winner=me;else s.turn=OTHER[me]})}
-function renderWord(){var p=panelEls.word,s=G.word;var oldInp=p.querySelector("input.gin");if(oldInp&&document.activeElement===oldInp&&!s.word)return;p.innerHTML="";if(!me){p.appendChild(el("div","gmsg","اختار أنت مين الأول"));return}
+function renderWord(){var p=panelEls.word,s=G.word;var oldInp=p.querySelector("input.gin");if(oldInp&&p.contains(document.activeElement)&&document.activeElement.tagName==="INPUT"&&!s.word)return;p.innerHTML="";if(!me){p.appendChild(el("div","gmsg","اختار أنت مين الأول"));return}
 var guesser=OTHER[s.setter];
-if(!s.word){if(me===s.setter){p.appendChild(el("div","gmsg","اكتب كلمة و"+NAMES[guesser]+" هيخمن حروفها"));var inp=el("input","gin");inp.placeholder="الكلمة";inp.value=window._wordDraft||"";inp.oninput=inp.onkeyup=inp.onchange=function(){window._wordDraft=inp.value};p.appendChild(inp);
-var startWord=function(){var w=inp.value.trim().replace(/\s+/g,"");if(w.length<2){inp.placeholder="اكتب كلمة من حرفين على الأقل";inp.focus();return}window._wordDraft="";commit(function(g){g.word.word=w;g.word.guessed=[];g.word.winner=null})};
+if(!s.word){if(me===s.setter){p.appendChild(el("div","gmsg","اكتب كلمة و"+NAMES[guesser]+" هيخمن حروفها"));var inp=el("input","gin");inp.placeholder="الكلمة";inp.value=window._wordDraft||"";inp.oninput=inp.onkeyup=inp.onchange=function(){window._wordDraft=inp.value};p.appendChild(inp);var hintInp=el("input","gin");hintInp.placeholder="تلميح (اختياري)";hintInp.value=window._hintDraft||"";hintInp.oninput=hintInp.onkeyup=hintInp.onchange=function(){window._hintDraft=hintInp.value};p.appendChild(hintInp);
+var startWord=function(){var w=inp.value.trim().replace(/\s+/g,"");if(w.length<2){inp.placeholder="اكتب كلمة من حرفين على الأقل";inp.focus();return}window._wordDraft="";var h=hintInp.value.trim();window._hintDraft="";commit(function(g){g.word.word=w;g.word.hint=h;g.word.guessed=[];g.word.winner=null})};
 inp.onkeydown=function(e){if(e.key==="Enter")startWord()};
 p.appendChild(newBtn("ابدأ",startWord))}
 else p.appendChild(el("div","gmsg","مستني "+NAMES[s.setter]+" يختار كلمة"));return}
 var wrong=s.guessed.filter(function(ch){return s.word.indexOf(ch)<0}).length;
 var shown=s.word.split("").map(function(ch){return s.guessed.indexOf(ch)>=0||s.winner?ch:"_"}).join(" ");
-p.appendChild(el("div","wordshow",shown));
+p.appendChild(el("div","wordshow",shown));if(s.hint)p.appendChild(el("div","gmsg","تلميح: "+s.hint));p.appendChild(el("div","gmsg","الكلمة "+s.word.length+" حروف"));
 p.appendChild(el("div","gmsg",s.winner?(s.winner===guesser?NAMES[guesser]+" عرف الكلمة وكسب!":NAMES[s.setter]+" كسب! الكلمة كانت: "+s.word):NAMES[guesser]+" بيخمن | غلطات "+wrong+" من 6"));
 if(me===guesser&&!s.winner){var letters=el("div","letters");
 "ابتثجحخدذرزسشصضطظعغفقكلمنهويةؤئءآأإ".split("").forEach(function(ch){var b=el("button","",ch);b.disabled=s.guessed.indexOf(ch)>=0;b.onclick=function(){commit(function(g){var st=g.word;if(st.guessed.indexOf(ch)>=0)return;st.guessed.push(ch);var w=st.guessed.filter(function(x){return st.word.indexOf(x)<0}).length;if(st.word.split("").every(function(x){return st.guessed.indexOf(x)>=0}))st.winner=guesser;else if(w>=6)st.winner=st.setter})};letters.appendChild(b)});
 p.appendChild(letters)}
-p.appendChild(newBtn("دور جديد وتبديل الأدوار",function(){commit(function(g){g.word={setter:OTHER[g.word.setter],word:"",guessed:[],winner:null}})}))}
+p.appendChild(newBtn("دور جديد وتبديل الأدوار",function(){commit(function(g){g.word={setter:OTHER[g.word.setter],word:"",hint:"",guessed:[],winner:null}})}))}
 function quizOrder(){var idx=QUESTIONS.map(function(_,i){return i});return shuffle(idx).slice(0,10)}
 function renderQuiz(){var p=panelEls.quiz,s=G.quiz;
 if(!s.order||s.order.length!==10){s.order=quizOrder();s.i=0;s.choice={hamza:null,omnia:null};s.score={hamza:0,omnia:0};s.done=false}
