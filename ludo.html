@@ -1916,9 +1916,9 @@ if(!s.chain.length){s.chain.push(t)}
 else if(act==="L"){var left=s.chain[0][0];if(t[1]===left)s.chain.unshift(t);else if(t[0]===left)s.chain.unshift([t[1],t[0]]);else return}
 else{var right=s.chain[s.chain.length-1][1];if(t[0]===right)s.chain.push(t);else if(t[1]===right)s.chain.push([t[1],t[0]]);else return}
 s[me].splice(selDom,1);selDom=-1;s.passes=0;if(!s[me].length)s.winner=me;else s.turn=OTHER[me]})}
-function renderWord(){var p=panelEls.word,s=G.word;p.innerHTML="";if(!me){p.appendChild(el("div","gmsg","اختار أنت مين الأول"));return}
+function renderWord(){var p=panelEls.word,s=G.word;var oldInp=p.querySelector("input.gin");if(oldInp&&document.activeElement===oldInp&&!s.word)return;p.innerHTML="";if(!me){p.appendChild(el("div","gmsg","اختار أنت مين الأول"));return}
 var guesser=OTHER[s.setter];
-if(!s.word){if(me===s.setter){p.appendChild(el("div","gmsg","اكتب كلمة و"+NAMES[guesser]+" هيخمن حروفها"));var inp=el("input","gin");inp.placeholder="الكلمة";inp.value=window._wordDraft||"";inp.oninput=function(){window._wordDraft=inp.value};p.appendChild(inp);
+if(!s.word){if(me===s.setter){p.appendChild(el("div","gmsg","اكتب كلمة و"+NAMES[guesser]+" هيخمن حروفها"));var inp=el("input","gin");inp.placeholder="الكلمة";inp.value=window._wordDraft||"";inp.oninput=inp.onkeyup=inp.onchange=function(){window._wordDraft=inp.value};p.appendChild(inp);
 var startWord=function(){var w=inp.value.trim().replace(/\s+/g,"");if(w.length<2){inp.placeholder="اكتب كلمة من حرفين على الأقل";inp.focus();return}window._wordDraft="";commit(function(g){g.word.word=w;g.word.guessed=[];g.word.winner=null})};
 inp.onkeydown=function(e){if(e.key==="Enter")startWord()};
 p.appendChild(newBtn("ابدأ",startWord))}
