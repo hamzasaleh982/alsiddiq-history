@@ -29,7 +29,7 @@ const L={x:0,y:0,vx:0,vy:0,lit:0,scale:1};
 function placeLantern(){L.x=W/2;L.y=H*.62;}
 placeLantern();
 let dragging=false,lastX=0,lastY=0,moved=0,litAt=0;
-const lanterns=[];let textPoints=[],gatherAt=0;
+const lanterns=[];let textPoints=[];
 
 function setHint(s){hint.style.opacity=0;setTimeout(()=>{hint.textContent=s;hint.style.opacity=1;},250);}
 
@@ -52,17 +52,23 @@ function release(){state=2;t0=performance.now();L.vy=-1.2;setHint('بيطير…
  setTimeout(()=>{if(state===2){state=3;spawnSwarm();setHint('');}},2600);}
 
 function spawnSwarm(){
- const N=Math.min(420,Math.max(260,Math.floor(W*H/2600)));
- for(let i=0;i<N;i++)lanterns.push({x:Math.random()*W,y:H+40+Math.random()*H*1.4,
-  vx:(Math.random()-.5)*.35,vy:-(0.7+Math.random()*1.5),s:.35+Math.random()*.75,
-  ph:Math.random()*6.28,tx:0,ty:0});
  buildTextPoints();
- setTimeout(()=>{state=4;gatherAt=performance.now();
-   // assign each lantern a text point (cycle if more lanterns than points -> extra drift around)
-   lanterns.forEach((l,i)=>{if(i<textPoints.length){const p=textPoints[i];
-     l.tx=p.x;l.ty=p.y;l.extra=false;}
-    else{l.extra=true;l.tx=l.x+(Math.random()-.5)*W*.6;l.ty=-120-Math.random()*160;}});
- },6500);
+ const total=textPoints.length;
+ // كل فانوس حرف: يبدأ من تحت في وقت ومكان مختلف، وينجذب تدريجياً
+ // لنقطة حرف واحدة أثناء صعوده، فتتكون الحروف واحدة واحدة
+ textPoints.forEach((pt,i)=>{
+  const sx=Math.random()*W, sy=H+50+Math.random()*H*.25;
+  lanterns.push({sx,sy,x:sx,y:sy,tx:pt.x,ty:pt.y,
+   cx:sx+(pt.x-sx)*.15+(Math.random()-.5)*W*.35,
+   cy:pt.y+H*(.30+Math.random()*.25),
+   delay:(i/total)*5000+Math.random()*600,
+   dur:3800+Math.random()*1400,
+   s:.55+Math.random()*.55,ph:Math.random()*6.28,extra:false,born:performance.now()});
+ });
+ // فوانيس زيادة للجو العام: تطلع وتختفي فوق
+ for(let i=0;i<70;i++)lanterns.push({x:Math.random()*W,y:H+50+Math.random()*H*1.2,
+  vx:(Math.random()-.5)*.35,vy:-(0.7+Math.random()*1.4),s:.35+Math.random()*.7,
+  ph:Math.random()*6.28,extra:true,born:performance.now()});
 }
 function buildTextPoints(){
  const off=document.createElement('canvas');off.width=W;off.height=H;
@@ -77,12 +83,8 @@ function buildTextPoints(){
  const step=Math.max(6,Math.floor(fs/13));
  for(let y=0;y<H;y+=step)for(let x=0;x<W;x+=step)
    if(img[(y*W+x)*4+3]>120)pts.push({x,y});
- // shuffle
  for(let i=pts.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[pts[i],pts[j]]=[pts[j],pts[i]];}
  textPoints=pts.length?pts:[{x:W/2,y:H*.42}];
- // match lantern count roughly to points for a clean shape
- while(lanterns.length<textPoints.length&&lanterns.length<650)
-   lanterns.push({x:Math.random()*W,y:H+40+Math.random()*H*.6,vx:0,vy:-(1+Math.random()),s:.4+Math.random()*.6,ph:Math.random()*6.28,tx:0,ty:0});
 }
 
 function drawLantern(x,y,s,lit,t,ph,glow=1){
@@ -175,17 +177,26 @@ function frame(now){
    // hero lantern drifts up-left and shrinks into the swarm
    L.y-=dt*.03;L.x+=Math.sin(t*.001)*.4;L.scale=Math.max(.4,L.scale-dt*.0001);}
  drawScene(t);
- // swarm lanterns
+ // swarm lanterns: تنجذب لنقط الحروف أثناء الصعود، واحدة واحدة
  for(const l of lanterns){
-  if(state===3){l.x+=l.vx+Math.sin(t*.001+l.ph)*.35;l.y+=l.vy*dt/16;
-    if(l.y<-60){l.y=H+60;l.x=Math.random()*W;}}
-  else if(state===4){const k=Math.min(1,(now-gatherAt)/4200);
-    const e=1-Math.pow(1-k,3);
-    l.x+=(l.tx-l.x)*(.012+e*.05);l.y+=(l.ty-l.y)*(.012+e*.05);
-    if(!l.extra){l.s+=(0.36-l.s)*.03;
-      l.x+=Math.sin(t*.0016+l.ph)*.12;l.y+=Math.cos(t*.0013+l.ph)*.1;}}
-  const glowAmt=state===4?(l.extra?.25:.06):.35;
-  ctx.save();if(state===4&&l.extra)ctx.globalAlpha=.3;
+  let glowAmt=.35,alpha=1;
+  if(l.extra){l.x+=l.vx+Math.sin(t*.001+l.ph)*.35;l.y+=l.vy*dt/16;
+    if(l.y<-60){l.y=H+60;l.x=Math.random()*W;}
+    glowAmt=.25;alpha=.55;}
+  else{
+    const el=now-l.born-l.delay;
+    if(el<0)continue; // لسه ما طلعش من تحت
+    const raw=Math.min(1,el/l.dur);
+    const e=raw<.5?2*raw*raw:1-Math.pow(-2*raw+2,2)/2; // easeInOut
+    const u=1-e;
+    // منحنى بيزيه: من تحت، يطلع لفوق، وينحني تدريجياً نحو نقطة الحرف
+    l.x=u*u*l.sx+2*u*e*l.cx+e*e*l.tx+Math.sin(t*.0016+l.ph)*(.6*(1-e)+.12);
+    l.y=u*u*l.sy+2*u*e*l.cy+e*e*l.ty+Math.cos(t*.0013+l.ph)*(.5*(1-e)+.1);
+    l.s+=(0.36+(l.s-0.36)*(1-e)-l.s)*.2;
+    if(raw>=1)l.s=0.36;
+    glowAmt=.35+(0.06-.35)*e; // التوهج يقل كل ما يقرب من الحرف
+  }
+  ctx.save();ctx.globalAlpha=alpha;
   drawLantern(l.x,l.y,l.s*.62,1,t,l.ph,glowAmt);ctx.restore();
  }
  // hero lantern + reflection
