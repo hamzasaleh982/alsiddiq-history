@@ -1738,11 +1738,16 @@ try{var saved=JSON.parse(localStorage.getItem("games:"+ROOM)||"null");if(saved&&
 var ws=null,ready=false,queue=[],retry=1000,selChess=-1,selDom=-1,activeGame="c4";
 function publish(){var topic=mqttStr(TOPIC),payload=new TextEncoder().encode(JSON.stringify(G)),body=new Uint8Array(topic.length+payload.length);body.set(topic);body.set(payload,topic.length);var pkt=mqttPacket(0x31,body);if(ready&&ws&&ws.readyState===1)ws.send(pkt);else queue.push(pkt)}
 function commit(fn){fn(G);G.v++;try{localStorage.setItem("games:"+ROOM,JSON.stringify(G))}catch(e){}publish();render()}
+function mergeGames(inc){var changed=false;
+if(inc.quiz&&G.quiz&&inc.quiz.i===G.quiz.i){["hamza","omnia"].forEach(function(k){if(G.quiz.choice[k]==null&&inc.quiz.choice[k]!=null){G.quiz.choice[k]=inc.quiz.choice[k];changed=true}if(inc.quiz.score[k]>G.quiz.score[k]){G.quiz.score[k]=inc.quiz.score[k];changed=true}})}
+if(inc.rps&&G.rps&&inc.rps.round===G.rps.round){["hamza","omnia"].forEach(function(k){if(!G.rps.choice[k]&&inc.rps.choice[k]){G.rps.choice[k]=inc.rps.choice[k];changed=true}})}
+if(inc.word&&G.word){if(!G.word.word&&inc.word.word){G.word=inc.word;changed=true}else if(G.word.word&&inc.word.word===G.word.word){inc.word.guessed.forEach(function(ch){if(G.word.guessed.indexOf(ch)<0){G.word.guessed.push(ch);changed=true}});if(!G.word.winner&&inc.word.winner){G.word.winner=inc.word.winner;changed=true}}}
+return changed}
 function connect(){try{ws=new WebSocket(MQTT_URL,"mqtt")}catch(e){return}ws.binaryType="arraybuffer";
 ws.onopen=function(){var cid=mqttStr("games-"+Math.random().toString(36).slice(2,12)),vh=[0,4,77,81,84,84,4,2,0,60],body=new Uint8Array(vh.length+cid.length);body.set(vh);body.set(cid,vh.length);ws.send(mqttPacket(0x10,body))};
 ws.onmessage=function(ev){var d=new Uint8Array(ev.data),i=0;while(i<d.length){var type=d[i]>>4,mult=1,len=0,j=i+1,b;do{b=d[j++];len+=(b&127)*mult;mult*=128}while(b&128);var body=d.slice(j,j+len);
 if(type===2){ready=true;retry=1000;var topic=mqttStr(TOPIC),sb=new Uint8Array(2+topic.length+1);sb[0]=0;sb[1]=1;sb.set(topic,2);ws.send(mqttPacket(0x82,sb));queue.forEach(function(p){ws.send(p)});queue=[]}
-else if(type===3){var tl=(body[0]<<8)|body[1];try{var inc=JSON.parse(new TextDecoder().decode(body.slice(2+tl)));if(inc&&inc.c4){if(inc.v>G.v){G=inc;try{localStorage.setItem("games:"+ROOM,JSON.stringify(G))}catch(e){}render()}else if(inc.v<G.v)publish()}}catch(e){}}
+else if(type===3){var tl=(body[0]<<8)|body[1];try{var inc=JSON.parse(new TextDecoder().decode(body.slice(2+tl)));if(inc&&inc.c4){if(inc.v>G.v){var keepQ=G.quiz,keepR=G.rps,keepW=G.word;G=inc;var m1=mergeGames({quiz:keepQ,rps:keepR,word:keepW});try{localStorage.setItem("games:"+ROOM,JSON.stringify(G))}catch(e){}render();if(m1){G.v++;publish()}}else if(inc.v===G.v){if(mergeGames(inc)){G.v++;try{localStorage.setItem("games:"+ROOM,JSON.stringify(G))}catch(e){}publish();render()}}else publish()}}catch(e){}}
 i=j+len}};
 ws.onclose=function(){ready=false;setTimeout(connect,retry);retry=Math.min(retry*2,15000)};
 ws.onerror=function(){try{ws.close()}catch(e){}}}
