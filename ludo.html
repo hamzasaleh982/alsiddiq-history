@@ -1663,7 +1663,7 @@ if (LOCAL_MODE){
 .mprops{display:grid;grid-template-columns:1fr 1fr;gap:8px}.mprops div{background:var(--bg);border-radius:10px;padding:8px;font-size:13px}
 .mrow{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:8px 0}
 input.gin{width:100%;padding:12px;font-size:18px;border:2px solid var(--line);border-radius:12px;text-align:center}
-#ballCv{width:100%;max-width:420px;aspect-ratio:5/7;display:block;margin:0 auto;border-radius:14px;touch-action:none;background:#0e2a1e}
+#ballCv{width:min(100%,600px);height:min(74dvh,840px);min-height:520px;display:block;margin:0 auto;border-radius:14px;touch-action:none;background:#0e2a1e}
 </style>
 <section id="extraGames">
 <h2>ألعاب تانية بين حمزة وأمنية</h2>
@@ -2047,21 +2047,35 @@ function renderMono(){var p=panelEls.mono;if(!G.mono)G.mono=freshMono();var s=G.
    أثناء السحب. النقاط والبدء والدور الجديد عبر commit العادي. */
 var B={cv:null,ctx:null,msgEl:null,scoreEl:null,btnEl:null,
  ball:{x:50,y:70,vx:0,vy:0},seq:0,lastSeq:-1,lastAt:0,pauseUntil:0,
+ sid:Date.now().toString(36)+Math.random().toString(36).slice(2,7),hostSid:null,
  pad:{hamza:{x:50,y:122},omnia:{x:50,y:18}},padSeq:{hamza:0,omnia:0},padLast:{hamza:-1,omnia:-1},
- myVel:{x:0,y:0},lastSendPad:0,lastSendBall:0,raf:0,lastFrame:0,goalLock:0};
+ padSid:{hamza:null,omnia:null},padVel:{hamza:{x:0,y:0},omnia:{x:0,y:0}},
+ myVel:{x:0,y:0},lastSendPad:0,lastSendBall:0,padTimer:0,lastReq:0,raf:0,lastFrame:0,goalLock:0};
 function ballPub(obj){if(!ready||!ws||ws.readyState!==1)return;var t=mqttStr(TOPIC+"-ball"),pl=new TextEncoder().encode(JSON.stringify(obj)),b=new Uint8Array(t.length+pl.length);b.set(t);b.set(pl,t.length);ws.send(mqttPacket(0x30,b))}
 function ballHello(){ballSendPad(true);if(G.ball&&G.ball.host===me)ballSendState(true)}
-function ballSendPad(force){var now=Date.now();if(!me||(!force&&now-B.lastSendPad<50))return;B.lastSendPad=now;B.padSeq[me]++;ballPub({k:"pad",who:me,x:B.pad[me].x,y:B.pad[me].y,seq:B.padSeq[me]})}
-function ballSendState(force){var now=Date.now();if(!force&&now-B.lastSendBall<90)return;B.lastSendBall=now;B.seq++;ballPub({k:"ball",seq:B.seq,x:B.ball.x,y:B.ball.y,vx:B.ball.vx,vy:B.ball.vy,ph:B.pad.hamza,po:B.pad.omnia,playing:!!(G.ball&&G.ball.playing)})}
-function ballOnMsg(m){if(!m||m.who===me&&m.k==="pad")return;
- if(m.k==="pad"&&m.who&&m.who!==me){if(m.seq<=B.padLast[m.who])return;B.padLast[m.who]=m.seq;B.pad[m.who]={x:m.x,y:m.y}}
- else if(m.k==="ball"){if(G.ball&&G.ball.host===me)return;if(m.seq<=B.lastSeq)return;B.lastSeq=m.seq;B.lastAt=Date.now();
-   /* تنعيم: لو الفرق صغير قرّب تدريجي، لو كبير اقفز */
+function ballSendPad(force){var now=Date.now();if(!me)return;
+ if(!force&&now-B.lastSendPad<33){/* آخر مكان لازم يوصل: ابعت بعد المهلة بدل ما يضيع */
+   if(!B.padTimer)B.padTimer=setTimeout(function(){B.padTimer=0;ballSendPad(true)},36);return}
+ if(B.padTimer){clearTimeout(B.padTimer);B.padTimer=0}
+ B.lastSendPad=now;B.padSeq[me]++;
+ ballPub({k:"pad",who:me,sid:B.sid,x:B.pad[me].x,y:B.pad[me].y,vx:B.myVel.x,vy:B.myVel.y,seq:B.padSeq[me]})}
+function ballSendState(force){var now=Date.now();if(!force&&now-B.lastSendBall<50)return;B.lastSendBall=now;B.seq++;ballPub({k:"ball",sid:B.sid,seq:B.seq,x:B.ball.x,y:B.ball.y,vx:B.ball.vx,vy:B.ball.vy,ph:B.pad.hamza,po:B.pad.omnia,phs:B.padLast.hamza,pos:B.padLast.omnia,playing:!!(G.ball&&G.ball.playing)})}
+function ballOnMsg(m){if(!m)return;
+ if(m.k==="req"){if(G.ball&&G.ball.host===me){ballSendState(true);ballSendPad(true)}return}
+ if(m.k==="pad"&&m.who&&m.who!==me){
+   if(m.sid&&B.padSid[m.who]!==m.sid){B.padSid[m.who]=m.sid;B.padLast[m.who]=-1} /* جلسة جديدة: seq بيبدأ من صفر */
+   if(m.seq<=B.padLast[m.who])return;B.padLast[m.who]=m.seq;
+   B.pad[m.who]={x:m.x,y:m.y};B.padVel[m.who]={x:m.vx||0,y:m.vy||0};return}
+ if(m.k==="ball"){if(G.ball&&G.ball.host===me)return;
+   if(m.sid&&B.hostSid!==m.sid){B.hostSid=m.sid;B.lastSeq=-1} /* مضيف جديد/صفحة اتقفلت واتفتحت */
+   if(m.seq<=B.lastSeq)return;B.lastSeq=m.seq;B.lastAt=Date.now();
    var dx=m.x-B.ball.x,dy=m.y-B.ball.y;
-   if(dx*dx+dy*dy>400){B.ball.x=m.x;B.ball.y=m.y}else{B.ball.x+=dx*.6;B.ball.y+=dy*.6}
+   if(dx*dx+dy*dy>144){B.ball.x=m.x;B.ball.y=m.y}else{B.ball.x+=dx*.85;B.ball.y+=dy*.85}
    B.ball.vx=m.vx;B.ball.vy=m.vy;
-   if(m.ph&&me!=="hamza")B.pad.hamza=m.ph; if(m.po&&me!=="omnia")B.pad.omnia=m.po;}}
-function ballServe(dir){B.ball={x:50,y:70,vx:(Math.random()*14-7),vy:34*dir};B.pauseUntil=Date.now()+900}
+   /* المضرب من حالة الكورة بس لو أحدث من آخر رسالة مضرب، عشان ما يرجعش لورا */
+   if(m.ph&&me!=="hamza"&&(m.phs==null||m.phs>=B.padLast.hamza))B.pad.hamza=m.ph;
+   if(m.po&&me!=="omnia"&&(m.pos==null||m.pos>=B.padLast.omnia))B.pad.omnia=m.po;}}
+function ballServe(dir){B.ball={x:50,y:70,vx:(Math.random()*20-10),vy:50*dir};B.pauseUntil=Date.now()+700}
 function ballGoal(scorer){var now=Date.now();if(now<B.goalLock)return;B.goalLock=now+1500;
  commit(function(g){g.ball.score[scorer]++;g.ball.msg="جون! "+NAMES[scorer]+" جاب جون ⚽";
   if(g.ball.score[scorer]>=5){g.ball.winner=scorer;g.ball.playing=false}});
@@ -2074,9 +2088,9 @@ function ballStep(dt){var b=B.ball;if(Date.now()<B.pauseUntil)return;
  if(b.y>137){if(inGoal){ballGoal("omnia");return}b.y=137;b.vy=-Math.abs(b.vy)}
  ["hamza","omnia"].forEach(function(who){var p=B.pad[who],dx=b.x-p.x,dy=b.y-p.y,d2=dx*dx+dy*dy;
   if(d2<100&&d2>0.01){var d=Math.sqrt(d2),nx=dx/d,ny=dy/d;b.x=p.x+nx*10;b.y=p.y+ny*10;
-   var sp=Math.min(62,Math.hypot(b.vx,b.vy)*1.04+2);
-   b.vx=nx*sp+(who===me?B.myVel.x*.25:0);b.vy=ny*sp+(who===me?B.myVel.y*.25:0);
-   if(Math.abs(b.vy)<14)b.vy=(b.vy<0?-14:14)}})}
+   var sp=Math.min(92,Math.hypot(b.vx,b.vy)*1.06+3);
+   var pv=who===me?B.myVel:B.padVel[who];b.vx=nx*sp+pv.x*.3;b.vy=ny*sp+pv.y*.3;
+   if(Math.abs(b.vy)<20)b.vy=(b.vy<0?-20:20)}})}
 function ballDraw(){var c=B.ctx,W=B.cv.width,H=B.cv.height,sx=W/100,sy=H/140;
  c.fillStyle="#0e2a1e";c.fillRect(0,0,W,H);
  c.strokeStyle="rgba(255,255,255,.55)";c.lineWidth=2;c.strokeRect(4,4,W-8,H-8);
@@ -2097,8 +2111,10 @@ function ballLoop(ts){B.raf=requestAnimationFrame(ballLoop);
  var dt=Math.min(.05,(ts-(B.lastFrame||ts))/1000||0);B.lastFrame=ts;
  var st=G.ball,host=st&&st.host===me;
  if(st&&st.playing&&!st.winner){
-   if(host){ballStep(dt);ballSendState(false)}
-   else{ /* ضيف: استكمال محلي بحد أقصى ثانية لو الرسايل وقفت */
+   if(host){var n=Math.max(1,Math.ceil(Math.hypot(B.ball.vx,B.ball.vy)*dt/4));for(var i=0;i<n;i++)ballStep(dt/n);ballSendState(false)}
+   else{ /* ضيف: لو الرسايل وقفت اطلب إعادة مزامنة من المضيف */
+     if(Date.now()-B.lastAt>1200&&Date.now()-B.lastReq>1500){B.lastReq=Date.now();ballPub({k:"req",who:me});ballSendPad(true)}
+     /* استكمال محلي بحد أقصى ثانية لو الرسايل وقفت */
      if(Date.now()-B.lastAt<1000){B.ball.x+=B.ball.vx*dt;B.ball.y+=B.ball.vy*dt;
        if(B.ball.x<3||B.ball.x>97)B.ball.vx*=-1;
        if(B.ball.y<3||B.ball.y>137)B.ball.vy*=-1;
@@ -2107,7 +2123,7 @@ function ballLoop(ts){B.raf=requestAnimationFrame(ballLoop);
 function renderBall(){var p=panelEls.ball;if(!G.ball)G.ball={score:{hamza:0,omnia:0},host:null,playing:false,winner:null,round:1,msg:""};
  if(!B.cv){p.innerHTML="";
   B.scoreEl=el("div","gmsg","");p.appendChild(B.scoreEl);
-  B.cv=document.createElement("canvas");B.cv.id="ballCv";B.cv.width=400;B.cv.height=560;B.ctx=B.cv.getContext("2d");
+  B.cv=document.createElement("canvas");B.cv.id="ballCv";B.cv.width=600;B.cv.height=840;B.ctx=B.cv.getContext("2d");
   p.appendChild(B.cv);
   B.msgEl=el("div","gmsg","اسحب لاعبك في نص ملعبك واضرب الكورة في جون التاني. اللي يجيب 5 الأول يكسب.");
   p.appendChild(B.msgEl);
@@ -2124,6 +2140,8 @@ function renderBall(){var p=panelEls.ball;if(!G.ball)G.ball={score:{hamza:0,omni
     B.myVel={x:(x-B.pad[me].x)*6,y:(y-B.pad[me].y)*6};
     B.pad[me]={x:x,y:y};ballSendPad(false);e.preventDefault()};
   B.cv.addEventListener("pointerdown",drag);B.cv.addEventListener("pointermove",function(e){if(e.buttons)drag(e)});
+  B.cv.addEventListener("pointerup",function(){B.myVel={x:0,y:0};ballSendPad(true)});
+  B.cv.addEventListener("touchend",function(){B.myVel={x:0,y:0};ballSendPad(true)});
   B.cv.addEventListener("touchstart",drag,{passive:false});B.cv.addEventListener("touchmove",drag,{passive:false});
   requestAnimationFrame(ballLoop)}
  var st=G.ball,score="حمزة "+st.score.hamza+" ⚽ "+st.score.omnia+" أمنية";
